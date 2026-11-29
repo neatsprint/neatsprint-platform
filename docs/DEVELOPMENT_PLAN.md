@@ -639,12 +639,16 @@ severity before starting Phase 2:
   `script-src`, `https://accounts.google.com` in `frame-src`/`connect-src`, and dynamic
   `NEXT_PUBLIC_API_BASE_URL` / S3 origins so Google Sign-In and staging ports (`:8100`, `:9100`)
   produce zero CSP console errors. *AC*: browser console on `/login` has 0 CSP errors.
-- [ ] **IMP-T05 (S2 Reports SQL Aggregation & Redis Cache)**: Rewrite `completion_report`,
+- [x] **IMP-T05 (S2 Reports SQL Aggregation & Redis Cache)**: Rewrite `completion_report`,
   `velocity_report`, `burndown_report` and `monitoring_report` in `neatsprint-reports` to use
   PostgreSQL `GROUP BY`/`SUM` instead of loading all fact rows into Python memory, and move
   `neatsprint_reports/services/cache.py` from an in-process dictionary to Redis with stampede
   protection. *AC*: all report endpoints pass unit/integration tests and stay < 300 ms at target
-  volume.
+  volume. Done 2026-11-29: SQL aggregation was already in place; the cache is now Redis-backed
+  (`reports:cache:*`, 30 s TTL) with a `SET NX PX` lock and an asyncio single-flight fallback,
+  applied to time/completion/velocity/burndown/monitoring with tenant-scoped invalidation. Verified:
+  second call `cached=True` (67 ms → 30 ms on the demo data), Redis key present; async tests cover
+  tenant scoping and one-compute-per-miss under five concurrent callers.
 - [ ] **IMP-T06 (S3 Gateway RFC 7807 Error Pages & Rate-Limit Headers)**: Configure Traefik error
   middleware in `neatsprint-apigw` so upstream `502`/`503` failures return RFC 7807 JSON
   (`503 dependency_unavailable`) instead of plain-text `Bad Gateway`, and emit `RateLimit-*` /

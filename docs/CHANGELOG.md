@@ -20,6 +20,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: reports cache moved to Redis (`IMP-T05`): 30 s TTL, `SET NX PX`
+  stampede lock with an asyncio single-flight fallback, tenant-scoped invalidation, applied to all
+  aggregate report endpoints; responses report `meta.cached`.
 - 2026-11-29 - **Unreleased**: live desktop sessions and capture upload (`M3-T41/T42`): start/pause/
   resume/stop mirrored to `/work` and `/monitor/sessions`, queued stop retried on reconnect, and
   captures decrypted in memory, uploaded multipart for server KMS encryption, with per-frame
