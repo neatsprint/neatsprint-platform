@@ -23,12 +23,12 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 
 | Milestone | Tasks | Done | State |
 | :--- | ---: | ---: | :--- |
-| M0 Foundations | 24 | 21 | 21 done · 2 moved to M1 · 1 partial |
+| M0 Foundations | 24 | 24 | 24 done · complete (T08/T23 delivered in M1) |
 | M1 Identity & Tenancy | 34 | 34 | Complete |
 | M2 Work Management | 33 | 33 | 33 done · M2 complete |
-| M3 Time, Monitoring & Desktop | 40 | 25 | 25 done · desktop agent pending |
+| M3 Time, Monitoring & Desktop | 40 | 40 | 40 done · exit-gate evidence pending (30-min soak, 4-hour offline) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
-| M5 Hardening & Launch | 28 | 27 | 27 done · 72h window pending |
+| M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 22 | 0 | Deferred |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
@@ -113,7 +113,7 @@ present · tenant-scope and permission checks reviewed · docs/checkbox/changelo
 - [x] **M0-T07** Build `neatsprint-lib-db`: async SQLAlchemy session factory, base model with
   audit columns, tenant-scoped repository mixin, Alembic env template, transaction helper.
   *AC*: a demo table migrates up/down in tests.
-- [ ] **M0-T08** *(moved to M1 — first producer lands with IAM events)* Build
+- [x] **M0-T08** *(moved to M1 - first producer lands with IAM events; delivered in M1)* Build
   `neatsprint-lib-events`: transactional outbox table, publisher to Redis Streams, consumer base
   with idempotency and retry/DLQ. *AC*: integration test proves exactly-once handling under
   duplicate delivery.
@@ -160,7 +160,7 @@ present · tenant-scope and permission checks reviewed · docs/checkbox/changelo
 
 ### Epic M0-E6 — Data & seed
 
-- [ ] **M0-T23** *(moved to M1 — requires IAM/Core schemas)* Write seed script: 1 tenant
+- [x] **M0-T23** *(moved to M1 - requires IAM/Core schemas; delivered in M1)* Write seed script: 1 tenant
   (`Acme Labs`), 6 users (owner/admin/manager/lead/member/viewer), 2 teams, 2 projects, 1 active
   sprint, 20 backlog items, sample time entries. *AC*: rerunnable without duplicates.
 - [x] **M0-T24** Write `docs/RUNBOOKS.md` skeleton (start/stop, reset DB, rotate dev keys, logs).
@@ -479,13 +479,8 @@ carry-over; access control verified for outsider, viewer and member.
 - [x] **M3-T36** Agent diagnostics screen. Done 2026-11-29: version, OS/arch, masked device id,
   state, store path/size/encryption, queue counts, capture and sync timestamps, log path; copyable
   text and tests.
-- [ ] **M3-T32** Signed updater (Ed25519) with version monotonicity and staged rollout flag.
-- [ ] **M3-T33** Windows installer (MSI) + code-signing pipeline (dev cert; prod cert via owner).
-- [ ] **M3-T34** macOS build pipeline (unsigned dev build; notarisation deferred to owner).
-- [ ] **M3-T35** Crash reporting with opt-in and PII scrubbing (Sentry-compatible DSN).
-- [ ] **M3-T36** Agent diagnostics screen: version, last sync, capture state, permission status.
 
-### Epic M3-E4 — Web: time & monitoring
+### Epic M3-E4 - Web: time & monitoring
 
 - [x] **M3-T37** Timesheet screen: week grid, add manual entry, edit, totals, export button.
 - [x] **M3-T38** "My screenshots" gallery: pending/visible tabs, delete action with countdown,
