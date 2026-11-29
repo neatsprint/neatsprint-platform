@@ -21,7 +21,7 @@ help:
 	@echo "  make staging     start the local staging profile"
 	@echo "  make test        run unit tests in every service that has them"
 	@echo "  make lint        run ruff/mypy on services and tsc on web"
-	@echo "  make e2e         run Playwright (available from M1)"
+	@echo "  make e2e         run the Playwright browser suite"
 	@echo "  make obs         start Prometheus + Grafana profile"
 
 bootstrap:
@@ -53,8 +53,12 @@ obs:
 
 migrate:
 	@for svc in iam core task team worklog monitoring chat reports ai; do \
-		echo "== $$svc =="; \
-		$(COMPOSE) exec -T neatsprint-$$svc alembic upgrade head || exit 1; \
+		if [ -f "services/neatsprint-$$svc/alembic.ini" ]; then \
+			echo "== $$svc =="; \
+			$(COMPOSE) exec -T neatsprint-$$svc alembic upgrade head || exit 1; \
+		else \
+			echo "== $$svc (no migrations) =="; \
+		fi; \
 	done
 
 seed:
@@ -78,10 +82,12 @@ lint:
 			echo "== $$svc =="; (cd "services/neatsprint-$$svc" && uv run ruff check . && uv run mypy src) || exit 1; \
 		fi; \
 	done
-	cd services/neatsprint-web && npm run typecheck
+	cd services/neatsprint-web && npm run lint && npm run typecheck
 
 e2e:
-	@echo "Playwright suite lands in M1"; exit 1
+	cd services/neatsprint-web && npm run test:e2e
 
 clean:
 	$(COMPOSE) --profile "*" down -v --remove-orphans
+
+

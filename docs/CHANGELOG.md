@@ -18,6 +18,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: tooling alignment (`IMP-T09`): web `npm run lint` with the Next 16
+  flat ESLint config, lint wired into `web-ci.yml` and `make lint`, `make migrate` skips services
+  without Alembic (chat, ai), and `make e2e` runs the Playwright suite.
 - 2026-11-29 - **Unreleased**: authz and E2E hardening (`IMP-T08`): `neatsprint_lib.authz` fails CI
   when a route declares neither `require_permission`, `Depends(get_principal)` nor a public
   allow-list entry (all nine services), the cross-tenant probe grew to 21 Reports/Monitoring checks,

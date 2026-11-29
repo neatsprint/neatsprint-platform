@@ -682,8 +682,15 @@ severity before starting Phase 2:
   login → users → project backlog → create item, board → sign out, and invalid-credential journeys
   (`services/neatsprint-web/e2e`), wired into `.github/workflows/e2e.yml` (push to services, nightly,
   manual) against the full compose stack.
-- [ ] **IMP-T09 (S3 Makefile & Tooling Alignment)**: Add missing `migrate` and `seed` targets to the
+- [x] **IMP-T09 (S3 Makefile & Tooling Alignment)**: Add missing `migrate` and `seed` targets to the
   root `Makefile` (`M0-T03`) and add an `npm run lint` script in `services/neatsprint-web/package.json`.
+  Done 2026-11-29: `migrate` and `seed` already existed; `migrate` now skips services without
+  `alembic.ini` (chat, ai), which previously failed the target, and `make e2e` runs the Playwright
+  suite instead of the M1 stub. Web gained `eslint.config.mjs` (Next 16 flat config,
+  `next/core-web-vitals` + `next/typescript`) and `npm run lint` (0 errors; the React Compiler
+  `set-state-in-effect`/`purity` findings stay as warnings until the UI pass). `make lint` and
+  `web-ci.yml` now run eslint. Verified: `python scripts/seed.py` is idempotent, `alembic upgrade
+  head` succeeds for the seven services that have migrations, and `npm run lint` exits 0.
 - [ ] **IMP-T10 (S3 Legal Footer Links & GDPR DSAR Endpoints)**: Render and link `/legal/terms`,
   `/legal/privacy` and `/legal/dpa` from the web login/app footer (`SECURITY.md` §16,
   `TEST_PLAN.md` §11), and add self-service GDPR export/erasure endpoints (`SCOPE.md` `NFR-SEC-07`).
