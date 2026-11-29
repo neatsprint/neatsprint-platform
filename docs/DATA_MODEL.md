@@ -137,7 +137,7 @@ erDiagram
 | :--- | :--- | :--- |
 | `projects` | `tenant_id`, `key`, `name`, `description`, `status`, `start_date`, `end_date`, `created_by` | `UNIQUE (tenant_id, key)`; key `[A-Z][A-Z0-9]{1,9}` |
 | `project_teams` | `project_id`, `team_id` | logical ref to Team service |
-| `backlog_items` | `tenant_id`, `project_id`, `key`, `sequence int`, `type`, `title`, `description`, `status`, `priority`, `estimate_points numeric(6,2)`, `assignee_id`, `sprint_id`, `rank text`, `due_date`, `reporter_id`, `labels text[]`, `completed_at` | `UNIQUE (project_id, sequence)`; `UNIQUE (project_id, key)` |
+| `backlog_items` | `tenant_id`, `project_id`, `key`, `sequence int`, `type`, `title`, `description`, `status`, `priority`, `estimate_points numeric(6,2)`, `assignee_id`, `sprint_id`, `rank text`, `due_date`, `reporter_id`, `labels text[]`, `version int`, `completed_at` | `UNIQUE (project_id, sequence)`; `UNIQUE (project_id, key)`; `version` backs `ETag`/`If-Match` |
 | `item_comments` | `tenant_id`, `item_id`, `author_id`, `body`, `edited_at`, `mentioned_user_ids uuid[]` | soft delete |
 | `item_history` | `item_id`, `actor_id`, `field`, `from_value`, `to_value`, `reason`, `created_at` | append-only by convention |
 | `item_attachments` | `tenant_id`, `item_id`, `file_name`, `content_type`, `size_bytes`, `storage_key`, `checksum`, `uploaded_by` | storage in object store |
@@ -167,6 +167,7 @@ CREATE TABLE backlog_items (
   due_date         date,
   reporter_id      uuid NOT NULL,
   labels           text[] NOT NULL DEFAULT '{}',
+  version          integer NOT NULL DEFAULT 1,  -- optimistic concurrency (ETag)
   completed_at     timestamptz,
   created_at       timestamptz NOT NULL DEFAULT now(),
   created_by       uuid,

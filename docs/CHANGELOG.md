@@ -18,6 +18,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: idempotency and optimistic concurrency (`IMP-T07`):
+  `Idempotency-Key` replay/conflict handling (24 h, Redis, tenant/user/path scoped, in-progress
+  marker) on task create/patch, work start/stop/sync, screenshot upload and report exports, plus
+  `ETag`/`If-Match` version checks on backlog items (`409 version_conflict`). `ApiError` headers
+  are now carried on problem responses.
 - 2026-11-29 - **Unreleased**: gateway error and limit headers (`IMP-T06`): the Traefik `Errors`
   middleware now rewrites `429`/`502`/`503`/`504` into RFC 7807 `application/problem+json` pages
   served by the web app, and every API router returns `RateLimit-Limit`/`RateLimit-Policy`

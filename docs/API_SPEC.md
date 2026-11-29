@@ -91,7 +91,7 @@ Rules:
 | 401 | Missing/invalid/expired token | `unauthenticated`, `token_expired`, `token_revoked` |
 | 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible` |
 | 404 | Not found **or not visible to this tenant** | `not_found` |
-| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable` |
+| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress` |
 | 410 | Gone permanently | `invitation_expired` |
 | 413 | Payload too large | `payload_too_large` |
 | 415 | Unsupported media | `unsupported_media_type` |
@@ -123,8 +123,25 @@ Required on:
 - `POST /tasks/backlog`, `PATCH /tasks/backlog/{id}`
 - `POST /reports/exports`
 
-Behaviour: same key + same body → replay stored response (status + body); same key + different
-body → `409 idempotency_key_reused`.
+Behaviour: same key + same body → replay stored response (status + body, plus
+`Idempotent-Replay: true`); same key + different body → `409 idempotency_key_reused`; a key whose
+original request is still running → `409 idempotency_in_progress` after a short wait. Entries are
+scoped to tenant, user, method and path and retained for 24 h in Redis. Multipart fingerprints
+cover the form fields plus the file SHA-256, so repeated capture uploads of identical bytes replay
+instead of duplicating.
+
+Implementation: `neatsprint_lib.idempotency` (`replay_if_seen` / `remember_response`), called by
+each handler after authentication, so a replay never bypasses a permission check. Only responses
+below 500 and up to 256 KiB are stored.
+
+### 1.5.1 Optimistic concurrency (backlog items)
+
+`GET /tasks/backlog/{id}`, `POST /tasks/backlog`, `PATCH /tasks/backlog/{id}` and the
+`transition`/`assign`/`rank` endpoints return a strong `ETag` of the item `version` (for example
+`ETag: "3"`). Sending `If-Match: "3"` on `PATCH` updates only when the version still matches;
+otherwise the API returns `409 version_conflict` with the current `ETag`, so the client can
+refresh and retry. Omitting `If-Match` keeps the previous last-write-wins behaviour for older
+clients.
 
 ### 1.6 Rate limits
 
@@ -585,13 +602,21 @@ Retries: 5 attempts with exponential backoff; delivery log exposed in the admin 
   - **Payload examples (§3.4, §3.5)**: Update §3.4 to show multipart form fields (`session_id`,
     `device_id`, `captured_at`, `width`, `height`, `display_index`, `file`) and §3.5 to show
     `total_seconds` and `rows: [{ key, seconds }]`.
-- [ ] **IMP-API-02 (Idempotency-Key enforcement — §1.5)**: Implement server-side `Idempotency-Key`
+- [x] **IMP-API-02 (Idempotency-Key enforcement — §1.5)**: Implement server-side `Idempotency-Key`
   storage in Redis (24 h TTL) for `POST /tasks/backlog`, `PATCH /tasks/backlog/{id}`,
   `POST /work/start`, `POST /work/stop`, and `POST /reports/exports`, returning
   `409 idempotency_key_reused` when the same key is sent with a different payload (`IMP-T07`).
-- [ ] **IMP-API-03 (ETag / `If-Match` optimistic concurrency — §1.1)**: Add `version` / `ETag`
+  Done 2026-11-29: `neatsprint_lib.idempotency` adds Redis-backed replay (24 h), in-progress
+  markers, and tenant/user/path scoping; applied to the endpoints above plus `POST /work/sync` and
+  `POST /monitor/screenshots` (fingerprint includes the file SHA-256). Verified live: repeated
+  create/patch/start/stop/export/upload replays returned the original status and body with
+  `Idempotent-Replay: true`; a changed body returned `409 idempotency_key_reused`.
+- [x] **IMP-API-03 (ETag / `If-Match` optimistic concurrency — §1.1)**: Add `version` / `ETag`
   checking on `PATCH /tasks/backlog/{id}` returning `409 version_conflict` on stale updates
-  (`IMP-T07`).
+  (`IMP-T07`). Done 2026-11-29: `backlog_items.version` (migration `b7c1d2e3f4a5`) is exposed in
+  payloads and as a strong `ETag` on read/create/patch/transition/assign/rank; stale `If-Match`
+  returned `409 version_conflict` with the current `ETag`, and a matching one bumped the version
+  (`"1"` → `"2"`).
 - [x] **IMP-API-04 (Rate-limit response headers — §1.6)**: Emit `RateLimit-Limit`,
   `RateLimit-Remaining`, `RateLimit-Reset` and `Retry-After` headers from the gateway/rate-limit
   middleware (`IMP-T06`). Done 2026-11-29: every API router now returns `RateLimit-Limit` /

@@ -659,9 +659,17 @@ severity before starting Phase 2:
   with `RateLimit-Limit: 600`; 31 auth logins returned `429` problem JSON with `Retry-After: 60`
   and `RateLimit-Limit: 30`. Remaining/reset counters are unavailable in OSS Traefik 3.3 and are
   documented as a deviation in `API_SPEC.md` §1.6.
-- [ ] **IMP-T07 (S3 API Idempotency & Optimistic Concurrency)**: Implement `Idempotency-Key`
+- [x] **IMP-T07 (S3 API Idempotency & Optimistic Concurrency)**: Implement `Idempotency-Key`
   request replay/conflict handling (`409 idempotency_key_reused`) on mutating endpoints and
   `If-Match`/`ETag` version checks on `PATCH /tasks/backlog/{id}` (`API_SPEC.md` §1.1, §1.5).
+  Done 2026-11-29: `neatsprint_lib.idempotency` (lib `v0.6.1`) stores replayed responses in Redis
+  for 24 h with tenant/user/path scoping and an in-progress marker; applied to task create/patch,
+  work start/stop/sync, screenshot upload (file-hash fingerprint) and report exports. Backlog
+  items gained `version` (migration `b7c1d2e3f4a5`), strong `ETag`s and `If-Match` checks with
+  `409 version_conflict`. Verified live: repeat calls replayed original status/body with
+  `Idempotent-Replay: true`, changed bodies returned `409 idempotency_key_reused`, a stale
+  `If-Match` returned `409 version_conflict` with the current `ETag`, and a matching one bumped
+  `"1"` → `"2"`.
 - [ ] **IMP-T08 (S2 Automated Authz Route-Registration & Playwright E2E CI)**: Add a FastAPI
   route-inspector test in every service asserting 100% of routes declare a permission or public
   allow-list entry (`SECURITY.md` §16), extend `scripts/security/cross_tenant_probe.py` to cover
