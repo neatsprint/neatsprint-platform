@@ -30,15 +30,15 @@ jobs:
         run: cp .env.example .env
 
       - name: Start the stack
-        run: docker compose up -d --build
+        run: docker compose up -d --build --wait
+        timeout-minutes: 25
 
-      - name: Wait for web, gateway and IAM
+      - name: Wait for web and the auth edge
         run: |
-          for attempt in $(seq 1 120); do
+          for attempt in $(seq 1 60); do
             web=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/login || true)
-            api=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/v1/tasks/ping || true)
-            iam=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/v1/auth/.well-known/jwks.json || true)
-            if [ "$web" = "200" ] && [ "$api" = "200" ] && [ "$iam" = "200" ]; then
+            api=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/v1/auth/.well-known/jwks.json || true)
+            if [ "$web" = "200" ] && [ "$api" = "200" ]; then
               echo "stack is ready"
               exit 0
             fi
