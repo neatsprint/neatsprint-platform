@@ -454,7 +454,30 @@ carry-over; access control verified for outsider, viewer and member.
   `device.bind`, `sync.push`/`sync.pull`, `capture.created`/`capture.deleted` — never tokens, bodies
   or pixels. Agent card shows the path and the last entries. Verified live: capture, refresh, sync
   and task-pull lines present; 2 tests cover append-only JSON and rotation.
-- [ ] **M3-T31** Remote control handling: suspend/revoke/wipe.
+- [x] **M3-T31** Remote control handling: suspend/revoke/wipe. Done 2026-11-29: worker polls
+  `/monitor/devices/{id}/commands`, applies SUSPEND (timer paused, capture gated), REVOKE and WIPE
+  (destroy the device key pair, ids, tokens and, for wipe, the local database contents, captures and
+  transparency log), then acknowledges. IAM now lets suspended/revoked devices reach the commands
+  endpoints (PR #12), otherwise the command that locked them could never arrive. Verified live:
+  suspend queued → agent applied 1 command → device state Suspended → 0 pending commands; device
+  restored to ACTIVE. Unit tests cover state transitions and data destruction.
+- [x] **M3-T32** Signed updater (Ed25519) with version monotonicity and staged rollout flag. Done
+  2026-11-29: minisign key pair generated (private key git-ignored), public key in
+  `tauri.conf.json`, updater plugin with a local endpoint, prerelease skip, deterministic rollout
+  bucket, check/install commands and UI. Build produced `.sig` files for the MSI and NSIS installer.
+- [x] **M3-T33** Windows installer (MSI) + code-signing pipeline (dev cert; prod cert via owner).
+  Done 2026-11-29: MSI (10.12 MiB) and NSIS (7.39 MiB) built; `scripts/dev-sign.ps1` creates a
+  self-signed code-signing cert, exports the PFX and signs the MSI; prod cert stays with the owner.
+- [x] **M3-T34** macOS build pipeline (unsigned dev build; notarisation deferred to owner). Done
+  2026-11-29: `.github/workflows/macos.yml` builds the app on `macos-latest` (run `46223780688`,
+  4m31s); a non-Windows capture stub and the Apple keychain feature were added. Signing and
+  notarisation remain with the owner.
+- [x] **M3-T35** Crash reporting with opt-in and PII scrubbing (Sentry-compatible DSN). Done
+  2026-11-29: panic hook writes a scrubbed local report, sends to a Sentry store endpoint only when
+  opted in; emails, usernames and token-like strings are redacted; tests cover the scrubber.
+- [x] **M3-T36** Agent diagnostics screen. Done 2026-11-29: version, OS/arch, masked device id,
+  state, store path/size/encryption, queue counts, capture and sync timestamps, log path; copyable
+  text and tests.
 - [ ] **M3-T32** Signed updater (Ed25519) with version monotonicity and staged rollout flag.
 - [ ] **M3-T33** Windows installer (MSI) + code-signing pipeline (dev cert; prod cert via owner).
 - [ ] **M3-T34** macOS build pipeline (unsigned dev build; notarisation deferred to owner).

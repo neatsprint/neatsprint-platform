@@ -20,6 +20,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: remaining desktop modules (`M3-T31..T36`): remote
+  suspend/revoke/wipe, signed Ed25519 updater with phased rollout, Windows MSI + NSIS installers
+  and a dev signing script, macOS CI build, opt-in crash reporting with PII scrubbing, and a
+  diagnostics screen.
 - 2026-11-29 - **Unreleased**: desktop transparency log (`M3-T30`): plain-text JSONL beside the
   local database recording every request sent (method, path, status), auth/device events, sync
   push/pull counts and capture create/delete; rotated at 2 MB; last entries shown in the agent.

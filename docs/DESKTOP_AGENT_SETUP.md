@@ -162,8 +162,22 @@ Security baseline to honour from the first commit (`SECURITY.md` §3.4, §6, §9
 
 ---
 
-## 6. CI
+### 5.1 Installers, updater and code signing
 
+```powershell
+npx tauri build          # MSI + NSIS + updater .sig files
+./scripts/dev-sign.ps1 -File "<path to msi or exe>"
+```
+
+- Updater keys live in `keys/` (git-ignored); the public key is in `tauri.conf.json`
+  (`plugins.updater.pubkey`). Builds sign artefacts when `TAURI_SIGNING_PRIVATE_KEY` (or
+  `..._PATH`) and `..._PASSWORD` are set.
+- The dev signing script creates `CN=NeatSprint Dev` in `Cert:\CurrentUser\My`, exports
+  `keys/dev-signing.pfx` (password `neatsprint-dev`) and signs with `signtool`.
+- Production code-signing and macOS notarisation certificates are provided by the owner.
+- macOS CI: `.github/workflows/macos.yml` performs an unsigned debug build.
+
+## 6. CI
 A `windows-latest` workflow in the desktop repo:
 
 ```yaml
