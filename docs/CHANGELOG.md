@@ -18,6 +18,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: M3 gate evidence (`docs/M3_GATE_EVIDENCE.md`): real 30-minute
+  capture soak (6 frames at 1920x1080, all uploaded, 0 queued after stop) and screenshot-deletion
+  irreversibility (blob 404, `DELETED` tombstone, manager content 404, audit confirms blob and
+  embedding destruction). Fixed capture uploads for stopped sessions and a store-lock deadlock in
+  the capture worker; the 4-hour offline run remains pending.
 - 2026-11-29 - **Unreleased**: legal pages and GDPR self-service (`IMP-T10`): `/legal/terms`,
   `/legal/privacy` and `/legal/dpa` render the source documents and are linked from the login,
   app-shell and privacy footers; IAM adds `GET /iam/me/export`, `POST /iam/me/erasure` and job

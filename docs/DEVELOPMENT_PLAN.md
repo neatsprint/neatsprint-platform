@@ -26,7 +26,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M0 Foundations | 24 | 24 | 24 done · complete (T08/T23 delivered in M1) |
 | M1 Identity & Tenancy | 34 | 34 | Complete |
 | M2 Work Management | 33 | 33 | 33 done · M2 complete |
-| M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · exit-gate evidence pending (30-min soak, 4-hour offline) |
+| M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · soak + deletion pass, 4-hour offline pending |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 22 | 0 | Deferred |
@@ -435,7 +435,8 @@ carry-over; access control verified for outsider, viewer and member.
   key, rows in `pending_screenshots`, cleanup removing deleted rows and orphan blobs. Verified: 10
   tests including a **30-minute simulated soak** (6 frames, rows == files, cleanup removes the
   deleted frame); real probe captured 1920×1080, 1.69 MB ciphertext, decrypts to a PNG, cleaned up.
-  A real-time 30-minute soak on the staging machine remains the final gate item.
+  A real-time 30-minute soak on the Windows workstation passed 2026-11-29: 6 captures at the
+  3-7 minute interval, all uploaded, 0 queued after stop (`docs/M3_GATE_EVIDENCE.md`).
 - [x] **M3-T28** Review tray: gallery of pending screenshots, preview (decrypt in memory), delete with
   confirmation, countdown to window close. Done 2026-11-28: grid of pending captures with countdown
   and size, preview decrypted in memory, downscaled to 480 px and sent as a data URL (no plaintext on

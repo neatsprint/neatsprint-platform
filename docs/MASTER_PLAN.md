@@ -163,7 +163,7 @@ sprint with carry-over, all permission-correct. *(met; exercised in the M2 integ
 - [x] Desktop: crash-safe timer, pause/resume, idle hook, queue-on-stop (`M3-T25`)
 - [x] Desktop: task list + quick switch, assigned-task sync into the local store (`M3-T26`)
 - [x] Desktop: capture engine (multi-monitor, DPI), encryption, local queue
-- [ ] Desktop: real-time 30-minute capture soak on the staging machine (M3-T27 gate)
+- [x] Desktop: real-time 30-minute capture soak on the staging machine (M3-T27 gate)
 - [x] Desktop: review tray, in-memory preview, delete with confirmation, window countdown (`M3-T28`)
 - [x] Desktop: user-readable transparency log of every event sent (`M3-T30`)
 - [x] Desktop: sync engine (push/pull, backoff, conflict resolution) (`M3-T29`)
@@ -178,13 +178,14 @@ sprint with carry-over, all permission-correct. *(met; exercised in the M2 integ
 - [x] Web: my screenshots gallery, deletion flow, personal transparency log
 - [x] Web: manager monitoring gallery (tombstones), session detail
 - [~] Tests: backend/web round-trips, encryption and deletion verified live; all desktop modules
-  delivered and unit/integration tested. The real 30-minute capture soak, the 4-hour offline
-  capture+sync run and the delete-screenshot scenario on that build remain for the exit gate.
+  delivered and unit/integration tested. The 30-minute capture soak passed (6 frames, 0 queued after
+  stop) and the delete-screenshot scenario passed on that build
+  (`docs/M3_GATE_EVIDENCE.md`); the 4-hour offline capture+sync run remains for the exit gate.
 
 **Exit gate**: the four-hour offline scenario and the deletion-irreversibility scenario pass on a
 real desktop build, evidenced by test artefacts. *(toolchain ready 2026-11-28, ADR-020; all desktop
-modules `M3-T22..T36` delivered. Remaining evidence: the real 30-minute capture soak and the 4-hour
-offline capture+sync run, then the delete-screenshot scenario on that build.)*
+modules `M3-T22..T36` delivered. Remaining evidence: the 4-hour offline capture+sync run;
+the 30-minute soak and delete-screenshot scenario passed 2026-11-29.)*
 
 ### M4 — Reports, Dashboards & Console Polish
 
