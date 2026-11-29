@@ -649,10 +649,16 @@ severity before starting Phase 2:
   applied to time/completion/velocity/burndown/monitoring with tenant-scoped invalidation. Verified:
   second call `cached=True` (67 ms → 30 ms on the demo data), Redis key present; async tests cover
   tenant scoping and one-compute-per-miss under five concurrent callers.
-- [ ] **IMP-T06 (S3 Gateway RFC 7807 Error Pages & Rate-Limit Headers)**: Configure Traefik error
+- [x] **IMP-T06 (S3 Gateway RFC 7807 Error Pages & Rate-Limit Headers)**: Configure Traefik error
   middleware in `neatsprint-apigw` so upstream `502`/`503` failures return RFC 7807 JSON
   (`503 dependency_unavailable`) instead of plain-text `Bad Gateway`, and emit `RateLimit-*` /
-  `Retry-After` headers (`API_SPEC.md` §1.6).
+  `Retry-After` headers (`API_SPEC.md` §1.6). Done 2026-11-29: `errors-5xx` rewrites `429`/`502`/
+  `503`/`504` to `application/problem+json` served by `neatsprint-web` (`/api/problem/{status}`),
+  and `ratelimit-headers-{public,auth,user}` publish `RateLimit-Limit`/`RateLimit-Policy` (with
+  `Retry-After: 60` on 429). Verified live: stopping `neatsprint-team` returned `502` problem JSON
+  with `RateLimit-Limit: 600`; 31 auth logins returned `429` problem JSON with `Retry-After: 60`
+  and `RateLimit-Limit: 30`. Remaining/reset counters are unavailable in OSS Traefik 3.3 and are
+  documented as a deviation in `API_SPEC.md` §1.6.
 - [ ] **IMP-T07 (S3 API Idempotency & Optimistic Concurrency)**: Implement `Idempotency-Key`
   request replay/conflict handling (`409 idempotency_key_reused`) on mutating endpoints and
   `If-Match`/`ETag` version checks on `PATCH /tasks/backlog/{id}` (`API_SPEC.md` §1.1, §1.5).

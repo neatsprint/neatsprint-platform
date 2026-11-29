@@ -18,8 +18,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
-### Added
-
+- 2026-11-29 - **Unreleased**: gateway error and limit headers (`IMP-T06`): the Traefik `Errors`
+  middleware now rewrites `429`/`502`/`503`/`504` into RFC 7807 `application/problem+json` pages
+  served by the web app, and every API router returns `RateLimit-Limit`/`RateLimit-Policy`
+  (`Retry-After: 60` on 429). `RateLimit-Remaining`/`Reset` remain unavailable in OSS Traefik 3.3
+  and are documented in `API_SPEC.md` §1.6.
 - 2026-11-29 - **Unreleased**: reports cache moved to Redis (`IMP-T05`): 30 s TTL, `SET NX PX`
   stampede lock with an asyncio single-flight fallback, tenant-scoped invalidation, applied to all
   aggregate report endpoints; responses report `meta.cached`.

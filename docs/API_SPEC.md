@@ -102,6 +102,11 @@ Rules:
 
 `code` is the contract; `title`/`detail` are for humans and may change.
 
+Gateway-generated failures use the same shape: the Traefik `Errors` middleware rewrites `429`,
+`502`, `503` and `504` responses with `application/problem+json` from the web app
+(`/api/problem/{status}`), preserving the status code. A rate-limited response also carries
+`Retry-After` (see §1.6).
+
 ### 1.4 Pagination
 
 - Default `per_page=50`, max `200`.
@@ -125,13 +130,21 @@ body → `409 idempotency_key_reused`.
 
 | Bucket | Limit | Scope |
 | :--- | :--- | :--- |
-| `auth` | 20/min per IP + 10/min per email | login, reset |
-| `public` | 60/min per IP | unauthenticated |
-| `user` | 600/min per user | standard |
+| `auth` | 30/min per IP | login, reset, refresh, social sign-in |
+| `public` | 60/min per IP | unauthenticated (defined; used by future public prefixes) |
+| `user` | 600/min per user (`X-User-ID`) | standard authenticated routes |
 | `upload` | 20/min per device | screenshots |
 | `export` | 5/hour per user | report exports |
 
-Headers: `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`, `Retry-After`.
+Headers on every rate-limited response: `RateLimit-Limit` and `RateLimit-Policy` (for example
+`600;w=60`). A `429` additionally carries `Retry-After: 60` and an RFC 7807 body
+(`code: rate_limited`).
+
+**Known deviation:** OSS Traefik 3.3 (`ratelimit` middleware) does not expose the live token
+bucket, so `RateLimit-Remaining` and `RateLimit-Reset` cannot be emitted per request; the gateway
+publishes the static limit/policy instead and clients must treat `Retry-After` as authoritative.
+Restoring the remaining/reset counters needs a custom limiter (plugin or sidecar) and is tracked
+as a gateway hardening item; the values in this table are the contract either way.
 
 ---
 
@@ -579,9 +592,12 @@ Retries: 5 attempts with exponential backoff; delivery log exposed in the admin 
 - [ ] **IMP-API-03 (ETag / `If-Match` optimistic concurrency — §1.1)**: Add `version` / `ETag`
   checking on `PATCH /tasks/backlog/{id}` returning `409 version_conflict` on stale updates
   (`IMP-T07`).
-- [ ] **IMP-API-04 (Rate-limit response headers — §1.6)**: Emit `RateLimit-Limit`,
+- [x] **IMP-API-04 (Rate-limit response headers — §1.6)**: Emit `RateLimit-Limit`,
   `RateLimit-Remaining`, `RateLimit-Reset` and `Retry-After` headers from the gateway/rate-limit
-  middleware (`IMP-T06`).
+  middleware (`IMP-T06`). Done 2026-11-29: every API router now returns `RateLimit-Limit` /
+  `RateLimit-Policy`, and `429`/`502`/`503`/`504` responses are rewritten as RFC 7807
+  `application/problem+json` (429 with `Retry-After`). OSS Traefik 3.3 cannot expose the live
+  bucket, so `RateLimit-Remaining`/`RateLimit-Reset` remain a documented deviation (§1.6).
 - [ ] **IMP-API-05 (Generated OpenAPI TypeScript types in Web)**: Wire `openapi-typescript`
   generation from `docs/openapi.json` into `neatsprint-web` and CI so client types cannot drift from
   service schemas (§6 #4).
