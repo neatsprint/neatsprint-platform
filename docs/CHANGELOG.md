@@ -20,6 +20,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: live desktop sessions and capture upload (`M3-T41/T42`): start/pause/
+  resume/stop mirrored to `/work` and `/monitor/sessions`, queued stop retried on reconnect, and
+  captures decrypted in memory, uploaded multipart for server KMS encryption, with per-frame
+  backoff and local blob removal on success.
 - 2026-11-29 - **Unreleased**: remote control also supports **RESUME** (Monitoring endpoint plus
   agent handling), so a suspended device can be restored without a database edit.
 - 2026-11-29 - **Unreleased**: remaining desktop modules (`M3-T31..T36`): remote

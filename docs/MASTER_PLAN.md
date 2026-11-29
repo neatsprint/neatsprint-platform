@@ -173,7 +173,8 @@ sprint with carry-over, all permission-correct. *(met; exercised in the M2 integ
 - [x] Desktop: macOS unsigned build pipeline in CI (`M3-T34`)
 - [x] Desktop: opt-in crash reporting with PII scrubbing (`M3-T35`)
 - [x] Desktop: diagnostics screen (`M3-T36`)
-- [ ] Desktop: screenshot upload (presign + server envelope) - follow-up after M3
+- [x] Desktop: live timer sessions mirrored to the server (`M3-T41`)
+- [x] Desktop: screenshot upload via multipart + server KMS envelope (`M3-T42`)
 - [x] Web: my screenshots gallery, deletion flow, personal transparency log
 - [x] Web: manager monitoring gallery (tombstones), session detail
 - [~] Tests: backend/web round-trips, encryption and deletion verified live; all desktop modules

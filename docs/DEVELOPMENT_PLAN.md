@@ -26,7 +26,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M0 Foundations | 24 | 24 | 24 done · complete (T08/T23 delivered in M1) |
 | M1 Identity & Tenancy | 34 | 34 | Complete |
 | M2 Work Management | 33 | 33 | 33 done · M2 complete |
-| M3 Time, Monitoring & Desktop | 40 | 40 | 40 done · exit-gate evidence pending (30-min soak, 4-hour offline) |
+| M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · exit-gate evidence pending (30-min soak, 4-hour offline) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 22 | 0 | Deferred |
@@ -479,6 +479,19 @@ carry-over; access control verified for outsider, viewer and member.
 - [x] **M3-T36** Agent diagnostics screen. Done 2026-11-29: version, OS/arch, masked device id,
   state, store path/size/encryption, queue counts, capture and sync timestamps, log path; copyable
   text and tests.
+- [x] **M3-T41** Live timer session: desktop start/pause/resume/stop mirrored to `/work/*` and
+  `/monitor/sessions/*` so the web dashboard shows the running timer; offline falls back to the
+  local queue and reconciles on reconnect. Done 2026-11-29: start opens a work + monitoring session,
+  pause/resume mirror, stop calls `/work/stop` and drops the local queue row when accepted, failed
+  stops are retried with the stored client id, and a stale session is closed before a new start.
+  Verified live: desktop start → `/work/current` reported RUNNING; stop → session null and the
+  server entry created.
+- [x] **M3-T42** Desktop screenshot upload: decrypt in memory and POST multipart to
+  `/monitor/screenshots` with the monitoring session, device and capture metadata; delete the local
+  blob/row on success and retry with backoff on failure. Done 2026-11-29: sync uploads due frames
+  with PNG dimensions, backoff per frame, removes the blob after success, and logs
+  `capture.uploaded`. Verified live: one capture uploaded → `/monitor/screenshots/mine` returned it
+  as pending (then deleted during cleanup).
 
 ### Epic M3-E4 - Web: time & monitoring
 
