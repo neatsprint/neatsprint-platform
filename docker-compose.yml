@@ -143,6 +143,7 @@ services:
       SERVICE_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       CORE_INTERNAL_URL: http://neatsprint-core:8000
       MONITORING_INTERNAL_URL: http://neatsprint-monitoring:8000
+      WORKLOG_INTERNAL_URL: http://neatsprint-worklog:8000
       OUTBOX_ENABLED: "true"
       RUN_MIGRATIONS: "true"
       S3_ENDPOINT: http://minio:9000
@@ -280,7 +281,6 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-neatsprint-iam}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
-      WORKLOG_INTERNAL_URL: http://neatsprint-worklog:8000
       TEAM_INTERNAL_URL: http://neatsprint-team:8000
       OUTBOX_ENABLED: "true"
       RUN_MIGRATIONS: "true"
@@ -418,3 +418,5 @@ volumes:
   pgdata:
   redisdata:
   miniodata:
+
+

@@ -691,9 +691,19 @@ severity before starting Phase 2:
   `set-state-in-effect`/`purity` findings stay as warnings until the UI pass). `make lint` and
   `web-ci.yml` now run eslint. Verified: `python scripts/seed.py` is idempotent, `alembic upgrade
   head` succeeds for the seven services that have migrations, and `npm run lint` exits 0.
-- [ ] **IMP-T10 (S3 Legal Footer Links & GDPR DSAR Endpoints)**: Render and link `/legal/terms`,
+- [x] **IMP-T10 (S3 Legal Footer Links & GDPR DSAR Endpoints)**: Render and link `/legal/terms`,
   `/legal/privacy` and `/legal/dpa` from the web login/app footer (`SECURITY.md` §16,
   `TEST_PLAN.md` §11), and add self-service GDPR export/erasure endpoints (`SCOPE.md` `NFR-SEC-07`).
+  Done 2026-11-29: legal documents render from `src/content/legal.ts` at static `/legal/{slug}`
+  routes and are linked from the login footer, app shell footer and `/me/privacy`. IAM adds
+  `GET /iam/me/export` (profile, sessions, work entries, capture metadata; partial sources are
+  reported), `POST /iam/me/erasure` and `GET /iam/me/erasure/{id}` backed by the
+  `erasure_requests` table; the worker anonymises identity and credentials, then calls Monitoring
+  `POST /internal/users/{id}/erase` to destroy captures, heartbeats, sessions and devices. The last
+  active OWNER is blocked with `409 last_owner`. Verified live: export returned profile/sessions,
+  erasure reached `COMPLETED (0 captures, 0 sessions, 0 devices)`, the probe user could no longer
+  log in or export, and admin search hid the anonymised row; owner erasure returned `409
+  last_owner`. Playwright covers the legal footer and privacy page.
 
 ---
 

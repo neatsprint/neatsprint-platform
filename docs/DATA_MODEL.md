@@ -73,6 +73,7 @@ erDiagram
 | `user_roles` | `user_id`, `role_id`, `assigned_by`, `assigned_at` | PK pair |
 | `api_keys` | `tenant_id`, `name`, `key_hash`, `prefix`, `scopes text[]`, `last_used_at`, `expires_at`, `revoked_at` | Phase 2 public API |
 | `audit_log` | `tenant_id`, `actor_id`, `actor_type`, `action`, `target_type`, `target_id`, `before jsonb`, `after jsonb`, `diff_hash`, `ip`, `user_agent`, `request_id` | append-only, partitioned monthly |
+| `erasure_requests` | `tenant_id`, `user_id`, `status` (`PENDING`/`RUNNING`/`COMPLETED`/`FAILED`), `requested_at`, `started_at`, `completed_at`, `detail` | self-service GDPR erasure job (`IMP-T10`) |
 
 ### 2.2 Constraints & indexes
 

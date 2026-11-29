@@ -457,7 +457,9 @@ audit write failures, KMS access errors.
 | Objection | Monitoring can be paused by the tenant admin for a user; record kept |
 
 Erasure is asynchronous with a status endpoint; completion is audited and reported to the tenant
-admin.
+admin. Implementation: `GET /iam/me/export`, `POST /iam/me/erasure` and
+`GET /iam/me/erasure/{id}` (`IMP-T10`); the Monitoring service exposes
+`POST /internal/users/{id}/erase` for capture, heartbeat, session and device purging.
 
 ---
 
@@ -518,7 +520,7 @@ built so certification work is an audit exercise, not a rebuild.
 - [x] Backup restore verified and documented
 - [ ] Audit log immutability verified (attempted update fails)
 - [ ] Incident contact list and runbook current
-- [ ] Legal pages published and linked (M5)
+- [x] Legal pages published and linked (M5)
 
 ---
 
@@ -546,7 +548,9 @@ built so certification work is an audit exercise, not a rebuild.
   2. Add an automated integration test asserting `UPDATE`/`DELETE` on `audit_log` fails via the DB
      trigger.
   3. Rehearse JWT key rotation (`two active kids`) on staging and record evidence.
-  4. Render and link the legal documents (`legal/*.md`) in the web footer (`IMP-T10`).
+  4. Render and link the legal documents (`legal/*.md`) in the web footer (`IMP-T10`). Done
+     2026-11-29: `/legal/terms`, `/legal/privacy` and `/legal/dpa` render the source documents and
+     are linked from the login page, the app shell footer and the privacy page.
 
 ---
 

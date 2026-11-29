@@ -213,6 +213,15 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | GET | `/iam/notifications` | My notifications and unread count | signed-in user |
 | POST | `/iam/notifications/{id}/read` | Mark one notification read | owner of the notification |
 | POST | `/iam/notifications/read-all` | Mark all my notifications read | signed-in user |
+| GET | `/iam/me/export` | Self-service GDPR JSON export (profile, sessions, entries, capture metadata) | signed-in user |
+| POST | `/iam/me/erasure` | Request erasure of my account and monitoring data | signed-in user |
+| GET | `/iam/me/erasure/{id}` | Erasure job status | signed-in user (own job) |
+
+> **Erasure (NFR-SEC-07)**: the job anonymises the identity (name, email, avatar, job title),
+> removes credentials, social accounts, sessions and notifications, and asks Monitoring to destroy
+> captures, heartbeats, sessions and devices. Anonymised work history is retained for tenant
+> reporting. The last active `OWNER` cannot erase themselves (`409 last_owner`); monitoring data
+> removal is fail-fast so the job reports `FAILED` rather than silently leaving blobs behind.
 
 > **Tenancy note (ADR-012)**: a tenant has many users, and each user logs in independently. Email
 > addresses are globally unique, so an invitation for an email that already belongs to another

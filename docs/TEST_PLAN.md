@@ -430,7 +430,7 @@ gates and recorded with screenshots.
 ### M5 acceptance checklist
 
 - [ ] SCOPE §8 items 1–10 individually demonstrated
-- [ ] Legal pages reachable from the footer and app menu
+- [x] Legal pages reachable from the footer and app menu
 - [ ] Monitoring disclosure text reviewed for clarity by a non-technical reader
 
 ---

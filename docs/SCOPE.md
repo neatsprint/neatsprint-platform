@@ -485,10 +485,13 @@ must be addressed before closing the post-launch cycle or starting Phase 2:
   shipped for the web/backend surface with an explicit product-owner waiver for the desktop agent
   under ADR-019. Keep §8 #4 (4-hour offline desktop capture and sync) as a mandatory release gate
   for the desktop milestone before claiming full three-client MVP completion.
-- [ ] **IMP-SCP-03 (GDPR DSAR & erasure automation — `NFR-SEC-07`)**: While manual/admin profile
+- [x] **IMP-SCP-03 (GDPR DSAR & erasure automation - `NFR-SEC-07`)**: While manual/admin profile
   edits, screenshot deletion, and report exports exist, dedicated self-service DSAR JSON export and
   asynchronous user/tenant erasure jobs (`SECURITY.md` §12) are not yet implemented as API
-  endpoints. Track them as explicit tasks before onboarding external production tenants.
+  endpoints. Track them as explicit tasks before onboarding external production tenants. Done
+  2026-11-29: `GET /iam/me/export`, `POST /iam/me/erasure` and `GET /iam/me/erasure/{id}` ship with
+  the web privacy page; erasure anonymises IAM identity and purges Monitoring captures, heartbeats,
+  sessions and devices (`IMP-T10`).
 - [ ] **IMP-SCP-04 (MFA for admin roles — `FR-IAM-10`)**: Marked `S` (should) for MVP, not yet
   implemented. Schedule TOTP MFA for `OWNER`/`ADMIN` roles prior to public cloud launch.
 

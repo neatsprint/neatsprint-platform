@@ -18,6 +18,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: legal pages and GDPR self-service (`IMP-T10`): `/legal/terms`,
+  `/legal/privacy` and `/legal/dpa` render the source documents and are linked from the login,
+  app-shell and privacy footers; IAM adds `GET /iam/me/export`, `POST /iam/me/erasure` and job
+  status, anonymising identity and purging monitoring captures, sessions and devices.
 - 2026-11-29 - **Unreleased**: tooling alignment (`IMP-T09`): web `npm run lint` with the Next 16
   flat ESLint config, lint wired into `web-ci.yml` and `make lint`, `make migrate` skips services
   without Alembic (chat, ai), and `make e2e` runs the Playwright suite.
