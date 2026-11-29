@@ -20,6 +20,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: offline sync engine (`M3-T29`): batches of up to 50 worklogs through
+  `/work/sync`, exponential backoff (30 s → 2 min → 10 min → 30 min → 1 h) with `last_error`,
+  duplicate removal after server confirmation, assigned-task pull into `local_tasks`, background
+  worker and a Sync card.
+- 2026-11-29 - **Unreleased**: transparent brand assets applied to the web and desktop (no white
+  plate behind the mark).
 - 2026-11-28 - **Unreleased**: desktop review tray (`M3-T28`): pending captures listed with a
   privacy-window countdown (server `/monitor/policy`), previews decrypted in memory and downscaled
   to a 480 px data URL, delete with confirmation destroying blob and row.

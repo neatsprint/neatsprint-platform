@@ -442,8 +442,12 @@ carry-over; access control verified for outsider, viewer and member.
   disk), delete with confirmation destroys blob and row, privacy window pulled from
   `/monitor/policy` (24 h default). Verified by 3 tests and a real probe: 1 frame, 24 h remaining,
   125 KB preview, delete left 0 pending.
-- [ ] **M3-T29** Sync engine: queue worker, exponential backoff, batch sizes, conflict resolution,
-  server-sent new-task pull, sync status UI.
+- [x] **M3-T29** Sync engine: queue worker, exponential backoff, batch sizes, conflict resolution,
+  server-sent new-task pull, sync status UI. Done 2026-11-29: batches of 50 via `/work/sync`, retry
+  at 30 s → 2 min → 10 min → 30 min → 1 h with `last_error`, server-reported duplicates removed
+  locally, task pull refreshes `local_tasks`, worker every 20 s (pull every 5 min), Sync card in the
+  agent. Verified live: queued 1 → pushed 1, 2 tasks pulled, queue drained; a second run sent
+  nothing. Screenshot upload (presign + server envelope) is deferred as a follow-up.
 - [ ] **M3-T30** Transparency log file (readable by user) of every event sent.
 - [ ] **M3-T31** Remote control handling: suspend/revoke/wipe.
 - [ ] **M3-T32** Signed updater (Ed25519) with version monotonicity and staged rollout flag.
