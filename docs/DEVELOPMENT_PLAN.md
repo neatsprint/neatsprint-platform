@@ -458,9 +458,10 @@ carry-over; access control verified for outsider, viewer and member.
   `/monitor/devices/{id}/commands`, applies SUSPEND (timer paused, capture gated), REVOKE and WIPE
   (destroy the device key pair, ids, tokens and, for wipe, the local database contents, captures and
   transparency log), then acknowledges. IAM now lets suspended/revoked devices reach the commands
-  endpoints (PR #12), otherwise the command that locked them could never arrive. Verified live:
-  suspend queued → agent applied 1 command → device state Suspended → 0 pending commands; device
-  restored to ACTIVE. Unit tests cover state transitions and data destruction.
+  endpoints (PR #12), otherwise the command that locked them could never arrive, and a matching
+  `POST /devices/{id}/resume` queues a RESUME command (monitoring `4006649`). Verified live:
+  suspend queued → agent applied 1 → Suspended → 0 pending; resume queued → agent applied 1 →
+  Active. Unit tests cover state transitions and data destruction.
 - [x] **M3-T32** Signed updater (Ed25519) with version monotonicity and staged rollout flag. Done
   2026-11-29: minisign key pair generated (private key git-ignored), public key in
   `tauri.conf.json`, updater plugin with a local endpoint, prerelease skip, deterministic rollout

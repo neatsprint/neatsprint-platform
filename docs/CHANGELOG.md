@@ -20,6 +20,8 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: remote control also supports **RESUME** (Monitoring endpoint plus
+  agent handling), so a suspended device can be restored without a database edit.
 - 2026-11-29 - **Unreleased**: remaining desktop modules (`M3-T31..T36`): remote
   suspend/revoke/wipe, signed Ed25519 updater with phased rollout, Windows MSI + NSIS installers
   and a dev signing script, macOS CI build, opt-in crash reporting with PII scrubbing, and a
