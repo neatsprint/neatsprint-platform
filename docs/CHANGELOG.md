@@ -18,6 +18,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: authz and E2E hardening (`IMP-T08`): `neatsprint_lib.authz` fails CI
+  when a route declares neither `require_permission`, `Depends(get_principal)` nor a public
+  allow-list entry (all nine services), the cross-tenant probe grew to 21 Reports/Monitoring checks,
+  and Playwright critical journeys run in `.github/workflows/e2e.yml` against the compose stack.
 - 2026-11-29 - **Unreleased**: idempotency and optimistic concurrency (`IMP-T07`):
   `Idempotency-Key` replay/conflict handling (24 h, Redis, tenant/user/path scoped, in-progress
   marker) on task create/patch, work start/stop/sync, screenshot upload and report exports, plus

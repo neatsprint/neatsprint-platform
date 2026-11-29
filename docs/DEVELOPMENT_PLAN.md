@@ -670,10 +670,18 @@ severity before starting Phase 2:
   `Idempotent-Replay: true`, changed bodies returned `409 idempotency_key_reused`, a stale
   `If-Match` returned `409 version_conflict` with the current `ETag`, and a matching one bumped
   `"1"` → `"2"`.
-- [ ] **IMP-T08 (S2 Automated Authz Route-Registration & Playwright E2E CI)**: Add a FastAPI
+- [x] **IMP-T08 (S2 Automated Authz Route-Registration & Playwright E2E CI)**: Add a FastAPI
   route-inspector test in every service asserting 100% of routes declare a permission or public
   allow-list entry (`SECURITY.md` §16), extend `scripts/security/cross_tenant_probe.py` to cover
   Reports and Monitoring endpoints, and wire Playwright E2E critical journeys into CI.
+  Done 2026-11-29: `neatsprint_lib.authz` (lib `v0.6.2`) tags `require_permission` codes and
+  `get_principal`, walks included routers and fails on unguarded routes; all nine services now run
+  `tests/test_authz_routes.py` with their ping/public allow-lists and `/internal/` prefixes. The
+  cross-tenant probe grew to 21 checks (report aggregates, export download, monitoring sessions,
+  heartbeats, capture read/delete, device suspend) and passes end to end. Playwright 1.65 runs
+  login → users → project backlog → create item, board → sign out, and invalid-credential journeys
+  (`services/neatsprint-web/e2e`), wired into `.github/workflows/e2e.yml` (push to services, nightly,
+  manual) against the full compose stack.
 - [ ] **IMP-T09 (S3 Makefile & Tooling Alignment)**: Add missing `migrate` and `seed` targets to the
   root `Makefile` (`M0-T03`) and add an `npm run lint` script in `services/neatsprint-web/package.json`.
 - [ ] **IMP-T10 (S3 Legal Footer Links & GDPR DSAR Endpoints)**: Render and link `/legal/terms`,

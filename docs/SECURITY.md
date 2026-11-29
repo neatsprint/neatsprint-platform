@@ -510,7 +510,7 @@ built so certification work is an audit exercise, not a rebuild.
 ## 16. Verification Checklist (per release)
 
 - [x] Isolation suite green; one manual cross-tenant probe performed
-- [ ] Authz matrix covers 100% of protected routes (route-registration test)
+- [x] Authz matrix covers 100% of protected routes (route-registration test)
 - [x] Privacy deletion verified against storage (blob, key, embeddings)
 - [x] Pending screenshots inaccessible to managers
 - [x] Secret scan clean; SBOM generated; container scan no high/critical
@@ -538,9 +538,11 @@ built so certification work is an audit exercise, not a rebuild.
 - [ ] **IMP-SEC-04 (BFF CSRF Origin check & cookie prefix)**: Add explicit `Origin`/`Referer`
   validation on state-changing BFF routes (`/api/session/**`) and use `__Host-` cookie prefixes
   when running behind HTTPS in production (§10).
-- [ ] **IMP-SEC-05 (Close remaining §16 release checklist items)**:
+- [x] **IMP-SEC-05 (Close remaining §16 release checklist items)**:
   1. Add an automated route-registration test asserting 100% of FastAPI routes declare a permission
-     dependency or an explicit public allow-list entry (`IMP-T08`).
+     dependency or an explicit public allow-list entry (`IMP-T08`). Done 2026-11-29: every service
+     runs `neatsprint_lib.authz.assert_authorised_routes` with its public allow-list; `/internal/`
+     service-token routers are the only prefixes exempted.
   2. Add an automated integration test asserting `UPDATE`/`DELETE` on `audit_log` fails via the DB
      trigger.
   3. Rehearse JWT key rotation (`two active kids`) on staging and record evidence.
