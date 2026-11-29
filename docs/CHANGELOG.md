@@ -20,6 +20,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-11-29 - **Unreleased**: desktop transparency log (`M3-T30`): plain-text JSONL beside the
+  local database recording every request sent (method, path, status), auth/device events, sync
+  push/pull counts and capture create/delete; rotated at 2 MB; last entries shown in the agent.
 - 2026-11-29 - **Unreleased**: offline sync engine (`M3-T29`): batches of up to 50 worklogs through
   `/work/sync`, exponential backoff (30 s → 2 min → 10 min → 30 min → 1 h) with `last_error`,
   duplicate removal after server confirmation, assigned-task pull into `local_tasks`, background

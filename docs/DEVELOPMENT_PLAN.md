@@ -448,7 +448,12 @@ carry-over; access control verified for outsider, viewer and member.
   locally, task pull refreshes `local_tasks`, worker every 20 s (pull every 5 min), Sync card in the
   agent. Verified live: queued 1 → pushed 1, 2 tasks pulled, queue drained; a second run sent
   nothing. Screenshot upload (presign + server envelope) is deferred as a follow-up.
-- [ ] **M3-T30** Transparency log file (readable by user) of every event sent.
+- [x] **M3-T30** Transparency log file (readable by user) of every event sent. Done 2026-11-29:
+  JSONL at `%APPDATA%\NeatSprint\transparency.log`, rotated at 2 MB with one previous generation;
+  records `api.request` (method, path, status), `auth.login`/`auth.refresh`, `device.register`/
+  `device.bind`, `sync.push`/`sync.pull`, `capture.created`/`capture.deleted` — never tokens, bodies
+  or pixels. Agent card shows the path and the last entries. Verified live: capture, refresh, sync
+  and task-pull lines present; 2 tests cover append-only JSON and rotation.
 - [ ] **M3-T31** Remote control handling: suspend/revoke/wipe.
 - [ ] **M3-T32** Signed updater (Ed25519) with version monotonicity and staged rollout flag.
 - [ ] **M3-T33** Windows installer (MSI) + code-signing pipeline (dev cert; prod cert via owner).

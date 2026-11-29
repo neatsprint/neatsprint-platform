@@ -403,6 +403,10 @@ The agent keeps its offline queue in SQLCipher (AES-256) under
 
 Schema version lives in `PRAGMA user_version` (currently `1`).
 
+`%APPDATA%\NeatSprint\transparency.log` is a plain-text JSONL companion: one line per outbound
+request, auth/device event, sync push/pull and capture create/delete. It rotates at 2 MB
+(`transparency.log.1`) and never stores tokens, bodies or image data (`M3-T30`).
+
 ---
 
 ## 17. Required Improvements (Post-v1.0.2 Review)

@@ -165,7 +165,7 @@ sprint with carry-over, all permission-correct. *(met; exercised in the M2 integ
 - [x] Desktop: capture engine (multi-monitor, DPI), encryption, local queue
 - [ ] Desktop: real-time 30-minute capture soak on the staging machine (M3-T27 gate)
 - [x] Desktop: review tray, in-memory preview, delete with confirmation, window countdown (`M3-T28`)
-- [ ] Desktop: transparency log (`M3-T30`)
+- [x] Desktop: user-readable transparency log of every event sent (`M3-T30`)
 - [x] Desktop: sync engine (push/pull, backoff, conflict resolution) (`M3-T29`)
 - [ ] Desktop: screenshot upload (presign + server envelope), updater (`M3-T32`)
 - [x] Web: my screenshots gallery, deletion flow, personal transparency log
