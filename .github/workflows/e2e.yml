@@ -29,6 +29,15 @@ jobs:
       - name: Prepare environment
         run: cp .env.example .env
 
+      - name: Generate local JWT keys
+        run: |
+          mkdir -p infra/keys
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
+            -out infra/keys/jwt-private.pem
+          openssl rsa -pubout -in infra/keys/jwt-private.pem \
+            -out infra/keys/jwt-public.pem
+          chmod 644 infra/keys/jwt-private.pem infra/keys/jwt-public.pem
+
       - name: Start the stack
         run: docker compose up -d --build --wait
         timeout-minutes: 25
