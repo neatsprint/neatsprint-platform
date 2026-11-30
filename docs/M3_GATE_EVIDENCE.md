@@ -34,9 +34,19 @@ Sample timeline (`soak-report.json`): state `running` at every minute, `capture_
 
 ## 2. 4-hour offline capture + sync
 
-Status: **pending** - requires a 4-hour window.
+Status: **RUNNING** - started 2026-11-30 14:49Z (240 minutes).
 
-Procedure:
+Automated by `scripts/desktop/offline_gate.js`:
+
+1. Start the timer online so the server has a work + monitoring session.
+2. Restart the agent with `NEATSPRINT_API_BASE=http://127.0.0.1:9/api/v1`, so **only the agent**
+   is offline and the rest of the workstation keeps working.
+3. After 4 hours, stop the timer offline (queues the entry and captures), restart the agent online
+   and wait up to 20 minutes for the queue to drain.
+4. Reconcile `/work/timesheet` and `/monitor/screenshots/mine`: entry duration, capture count and
+   duplicate check. The report is written to `offline-gate-report.json`.
+
+Manual procedure (if run by hand):
 
 1. Sign in and start the timer, then block the agent's network path (stop the gateway container or
    disable the adapter).
