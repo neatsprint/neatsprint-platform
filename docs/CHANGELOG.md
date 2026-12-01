@@ -274,6 +274,12 @@ All notable changes to NeatSprint are recorded here. Format follows
   successful sync, so it looked offline after reconnecting (visible right after browser sign-in).
   A completed cycle now clears the stored error and pull failures are recorded too (`8de5a54`,
   regression test `clearing_the_error_resets_the_status`).
+- 2026-12-01 — **Unreleased**: a suspended or revoked device could be re-activated by registering
+  again with the same key, which cleared the revocation and any pending wipe. Registration now
+  refuses both (`403 device_revoked` / `403 device_suspended`) and preserves a pending wipe
+  (`291730a`).
+- 2026-12-01 — **Unreleased**: a Monitoring outage surfaced as `500 internal_error` from the
+  device-proof lookup; it now returns `503 device_lookup_failed` (`07ba74b`).
 
 ### Docs
 
