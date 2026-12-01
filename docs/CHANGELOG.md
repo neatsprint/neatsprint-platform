@@ -270,6 +270,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-01 - **Unreleased**: starting the timer on a `TODO` task now moves it to
+  `IN_PROGRESS` (server-side and in the agent cache). It only applies to `TODO`, is best effort
+  when offline or without permission, and `timer_start` while already running no longer opens a
+  second server session (`bd4f9d8`).
 - 2026-12-01 — **Unreleased**: `neatsprint-contracts/openapi/iam.yaml` is now generated from the
   IAM FastAPI app (38 public paths, typed request bodies, bearer scheme, RFC 7807 `default`
   response) instead of the M0 placeholder, and platform CI fails when the committed contract drifts
