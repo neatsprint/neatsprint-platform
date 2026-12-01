@@ -177,6 +177,16 @@ npx tauri build          # MSI + NSIS + updater .sig files
 - Production code-signing and macOS notarisation certificates are provided by the owner.
 - macOS CI: `.github/workflows/macos.yml` performs an unsigned debug build.
 
+### 5.2 Runtime configuration
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `NEATSPRINT_API_BASE` | `http://localhost:8000/api/v1` | Gateway base the agent talks to (offline tests point it at a blackhole). |
+| `NEATSPRINT_WEB_BASE` | unset | When set, the browser sign-in link returned by IAM must match this origin (for example `https://app.neatsprint.com`). Without it the agent accepts `https` links, or plain `http` on loopback only. |
+
+Browser sign-in (ADR-021) keeps the PKCE verifier in memory and never passes tokens to the
+webview: the Rust side polls IAM, registers the device and stores the bound tokens.
+
 ## 6. CI
 A `windows-latest` workflow in the desktop repo:
 

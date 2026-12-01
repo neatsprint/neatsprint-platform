@@ -460,7 +460,7 @@ Each screen lists its purpose, primary action, key components, permissions and s
 - `Ctrl/⌘ K`: navigate, create item, start/stop timer, open my screenshots.
 - Fuzzy search, grouped results, keyboard-only operation.
 
-### S-31 Desktop device link (`/device`) — *proposed (ADR-021)*
+### S-31 Desktop device link (`/device`) — *ADR-021*
 
 - **Purpose**: let a user signed in on the web (including Google-only accounts) approve a desktop
   agent sign-in request.

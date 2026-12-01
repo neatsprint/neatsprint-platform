@@ -181,10 +181,10 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | POST | `/auth/forgot-password` | Start reset | public |
 | POST | `/auth/reset-password` | Complete reset | public (token) |
 | POST | `/auth/social/google` | Sign in with a Google ID token (GIS) | public |
-| POST | `/auth/device-link/start` | Start browser-mediated desktop sign-in (PKCE + Ed25519 key) — *proposed (ADR-021)* | public |
-| GET | `/auth/device-link/codes/{user_code}` | Inspect a pending desktop sign-in code in the web browser — *proposed (ADR-021)* | signed-in user |
-| POST | `/auth/device-link/approve` | Approve or deny a pending desktop sign-in code — *proposed (ADR-021)* | signed-in user |
-| POST | `/auth/device-link/poll` | Poll & exchange an approved desktop sign-in code (PKCE verifier + Ed25519 proof) — *proposed (ADR-021)* | public |
+| POST | `/auth/device-link/start` | Start browser-mediated desktop sign-in (PKCE + Ed25519 key) — *ADR-021* | public |
+| GET | `/auth/device-link/codes/{user_code}` | Inspect a pending desktop sign-in code in the web browser — *ADR-021* | signed-in user |
+| POST | `/auth/device-link/approve` | Approve or deny a pending desktop sign-in code — *ADR-021* | signed-in user |
+| POST | `/auth/device-link/poll` | Poll & exchange an approved desktop sign-in code (PKCE verifier + Ed25519 proof) — *ADR-021* | public |
 | GET | `/auth/me` | Current user + permissions | — |
 | GET | `/auth/sessions` | My sessions | — |
 | DELETE | `/auth/sessions/{id}` | Revoke a session | — |
@@ -556,7 +556,7 @@ GET /api/v1/reports/time?from=2026-11-01&to=2026-11-21&group_by=project&team_id=
 }
 ```
 
-### 3.6 Desktop device-link SSO flow — *proposed (ADR-021)*
+### 3.6 Desktop device-link SSO flow — *ADR-021*
 
 **1. Start (desktop agent → IAM, public)**
 

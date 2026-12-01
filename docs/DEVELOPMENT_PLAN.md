@@ -707,7 +707,7 @@ severity before starting Phase 2:
   erasure reached `COMPLETED (0 captures, 0 sessions, 0 devices)`, the probe user could no longer
   log in or export, and admin search hid the anonymised row; owner erasure returned `409
   last_owner`. Playwright covers the legal footer and privacy page.
-- [ ] **IMP-T11 (S2 Desktop Google/SSO sign-in)**: Let social-only accounts (Google, future SSO)
+- [x] **IMP-T11 (S2 Desktop Google/SSO sign-in)**: Let social-only accounts (Google, future SSO)
   sign in to the desktop agent without embedded-webview OAuth or a second Google client.
   Browser-mediated device link (`ADR-021`, `SECURITY.md` §3.5, `API_SPEC.md` §3.6,
   `UI_UX_DESIGN.md` S-31): IAM owns a 5-minute Redis link record (state only, never tokens) and
@@ -716,6 +716,13 @@ severity before starting Phase 2:
   Google or password (validated `next`) and requires an explicit "I started this" confirmation.
   Tokens are minted only at exchange, after re-checking the user is active; revoked devices are not
   resurrected. Tests: `TC-IAM-019…026`, `TC-DSK-019…023`, `TC-UI-013…015`.
+  Done 2026-12-01: IAM `d3dfd11`, gateway `7082113`, web `281b513`, desktop `2a5f2d4`. The gateway
+  routes `device-link/start` and `/poll` as public auth paths; `/poll` long-polls up to 20 s so a
+  healthy agent stays under the 30/min auth bucket, and a per-IP start budget bounds Redis growth.
+  Verified live: start → `/device` approval in a headless browser → agent poll returned
+  `SIGNED_IN` as `owner@acme-labs.com`, the device was bound and sync pulled tasks; an untrusted
+  `http://evil.example` link was refused. Playwright runs the start/approve journey; IAM and desktop
+  unit tests cover the link lifecycle, PKCE and URL validation.
 
 ---
 

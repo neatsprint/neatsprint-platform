@@ -361,7 +361,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 
 ## ADR-021 - Browser-mediated device linking for desktop Google / SSO sign-in
 
-- **Status**: Proposed (awaiting Laksiri's review)
+- **Status**: Accepted (implemented 2026-12-01)
 - **Date**: 2026-12-01
 - **Context**: Users provisioned via Google Sign-In on the web (e.g. `laksiriben@gmail.com`) have a
   `social_accounts` row in IAM but no `user_credentials` password row. The desktop agent currently
@@ -445,7 +445,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 018 | Runtime language policy (Python / Rust / TS) | Accepted | M3 |
 | 019 | Desktop agent stays Tauri v2 + Rust; deferred | Accepted | M3/M4 |
 | 020 | Desktop agent development resumed on a Windows toolchain | Accepted | M3 |
-| 021 | Browser-mediated device linking for desktop Google / SSO sign-in | Proposed | M3 |
+| 021 | Browser-mediated device linking for desktop Google / SSO sign-in | Accepted | M3 |
 
 ## Change Log
 
@@ -456,6 +456,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-11-24 | ADR-019 added: keep Tauri v2 + Rust for the desktop agent; defer M3 desktop tasks |
 | 2026-11-28 | ADR-020 added: desktop agent development resumed on the Windows Rust/Tauri toolchain |
 | 2026-12-01 | ADR-021 proposed: browser-mediated device linking (PKCE + Ed25519 proof) for desktop Google sign-in |
+| 2026-12-01 | ADR-021 accepted after implementation (IAM `d3dfd11`, gateway `7082113`, web `281b513`, desktop `5b5d7d3`) |
 
 ---
 

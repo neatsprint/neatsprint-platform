@@ -20,9 +20,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 - 2026-12-01 - **Unreleased**: desktop Google/SSO sign-in via browser-mediated device linking
   (`IMP-T11`, ADR-021): IAM `device-link` start/inspect/approve/poll endpoints backed by a
-  5-minute Redis record with PKCE and the Ed25519 device proof; the web `/device` page approves the
-  link through the BFF (validated `next`, explicit confirmation); the agent signs in through the
-  system browser and reuses the existing device registration and binding.
+  5-minute Redis record with PKCE and the Ed25519 device proof, tokens minted only at exchange; the
+  gateway routes start/poll as public auth paths; the web `/device` page approves the link through
+  the BFF (validated `next`, explicit confirmation); the agent signs in through the system browser
+  and reuses the existing device registration and binding. Verified live end to end and covered by a
+  Playwright journey plus IAM/desktop unit tests.
 - 2026-11-29 - **Unreleased**: M3 gate evidence (`docs/M3_GATE_EVIDENCE.md`): real 30-minute
   capture soak (6 frames at 1920x1080, all uploaded, 0 queued after stop), the 4-hour offline run
   (33 captures + 14410 s entry synced, 0 duplicates) and screenshot-deletion irreversibility (blob

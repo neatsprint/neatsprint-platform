@@ -130,7 +130,7 @@ Replaces the reference design's CPU-serial/MAC fingerprinting (spoofable and pri
 Fallback for browsers: no device binding; rely on httpOnly cookies, CSRF protection and refresh
 rotation.
 
-### 3.5 Browser-mediated device linking for desktop SSO — *proposed (ADR-021)*
+### 3.5 Browser-mediated device linking for desktop SSO — *ADR-021*
 
 Allows social-only accounts (Google Sign-In, and future SAML/OIDC) to authenticate the desktop
 agent without embedded-webview OAuth or a second Google Cloud OAuth client:
