@@ -32,6 +32,36 @@ jobs:
           git submodule update --init --recursive
           test -z "$(git submodule status --recursive | grep '^-')"
 
+  contracts:
+    name: contracts match generated OpenAPI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "services/neatsprint-iam/uv.lock"
+
+      - name: Generate the IAM contract
+        working-directory: services/neatsprint-iam
+        run: |
+          uv python install 3.12
+          uv sync
+          uv run python scripts/export_openapi.py "$GITHUB_WORKSPACE/services/neatsprint-contracts/openapi/iam.yaml"
+
+      - name: Fail on drift
+        run: |
+          if ! git -C services/neatsprint-contracts diff --quiet -- openapi/iam.yaml; then
+            git -C services/neatsprint-contracts diff --stat
+            echo "::error file=services/neatsprint-contracts/openapi/iam.yaml::the generated contract is stale; run services/neatsprint-iam/scripts/export_openapi.py"
+            exit 1
+          fi
+
   docs:
     name: documentation links
     runs-on: ubuntu-latest

@@ -270,6 +270,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-01 — **Unreleased**: `neatsprint-contracts/openapi/iam.yaml` is now generated from the
+  IAM FastAPI app (38 public paths, typed request bodies, bearer scheme, RFC 7807 `default`
+  response) instead of the M0 placeholder, and platform CI fails when the committed contract drifts
+  from the code.
 - 2026-12-01 — **Unreleased**: the desktop agent kept showing the last push error after a
   successful sync, so it looked offline after reconnecting (visible right after browser sign-in).
   A completed cycle now clears the stored error and pull failures are recorded too (`8de5a54`,

@@ -56,7 +56,8 @@ in the orchestrator (`chore(submodules): bump iam to v0.3.1`).
 ### 2.3 Contract-first workflow
 
 1. Write the endpoint in the service's OpenAPI source (or the contracts repo for cross-service).
-2. Generate/commit the spec; open a draft PR.
+2. Generate and commit the spec (`services/neatsprint-iam/scripts/export_openapi.py` for IAM);
+   platform CI fails when the committed contract drifts from the code. Open a draft PR.
 3. Implement against the spec; generate TS client for the web app.
 4. Contract tests run in CI and fail on drift.
 
