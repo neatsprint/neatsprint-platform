@@ -26,7 +26,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M0 Foundations | 24 | 24 | 24 done · complete (T08/T23 delivered in M1) |
 | M1 Identity & Tenancy | 34 | 34 | Complete |
 | M2 Work Management | 33 | 33 | 33 done · M2 complete |
-| M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · soak + deletion pass, 4-hour offline pending |
+| M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 22 | 0 | Deferred |
@@ -504,7 +504,9 @@ carry-over; access control verified for outsider, viewer and member.
 - [x] **M3-T40** Personal transparency log screen.
 
 **M3 exit gate**: 4-hour offline capture+sync test passes; delete-screenshot test proves blob and
-embedding removal while manager sees tombstone; device revoke and wipe verified.
+embedding removal while manager sees tombstone; device revoke and wipe verified. *Met 2026-11-30:
+4-hour offline run produced 33 captures and a 14410 s entry with 0 duplicates; deletion confirmed
+blob 404 + tombstone; see `docs/M3_GATE_EVIDENCE.md`.*
 
 ---
 

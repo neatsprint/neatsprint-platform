@@ -177,15 +177,15 @@ sprint with carry-over, all permission-correct. *(met; exercised in the M2 integ
 - [x] Desktop: screenshot upload via multipart + server KMS envelope (`M3-T42`)
 - [x] Web: my screenshots gallery, deletion flow, personal transparency log
 - [x] Web: manager monitoring gallery (tombstones), session detail
-- [~] Tests: backend/web round-trips, encryption and deletion verified live; all desktop modules
-  delivered and unit/integration tested. The 30-minute capture soak passed (6 frames, 0 queued after
-  stop) and the delete-screenshot scenario passed on that build
-  (`docs/M3_GATE_EVIDENCE.md`); the 4-hour offline capture+sync run remains for the exit gate.
+- [x] Tests: backend/web round-trips, encryption and deletion verified live; all desktop modules
+  delivered and unit/integration tested. The 30-minute soak (6 frames), the 4-hour offline run
+  (33 captures, 14410 s entry, 0 duplicates) and the delete-screenshot scenario all passed
+  (`docs/M3_GATE_EVIDENCE.md`).
 
 **Exit gate**: the four-hour offline scenario and the deletion-irreversibility scenario pass on a
-real desktop build, evidenced by test artefacts. *(toolchain ready 2026-11-28, ADR-020; all desktop
-modules `M3-T22..T36` delivered. Remaining evidence: the 4-hour offline capture+sync run;
-the 30-minute soak and delete-screenshot scenario passed 2026-11-29.)*
+real desktop build, evidenced by test artefacts. *(met 2026-11-30; toolchain ready 2026-11-28,
+ADR-020; all desktop modules `M3-T22..T36` delivered. The run found and fixed capture-session
+upload, store-lock and monitoring-stop defects.)*
 
 ### M4 — Reports, Dashboards & Console Polish
 

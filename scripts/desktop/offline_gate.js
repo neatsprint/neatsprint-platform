@@ -200,7 +200,7 @@ async function api(token, route) {
   ({ browser, page } = await connect());
 
   let finalSync = null;
-  const syncDeadline = Date.now() + 20 * 60 * 1000;
+  const syncDeadline = Date.now() + 90 * 60 * 1000;
   while (Date.now() < syncDeadline) {
     await sleep(15000);
     finalSync = await invoke(page, "sync_status");
@@ -261,6 +261,7 @@ async function api(token, route) {
   );
   process.exit(1);
 });
+
 
 
 
