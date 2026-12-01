@@ -270,6 +270,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-01 - **Unreleased**: the desktop agent now stores the signed-in account email with the
+  session and shows it under "This device" for both password and browser sign-in, including after
+  a restart; it is cleared on sign-out and revoke (`25d1be3`).
 - 2026-12-01 - **Unreleased**: starting the timer on a `TODO` task now moves it to
   `IN_PROGRESS` (server-side and in the agent cache). It only applies to `TODO`, is best effort
   when offline or without permission, and `timer_start` while already running no longer opens a
