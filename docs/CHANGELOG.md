@@ -268,6 +268,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 - 2026-11-21 — Orchestrator automation: bootstrap scripts, Makefile, reusable CI workflows,
   pre-commit, Dependabot, runbook skeleton.
 
+### Fixed
+
+- 2026-12-01 — **Unreleased**: the desktop agent kept showing the last push error after a
+  successful sync, so it looked offline after reconnecting (visible right after browser sign-in).
+  A completed cycle now clears the stored error and pull failures are recorded too (`8de5a54`,
+  regression test `clearing_the_error_resets_the_status`).
+
 ### Docs
 
 - 2026-11-21 — Published the refined documentation set in `docs/`:

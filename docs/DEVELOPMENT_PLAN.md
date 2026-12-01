@@ -716,7 +716,8 @@ severity before starting Phase 2:
   Google or password (validated `next`) and requires an explicit "I started this" confirmation.
   Tokens are minted only at exchange, after re-checking the user is active; revoked devices are not
   resurrected. Tests: `TC-IAM-019…026`, `TC-DSK-019…023`, `TC-UI-013…015`.
-  Done 2026-12-01: IAM `d3dfd11`, gateway `7082113`, web `281b513`, desktop `2a5f2d4`. The gateway
+  Done 2026-12-01: IAM `d3dfd11`, gateway `7082113`, web `281b513`, desktop `5b5d7d3` (plus the
+  sync-status fix `8de5a54`). The gateway
   routes `device-link/start` and `/poll` as public auth paths; `/poll` long-polls up to 20 s so a
   healthy agent stays under the 30/min auth bucket, and a per-IP start budget bounds Redis growth.
   Verified live: start → `/device` approval in a headless browser → agent poll returned
