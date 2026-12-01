@@ -359,6 +359,68 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 
 ---
 
+## ADR-021 - Browser-mediated device linking for desktop Google / SSO sign-in
+
+- **Status**: Proposed (awaiting Laksiri's review)
+- **Date**: 2026-12-01
+- **Context**: Users provisioned via Google Sign-In on the web (e.g. `laksiriben@gmail.com`) have a
+  `social_accounts` row in IAM but no `user_credentials` password row. The desktop agent currently
+  only supports `POST /auth/login` (email + password), so Google-only users cannot sign in on the
+  desktop. Running Google OAuth inside the embedded Tauri WebView2 is blocked by Google's
+  embedded-webview policy (RFC 8252), and a direct loopback redirect (`http://127.0.0.1:<port>`)
+  would require provisioning a separate Google Cloud **Desktop** OAuth client (with a public client
+  secret) alongside the existing **Web application** client ID, as well as re-implementing OAuth in
+  Rust for every future SSO provider.
+- **Decision**: Implement **browser-mediated device linking** (RFC 8628-inspired, hardened with PKCE
+  and the existing Ed25519 device proof) between the desktop agent, IAM, and the Next.js web app:
+  1. The agent generates a one-time 32-byte `code_verifier` in memory and calls
+     `POST /api/v1/auth/device-link/start` with `{ device_name, platform, public_key, code_challenge }`.
+     IAM stores a 5-minute Redis record (link state only, never tokens) and returns
+     `{ link_id, user_code, verification_url_complete, public_key_fingerprint, expires_in, interval,
+     server_time }`.
+  2. The agent opens `verification_url_complete` (`{WEB_BASE_URL}/device?code=XXXX-XXXX`) in the
+     system browser via `tauri-plugin-opener`, after checking the origin against its configured web
+     base and requiring `https` (or `http` + loopback in development). It displays the 8-character
+     code, key fingerprint and expiry, with a copy-link fallback for headless/remote sessions.
+  3. In the system browser, if the user is not signed in, `/device` redirects to
+     `/login?next=/device%3Fcode%3D...`; `next` is validated as a same-origin relative path, held in
+     a short-lived httpOnly cookie so it survives the Google GIS POST, and honoured after **Google or
+     password** sign-in. `/device` is served through the Next.js BFF (tokens are httpOnly cookies)
+     and shows the signed-in account and tenant, device name, platform, key fingerprint, request
+     IP/approximate location, agent version and "requested N seconds ago", with an explicit
+     "I started this from my desktop app" confirmation before **Approve**.
+  4. The agent long-polls `POST /api/v1/auth/device-link/poll` with `{ link_id, code_verifier }` and
+     the canonical device-proof header (`X-Device-Proof: v1:<ts>:<nonce>:<body_sha256>:<sig>`,
+     verified under the `public_key` stored in the link record, with a single-use nonce). A 20 s
+     server-side wait keeps polling under the `auth` rate-limit bucket; `202` on timeout,
+     `403 device_link_denied`, `410 device_link_expired`.
+  5. On exchange, IAM mints the `TokenPair` **at that moment** — after re-checking that the approving
+     user is still `ACTIVE` — then atomically deletes the link (`GETDEL`). The agent runs the existing
+     `M3-T23` sequence (`register_device` → `bind_session` → `store_tokens`), keeping Monitoring as
+     the single owner of device records.
+- **Consequences**: Zero changes to Google Cloud Console; works with the existing `GOOGLE_CLIENT_ID`;
+  automatically supports any future SSO or MFA added to the web login page; private keys never leave
+  the OS keychain; email + password remains available directly in the agent for offline-first or
+  headless setups. `POST /monitor/devices` must not resurrect a revoked device or clear a pending
+  remote wipe as part of this flow.
+- **Residual risk (accepted)**: a device-code phishing attack remains possible: an attacker starts a
+  link, obtains `user_code`, and persuades the victim to approve it, giving the attacker tokens for
+  the victim's account. Mitigations: 5-minute TTL, single use, 5-attempt cap, IP-keyed rate limits,
+  full device/request metadata on the approval screen, explicit "I started this" confirmation, a
+  security notification with one-click revoke, and a tenant switch to disable device linking.
+  Requiring fresh re-authentication before approval was considered and rejected for UX; it can be
+  added later as a tenant policy without changing the protocol.
+- **Alternatives**:
+  - *Direct Google OAuth loopback in Rust (`127.0.0.1:<port>`)*: rejected because it requires a
+    second Google OAuth client of type "Desktop app" (plus client secret distribution) and couples
+    the agent to Google-specific OAuth endpoints.
+  - *Custom URL scheme callback (`neatsprint://auth`)*: rejected because any process can register the
+    scheme and the one-time code would land in browser history.
+  - *Setting a separate password for Google users*: rejected as primary UX because social-only users
+    expect single sign-on without managing a second credential.
+
+---
+
 ## Decision Log Summary
 
 | ADR | Title | Status | Milestone |
@@ -383,6 +445,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 018 | Runtime language policy (Python / Rust / TS) | Accepted | M3 |
 | 019 | Desktop agent stays Tauri v2 + Rust; deferred | Accepted | M3/M4 |
 | 020 | Desktop agent development resumed on a Windows toolchain | Accepted | M3 |
+| 021 | Browser-mediated device linking for desktop Google / SSO sign-in | Proposed | M3 |
 
 ## Change Log
 
@@ -392,6 +455,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-11-21 | ADR-018 added: runtime language policy (Python services, Rust for CPU-bound work, Next.js not a backend) |
 | 2026-11-24 | ADR-019 added: keep Tauri v2 + Rust for the desktop agent; defer M3 desktop tasks |
 | 2026-11-28 | ADR-020 added: desktop agent development resumed on the Windows Rust/Tauri toolchain |
+| 2026-12-01 | ADR-021 proposed: browser-mediated device linking (PKCE + Ed25519 proof) for desktop Google sign-in |
 
 ---
 

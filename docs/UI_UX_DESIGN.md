@@ -460,6 +460,39 @@ Each screen lists its purpose, primary action, key components, permissions and s
 - `Ctrl/⌘ K`: navigate, create item, start/stop timer, open my screenshots.
 - Fuzzy search, grouped results, keyboard-only operation.
 
+### S-31 Desktop device link (`/device`) — *proposed (ADR-021)*
+
+- **Purpose**: let a user signed in on the web (including Google-only accounts) approve a desktop
+  agent sign-in request.
+- **Unauthenticated entry**: visiting `/device?code=K7NP-4Q9M` while signed out redirects to
+  `/login?next=/device%3Fcode%3DK7NP-4Q9M`; after Google or password sign-in the browser returns
+  to `/device?code=K7NP-4Q9M`. The code is stripped from the address bar after load.
+- **Elements**:
+  - Code input (`XXXX-XXXX`, case- and hyphen-insensitive, pre-filled when `?code=` is present)
+    with "Look up code" if opened without a query parameter.
+  - Confirmation card showing: signed-in account and tenant, device name, platform badge,
+    agent version, Ed25519 key fingerprint, request IP and approximate location, and how long ago
+    the request was made.
+  - Confirmation checkbox: **"I started this from my NeatSprint desktop app."** (required)
+  - Primary button: **"Approve and sign in device"**; secondary button: **"Deny"**.
+  - When both the browser and the agent report the same OS, a quiet hint: "Same device as this
+    browser" (informational only, never a substitute for the checkbox).
+- **Copy**:
+  - Heading: `"Sign in your desktop agent"`
+  - Subheading: `"Confirm that the code and device below match what is shown in your NeatSprint desktop app."`
+  - Confirm label: `"I started this from my NeatSprint desktop app."`
+  - Success state: `"Device approved. You can close this tab and return to the NeatSprint desktop app."`
+  - Denied state: `"Sign-in request denied. If you did not start this request, your account remains secure."`
+  - Expired state: `"This code has expired. Start a new sign-in from the desktop app."`
+  - Revoked device: `"This device was revoked by an administrator. Contact your administrator before signing in again."`
+  - Security notice: `"NeatSprint will never call or email you to approve a device. If someone asked you to approve this code, deny it and report it."`
+- **Agent-side copy** (the same screen must show the matching values):
+  - Heading: `"Sign in with your browser"`
+  - Body: `"Open the link below and approve code K7NP-4Q9M. Only approve it if this app shows the same code."`
+  - After approval: `"Signed in as laksiriben@gmail.com (Acme Labs)."` — the account and tenant are
+    always shown, never a silent success.
+  - Denied: `"The sign-in request was denied."`; expired: `"The code expired. Generate a new one."`
+
 ---
 
 ## 7. Key Flows

@@ -707,6 +707,15 @@ severity before starting Phase 2:
   erasure reached `COMPLETED (0 captures, 0 sessions, 0 devices)`, the probe user could no longer
   log in or export, and admin search hid the anonymised row; owner erasure returned `409
   last_owner`. Playwright covers the legal footer and privacy page.
+- [ ] **IMP-T11 (S2 Desktop Google/SSO sign-in)**: Let social-only accounts (Google, future SSO)
+  sign in to the desktop agent without embedded-webview OAuth or a second Google client.
+  Browser-mediated device link (`ADR-021`, `SECURITY.md` §3.5, `API_SPEC.md` §3.6,
+  `UI_UX_DESIGN.md` S-31): IAM owns a 5-minute Redis link record (state only, never tokens) and
+  four endpoints (`start`, `codes/{user_code}`, `approve`, `poll`); the agent long-polls with the
+  canonical Ed25519 device proof; the Next.js BFF serves `/device`, which signs the user in with
+  Google or password (validated `next`) and requires an explicit "I started this" confirmation.
+  Tokens are minted only at exchange, after re-checking the user is active; revoked devices are not
+  resurrected. Tests: `TC-IAM-019…026`, `TC-DSK-019…023`, `TC-UI-013…015`.
 
 ---
 

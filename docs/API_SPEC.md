@@ -181,6 +181,10 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | POST | `/auth/forgot-password` | Start reset | public |
 | POST | `/auth/reset-password` | Complete reset | public (token) |
 | POST | `/auth/social/google` | Sign in with a Google ID token (GIS) | public |
+| POST | `/auth/device-link/start` | Start browser-mediated desktop sign-in (PKCE + Ed25519 key) — *proposed (ADR-021)* | public |
+| GET | `/auth/device-link/codes/{user_code}` | Inspect a pending desktop sign-in code in the web browser — *proposed (ADR-021)* | signed-in user |
+| POST | `/auth/device-link/approve` | Approve or deny a pending desktop sign-in code — *proposed (ADR-021)* | signed-in user |
+| POST | `/auth/device-link/poll` | Poll & exchange an approved desktop sign-in code (PKCE verifier + Ed25519 proof) — *proposed (ADR-021)* | public |
 | GET | `/auth/me` | Current user + permissions | — |
 | GET | `/auth/sessions` | My sessions | — |
 | DELETE | `/auth/sessions/{id}` | Revoke a session | — |
@@ -551,6 +555,132 @@ GET /api/v1/reports/time?from=2026-11-01&to=2026-11-21&group_by=project&team_id=
   "meta": { "generated_at": "2026-11-21T11:10:00Z", "cached": true }
 }
 ```
+
+### 3.6 Desktop device-link SSO flow — *proposed (ADR-021)*
+
+**1. Start (desktop agent → IAM, public)**
+
+```http
+POST /api/v1/auth/device-link/start
+Content-Type: application/json
+```
+
+```json
+{
+  "device_name": "LAKSIRIL14",
+  "platform": "WINDOWS",
+  "public_key": "dGVzdC1lZDI1NTE5LXB1YmxpYy1rZXktMzItYnl0ZXM=",
+  "code_challenge": "E9Melhoa2OwvFrEMTgu3chv2K1t8URRObuGJSstw-cM"
+}
+```
+
+`device_name` is 1–64 printable characters; `public_key` must decode to exactly 32 bytes (Ed25519);
+`platform` is one of `WINDOWS`, `MACOS`, `LINUX`.
+
+Response `201 Created`:
+
+```json
+{
+  "data": {
+    "link_id": "019384a0-7c10-7000-8000-112233445566",
+    "user_code": "K7NP-4Q9M",
+    "verification_url": "http://localhost:3000/device",
+    "verification_url_complete": "http://localhost:3000/device?code=K7NP-4Q9M",
+    "public_key_fingerprint": "a3f901c4b2e87d12",
+    "expires_in": 300,
+    "interval": 20,
+    "server_time": "2026-12-01T10:00:00Z"
+  },
+  "meta": { "request_id": "019384a0-..." }
+}
+```
+
+`verification_url` is built from the `WEB_BASE_URL` setting, never from the request `Host` header.
+
+**2. Inspect & approve (signed-in browser → Next.js BFF → IAM)**
+
+The web never sends a bearer token from the browser; the BFF proxies the httpOnly session cookie:
+`GET /api/session/device-link/{code}` and `POST /api/session/device-link/approve`.
+
+```http
+GET /api/v1/auth/device-link/codes/K7NP-4Q9M
+Authorization: Bearer <web_access_token>
+```
+
+```json
+{
+  "data": {
+    "user_code": "K7NP-4Q9M",
+    "device_name": "LAKSIRIL14",
+    "platform": "WINDOWS",
+    "agent_version": "0.1.0",
+    "public_key_fingerprint": "a3f901c4b2e87d12",
+    "request_ip": "203.0.113.10",
+    "request_location": "Colombo, LK",
+    "requested_at": "2026-12-01T09:58:41Z",
+    "status": "PENDING",
+    "expires_in": 241
+  }
+}
+```
+
+```http
+POST /api/v1/auth/device-link/approve
+Authorization: Bearer <web_access_token>
+Content-Type: application/json
+```
+
+```json
+{ "user_code": "K7NP-4Q9M", "decision": "APPROVE" }
+```
+
+- `200` returns `{ "data": { "status": "APPROVED", "device_name": "...", "expires_in": 120 } }`.
+- Re-approving an already-approved or denied code returns `409 device_link_state`.
+- Only the `PENDING → APPROVED | DENIED` transition is allowed, and it is atomic.
+
+**3. Poll & exchange (desktop agent → IAM, public)**
+
+```http
+POST /api/v1/auth/device-link/poll?wait=20
+Content-Type: application/json
+X-Device-Proof: v1:1796090123:3f2c...:9a1b...:MEUCIQ...
+```
+
+```json
+{
+  "link_id": "019384a0-7c10-7000-8000-112233445566",
+  "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+}
+```
+
+The proof follows the device-proof canonical form used by `M3-T23`:
+
+```text
+v1
+POST
+/api/v1/auth/device-link/poll
+<timestamp>
+<nonce>
+<sha256(body)>
+```
+
+signed with the agent's Ed25519 private key and verified against the `public_key` stored on the
+link record. `|now - timestamp| <= 60 s`; each nonce is single-use for 120 s
+(`device-link:nonce:{link_id}:{nonce}`).
+
+- `wait` is capped at 20 s; the server holds the request until the state changes or the timeout.
+- While waiting: `202 Accepted` `{ "data": { "status": "PENDING", "expires_in": 187, "interval": 20,
+  "server_time": "..." } }`.
+- Denied by user: `403 Forbidden` (`code: "device_link_denied"`).
+- Expired, unknown, consumed, or too many failed attempts: `410 Gone`
+  (`code: "device_link_expired"`).
+- Approved: `200 OK` with the standard `TokenPair`, minted **at exchange time** after re-checking
+  that the approving user is still `ACTIVE`. The record is deleted atomically (`GETDEL`) before the
+  response. The agent then calls `POST /monitor/devices` and `POST /auth/device-session`.
+
+Rate limits: `/start` and `/poll` share the gateway `auth` bucket (30/min per IP). Long-polling
+keeps a healthy agent at roughly 3 requests/min, leaving headroom for refresh. Responses carry
+`Cache-Control: no-store`.
 
 ---
 

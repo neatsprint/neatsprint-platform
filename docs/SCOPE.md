@@ -129,6 +129,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | FR-IAM-10 | Multi-factor authentication (TOTP) for admin roles. | S |
 | FR-IAM-11 | SSO via SAML/OIDC for enterprise tenants. | C |
 | FR-IAM-12 | A tenant supports many users up to its plan seat limit; each user authenticates independently and can access the tenant concurrently. | M |
+| FR-IAM-13 | Users can authenticate the desktop agent through a browser-approved device link (Google/SSO or password). The code is single-use and expires in 5 minutes; exchange requires the device key proof; revoked devices cannot be re-linked. | M |
 
 ### 4.3 Roles & Permissions
 

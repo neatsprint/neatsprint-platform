@@ -130,6 +130,68 @@ Replaces the reference design's CPU-serial/MAC fingerprinting (spoofable and pri
 Fallback for browsers: no device binding; rely on httpOnly cookies, CSRF protection and refresh
 rotation.
 
+### 3.5 Browser-mediated device linking for desktop SSO — *proposed (ADR-021)*
+
+Allows social-only accounts (Google Sign-In, and future SAML/OIDC) to authenticate the desktop
+agent without embedded-webview OAuth or a second Google Cloud OAuth client:
+
+```text
+1. Agent loads/creates its OS-keychain Ed25519 key pair, generates a 32-byte random
+   code_verifier in memory (never persisted), and sends
+   code_challenge = BASE64URL(SHA256(code_verifier)) plus { device_name, platform,
+   public_key, agent_version } to POST /auth/device-link/start.
+2. IAM creates a 5-minute Redis record keyed by link_id (UUIDv7) and user_code
+   (XXXX-XXXX from a 32-char unambiguous alphabet, ~40 bits of entropy). The record
+   holds link state only: challenge, public key, fingerprint, device metadata, request
+   IP/UA and, after approval, the approving user id. It never holds tokens.
+3. Agent opens {WEB_BASE_URL}/device?code=XXXX-XXXX in the system browser (origin checked
+   against its configured web base; https only, or http + loopback in development) and
+   shows the user_code, fingerprint and expiry. A copy-link fallback covers headless hosts.
+4. If the browser has no session, /device redirects to /login?next=/device%3Fcode%3D...
+   where the user signs in with Google (or email/password). The `next` parameter is
+   validated as a same-origin relative path (`^/[a-zA-Z0-9/_?=&%-]*$`, never `//` or
+   `/\`) and preserved across the GIS POST in a short-lived httpOnly cookie.
+5. On /device, the signed-in user sees the account and tenant, device name, platform,
+   agent version, key fingerprint, request IP/location and "requested N seconds ago",
+   confirms "I started this from my desktop app", then Approves or Denies
+   (POST /auth/device-link/approve). The page is served through the Next.js BFF, which
+   attaches the httpOnly session token; it is never called with a browser-held bearer.
+6. Agent long-polls POST /auth/device-link/poll (wait <= 20 s) with { link_id,
+   code_verifier } and X-Device-Proof: v1:<ts>:<nonce>:<sha256(body)>:<sig>, the same
+   canonical proof used by M3-T23, verified under the public_key stored on the record.
+7. IAM checks SHA256(code_verifier) == code_challenge, verifies the proof
+   (|now - timestamp| <= 60 s) and consumes the nonce, then atomically deletes the record
+   (GETDEL). On approval it re-checks that the user is ACTIVE and only then mints a
+   TokenPair. The agent runs register_device -> bind_session -> store_tokens.
+```
+
+Security controls:
+
+- **Dual proof on exchange**: a phished or shoulder-surfed `user_code` cannot be redeemed because
+  `/poll` requires both the in-memory `code_verifier` (PKCE) and a live Ed25519 proof from the key
+  whose fingerprint was shown on the approval screen.
+- **Short lifetime & attempt cap**: Redis TTL is 300 s; single use (`GETDEL`); after 5 failed
+  verification attempts on `/poll` or `/approve`, the record is destroyed.
+- **Tokens minted at exchange, not at approval**: a user suspended or erased between approval and
+  exchange gets nothing; no credentials are ever written to Redis.
+- **Rate limiting**: `/start` and `/poll` share the gateway `auth` bucket (30/min per IP). A healthy
+  agent long-polls at ~3 requests/min, so the bucket keeps headroom for refresh. A per-IP cap of 5
+  pending links and a global pending cap bound Redis growth.
+- **No Host-header trust**: `verification_url` comes from the `WEB_BASE_URL` setting; the agent
+  re-validates the origin before opening it.
+- **CSRF / clickjacking**: `/device` and its BFF routes validate `Origin`/`Sec-Fetch-Site`, send
+  `frame-ancestors 'none'`, and are covered by `IMP-SEC-04`. `?code` is stripped from the address
+  bar and no referrer is sent.
+- **Revocation honesty**: approval must not resurrect a `REVOKED` device or clear a pending remote
+  wipe; the link fails with `device_revoked` and the user is told to contact an admin.
+- **Audit & notification**: `auth.device_link_started`, `auth.device_link_approved`,
+  `auth.device_link_denied` and `auth.device_link_exchange` are recorded with device name, key
+  fingerprint, IP and user agent. A successful link sends an in-app/email notification with a
+  one-click revoke, and tenants can disable device linking.
+- **Residual risk**: device-code phishing (attacker starts a link and talks the victim into
+  approving it). Accepted with the controls above; fresh re-authentication before approval can be
+  added later as a tenant policy without changing the protocol.
+
 ---
 
 ## 4. Authorisation

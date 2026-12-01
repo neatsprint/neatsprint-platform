@@ -120,6 +120,14 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-IAM-016 | 20 users of one tenant log in and work concurrently | Each gets an independent session/token; no cross-user data |
 | TC-IAM-017 | Invite an email already active in another tenant | `409 email_unavailable`, neutral copy, no tenant name or existence leak |
 | TC-IAM-018 | Deactivate one of many users in a tenant | Only that user is blocked; all other sessions unaffected |
+| TC-IAM-019 | Device-link start | 201 with `user_code`, fingerprint, 300 s expiry; no token in the Redis record |
+| TC-IAM-020 | Approve → poll | `200` `TokenPair`; record consumed; a second poll returns `410` |
+| TC-IAM-021 | Deny → poll | `403 device_link_denied` until TTL; agent stops polling |
+| TC-IAM-022 | Wrong verifier / bad proof ×5 | Record destroyed; subsequent poll `410 device_link_expired` |
+| TC-IAM-023 | Poll with a replayed nonce | `401 device_replay`; link not consumed |
+| TC-IAM-024 | User suspended between approve and poll | `401`; no tokens minted |
+| TC-IAM-025 | Re-link a revoked device | `device_revoked`; device stays `REVOKED`, wipe not cleared |
+| TC-IAM-026 | Device-link start rate limit | `429` with `Retry-After`; no unbounded pending records |
 
 ### 5.2 TS-02 Authorisation & Tenant Isolation (must pass on every PR)
 
@@ -231,6 +239,9 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-UI-010 | 1280×720 and 1024×768 layouts | No horizontal scroll on primary flows |
 | TC-UI-011 | Screen reader announces status changes | Live region for save/toast |
 | TC-UI-012 | Reduced motion | Animations disabled |
+| TC-UI-013 | `/device` while signed out | Redirect preserves `?code`, returns after Google or password sign-in |
+| TC-UI-014 | `next` open redirect | `//evil.example`, absolute URLs and `/\` rejected; only same-origin paths allowed |
+| TC-UI-015 | `/device` approve safety | Checkbox required; cross-origin POST rejected; page refuses framing |
 
 ### 5.8 TS-08 Desktop Agent
 
@@ -254,6 +265,11 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-016 | Idle detection with no input 10 min | Timer pauses/prompts per policy |
 | TC-DSK-017 | Token copied to another machine | Request signature mismatch; denied |
 | TC-DSK-018 | 8-hour soak | CPU < 2% avg, RAM < 250 MB, no leak |
+| TC-DSK-019 | Device-link sign-in | Browser approval signs the agent in as the approving account; device bound; timer works |
+| TC-DSK-020 | Device-link denied / expired | No tokens stored; clear message; retry starts a fresh code |
+| TC-DSK-021 | Untrusted verification URL | Agent refuses to open it and offers copy-link only |
+| TC-DSK-022 | Agent closed mid-link | Polling stops; restart generates a new code; no stale verifier on disk |
+| TC-DSK-023 | Password vs device-link parity | Both end in identical local state (device bound, tokens stored, sync works) |
 
 ### 5.9 TS-09..TS-10 (deferred suites)
 
