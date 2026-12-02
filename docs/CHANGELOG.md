@@ -18,6 +18,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-02 - **Unreleased**: the desktop window now opens with a sticky timer bar (clock,
+  state, Start/Pause/Resume/Stop and queue) instead of the NeatSprint branding header; the
+  original timer card stays in place and the bar turns amber while paused (`f2fbafd`).
 - 2026-12-02 - **Unreleased**: the desktop agent now makes a paused timer obvious: a pause badge
   on the window/taskbar icon, a paused tray icon and tooltip, a "Paused" window title and an amber
   in-app banner with a Resume button. A background heartbeat keeps the timer running while the
