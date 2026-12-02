@@ -696,6 +696,10 @@ Service-to-service calls are authenticated with a service token (`aud=service:<n
 | Task / Worklog | Team | `GET /internal/teams/{id}/members` | Access scope |
 | Worklog | Task | `GET /internal/items/{id}` | Item/project existence |
 | Monitoring | Worklog | `GET /internal/sessions/{id}` | Session validity |
+| Reports | IAM | `POST /internal/users/lookup` | User display names in exports |
+| Reports | Core | `GET /internal/tenants/{id}/display-settings` | Date format and timezone for exports |
+| Reports | Task | `GET /internal/projects/{id}` | Project names in exports |
+| Reports | Task | `GET /internal/items/{id}` | Item key/title in exports |
 | Reports | all | event stream only | Projections |
 | AI | all | public APIs with user token | On-behalf-of |
 

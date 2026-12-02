@@ -111,7 +111,7 @@ CREATE TRIGGER trg_audit_no_update BEFORE UPDATE OR DELETE ON audit_log
 | :--- | :--- | :--- |
 | `plans` | `code`, `name`, `max_users`, `max_projects`, `screenshot_retention_days`, `features jsonb` | `FREE`, `TEAM`, `BUSINESS`, `ENTERPRISE` |
 | `tenants` | `name`, `slug`, `plan_code`, `status`, `trial_ends_at`, `closed_at` | `UNIQUE (slug)`; status `TRIAL/ACTIVE/SUSPENDED/CLOSED` |
-| `tenant_settings` | `tenant_id` PK, `timezone`, `week_start`, `locale`, `screenshot_interval_min`, `screenshot_interval_max`, `privacy_window_hours`, `retention_days`, `aggregation_threshold`, `domain_auto_join` | 1:1 with tenant |
+| `tenant_settings` | `tenant_id` PK, `timezone`, `date_format`, `week_start`, `locale`, `screenshot_interval_min`, `screenshot_interval_max`, `privacy_window_hours`, `retention_days`, `aggregation_threshold`, `domain_auto_join` | 1:1 with tenant |
 | `applications` | `code`, `name`, `description`, `is_global` | `TASK_MGMT`, `MONITORING`, `REPORTS`, `CHAT`, `AI_ASSISTANT` |
 | `application_features` | `application_code`, `feature_code`, `name` | catalogue |
 | `tenant_applications` | `tenant_id`, `application_code`, `enabled`, `enabled_at`, `disabled_at` | PK `(tenant_id, application_code)` |

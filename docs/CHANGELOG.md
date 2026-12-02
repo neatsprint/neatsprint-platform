@@ -18,6 +18,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-02 - **Unreleased**: report exports (PDF and CSV) now fit A4, show display names
+  (user, project, item key + title) instead of ids, format dates with the new tenant
+  `date_format` setting (default `yyyy-MM-dd HH:mm`) in the tenant timezone, and show booked time
+  in minutes. The admin settings page exposes the format. Core adds the setting and an internal
+  display-settings lookup; Task adds an internal project lookup.
 - 2026-12-01 - **Unreleased**: desktop Google/SSO sign-in via browser-mediated device linking
   (`IMP-T11`, ADR-021): IAM `device-link` start/inspect/approve/poll endpoints backed by a
   5-minute Redis record with PKCE and the Ed25519 device proof, tokens minted only at exchange; the
