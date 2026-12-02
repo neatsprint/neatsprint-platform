@@ -283,6 +283,8 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-02 - **Unreleased**: removed the duplicate paused banner; the sticky top timer shows
+  "Paused · not recording" in amber with Resume and Stop and queue (`9a128c0`).
 - 2026-12-02 - **Unreleased**: the taskbar icon stayed on the paused badge after resuming because
   the window icon was cleared with a null handle; the indicator now sets an explicit normal icon
   (embedded `icon.ico`) on resume and the tray uses explicit normal/paused assets (`d5e4eb3`).
