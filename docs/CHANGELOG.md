@@ -18,6 +18,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-02 - **Unreleased**: the desktop agent now makes a paused timer obvious: a pause badge
+  on the window/taskbar icon, a paused tray icon and tooltip, a "Paused" window title and an amber
+  in-app banner with a Resume button. A background heartbeat keeps the timer running while the
+  agent is alive and reconciles it to paused after sleep or lock, so the badge appears within a
+  couple of seconds of waking (`2e26552`).
 - 2026-12-02 - **Unreleased**: report exports (PDF and CSV) now fit A4, show display names
   (user, project, item key + title) instead of ids, format dates with the new tenant
   `date_format` setting (default `yyyy-MM-dd HH:mm`) in the tenant timezone, and show booked time
