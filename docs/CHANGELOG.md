@@ -18,6 +18,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-02 - **Unreleased**: the desktop agent now uses tabs (Account, Track, Capture, Sync,
+  About) with a fixed top timer and a fixed bottom status bar carrying the latest message and Hide
+  to tray; only the content area scrolls. Track shows three tasks with a More option and the timer
+  card, the window is 720 px tall, and the top bar no longer has a Start button (`9ca6572`).
 - 2026-12-02 - **Unreleased**: the desktop window now opens with a sticky timer bar (clock,
   state, Start/Pause/Resume/Stop and queue) instead of the NeatSprint branding header; the
   original timer card stays in place and the bar turns amber while paused (`f2fbafd`).
