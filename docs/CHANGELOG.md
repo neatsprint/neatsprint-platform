@@ -275,6 +275,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-02 - **Unreleased**: the desktop agent's taskbar/tray icon looked smaller than other
+  apps; the icon set is regenerated from the 1024 px artwork with the transparent margin trimmed,
+  so the Windows 32x32 icon and the ICO frames fill their slot (`638d472`).
 - 2026-12-02 - **Unreleased**: the desktop agent's "Hide to tray" button was silently denied by the
   Tauri window capability; `core:window:allow-hide` (plus show/unminimize/set-focus for the tray)
   is now granted and a failure is surfaced instead of ignored (`07fe501`).
