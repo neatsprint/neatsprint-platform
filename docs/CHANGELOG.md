@@ -280,6 +280,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-02 - **Unreleased**: the taskbar icon stayed on the paused badge after resuming because
+  the window icon was cleared with a null handle; the indicator now sets an explicit normal icon
+  (embedded `icon.ico`) on resume and the tray uses explicit normal/paused assets (`d5e4eb3`).
 - 2026-12-02 - **Unreleased**: the desktop agent's taskbar/tray icon looked smaller than other
   apps; the icon set is regenerated from the 1024 px artwork with the transparent margin trimmed,
   so the Windows 32x32 icon and the ICO frames fill their slot (`638d472`).
