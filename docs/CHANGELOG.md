@@ -270,6 +270,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-02 - **Unreleased**: the desktop agent's "Hide to tray" button was silently denied by the
+  Tauri window capability; `core:window:allow-hide` (plus show/unminimize/set-focus for the tray)
+  is now granted and a failure is surfaced instead of ignored (`07fe501`).
 - 2026-12-02 - **Unreleased**: the desktop agent's primary buttons (browser sign-in, connect and
   start timer) went blank on hover because the generic hover rule replaced the indigo background
   with the page colour while the label stayed white; they now use a dedicated hover colour
