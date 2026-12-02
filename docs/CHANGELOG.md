@@ -270,6 +270,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-02 - **Unreleased**: the desktop agent's primary buttons (browser sign-in, connect and
+  start timer) went blank on hover because the generic hover rule replaced the indigo background
+  with the page colour while the label stayed white; they now use a dedicated hover colour
+  (`8034085`).
 - 2026-12-01 - **Unreleased**: the desktop agent now stores the signed-in account email with the
   session and shows it under "This device" for both password and browser sign-in, including after
   a restart; it is cleared on sign-out and revoke (`25d1be3`).
