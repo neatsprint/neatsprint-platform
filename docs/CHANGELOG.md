@@ -283,6 +283,8 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-02 - **Unreleased**: the Agent status card showed a timer state captured once at
+  startup (for example "Paused" after resuming); it now follows the live timer (`0f8c031`).
 - 2026-12-02 - **Unreleased**: removed the duplicate paused banner; the sticky top timer shows
   "Paused · not recording" in amber with Resume and Stop and queue (`9a128c0`).
 - 2026-12-02 - **Unreleased**: the taskbar icon stayed on the paused badge after resuming because
