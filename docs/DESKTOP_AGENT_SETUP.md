@@ -211,6 +211,9 @@ need `choco install nasm -y` before the SQLCipher build; confirm on the first ru
 
 ## 7. Troubleshooting
 
+For the development run (hot reload or debug binary), WebView2 CDP/DevTools, log locations and
+local reset steps, see `DESKTOP_AGENT_DEBUG.md`.
+
 | Symptom | Cause and fix |
 | :--- | :--- |
 | `error: linker 'link.exe' not found` | VS Build Tools with the C++ workload is missing, or the SDK was skipped. Re-run the `--includeRecommended` install. |

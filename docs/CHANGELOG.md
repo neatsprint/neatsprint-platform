@@ -332,6 +332,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-03 — Added `docs/DESKTOP_AGENT_DEBUG.md`: local stack, `tauri dev` and debug binary,
+  environment variables, WebView2 CDP/DevTools, log locations, local state/reset, debug recipes
+  (offline, paused indicator, capture, browser sign-in, account switch) and dev troubleshooting.
+  Refreshed the desktop README status and debug sections.
 - 2026-11-21 — Published the refined documentation set in `docs/`:
   `SCOPE`, `MASTER_PLAN`, `DEVELOPMENT_PLAN`, `TEST_PLAN`, `ARCHITECTURE`, `DATA_MODEL`,
   `API_SPEC`, `SECURITY`, `UI_UX_DESIGN`, `DEVOPS`, `REPOSITORIES`, `DECISIONS`, `GLOSSARY`,
