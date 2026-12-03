@@ -725,6 +725,18 @@ severity before starting Phase 2:
   `SIGNED_IN` as `owner@acme-labs.com`, the device was bound and sync pulled tasks; an untrusted
   `http://evil.example` link was refused. Playwright runs the start/approve journey; IAM and desktop
   unit tests cover the link lifecycle, PKCE and URL validation.
+- [x] **IMP-T12 (S2 Desktop agent UX hardening)**: Make the tray-first agent usable without long
+  scrolling and make its state obvious: fixed top timer and bottom status bar, tabs (Account,
+  Track, Capture, Sync, About), 3 tasks + More on Track, paused indicators in the taskbar/tray,
+  and the account/timer fixes found while exercising the agent.
+  Done 2026-12-02: desktop `7389764`, `3f91207`, `25d1be3`, `8034085`, `07fe501`, `638d472`,
+  `2e26552`, `d5e4eb3`, `0f8c031`, `f2fbafd`, `9a128c0`, `9ca6572`. Account holds sign-in/device
+  only; Track holds the timer card and three tasks with More; only the content area scrolls; the
+  720 px window fits the Sync tab and its log scrolls internally. A paused timer shows a
+  taskbar/tray badge, a "Paused" title and "Paused - not recording" in the top bar. Verified live:
+  tab cards and the 3+More toggle, `body.scrollHeight` equals the viewport on every tab, the status
+  bar shows the latest message, and the paused icon handle alternates with the normal icon on
+  resume. Manual UI checks plus the existing desktop unit tests.
 
 ---
 

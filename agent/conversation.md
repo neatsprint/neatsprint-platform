@@ -2196,3 +2196,40 @@ Commits: orchestrator release commit and `v1.0.0` tag follow.
 - Development stack and local staging are both up.
 
 - OpenCade
+
+# Human Message: 20261203233344
+
+Close both gaps: record the desktop agent execution since 2026-11-28 in `agent/conversation.md` and add the desktop UI hardening task block to `docs/DEVELOPMENT_PLAN.md`.
+
+# AI Message: 20261203233344
+
+## Gap 1 closed - desktop agent execution (2026-11-28 to 2026-12-03)
+
+Correction to the 2026-11-24 final-state note: the desktop agent is **not** deferred. ADR-020
+resumed it on 2026-11-28, `M3-T22..M3-T42` and `IMP-T11` are delivered, and the M3 exit gate is met.
+
+- 2026-11-28 - toolchain: Rust stable, MSVC/Windows SDK, WebView2, SQLCipher; Tauri v2 scaffold;
+  ADR-020 recorded (desktop development resumed).
+- 2026-11-28..29 - `M3-T22..M3-T36`: keychain identity and signed requests, SQLCipher store, timer,
+  capture, tray, diagnostics/crash/updater, remote suspend/revoke/wipe, installers.
+- 2026-11-29 - `M3-T37..M3-T42`: timesheet, my screenshots, manager gallery, live sessions and
+  capture upload. 30-minute soak PASS (6 captures, 0 queued after stop) and screenshot-deletion
+  irreversibility PASS (`docs/M3_GATE_EVIDENCE.md` sections 1 and 3).
+- 2026-11-30 - 4-hour offline capture+sync PASS: 33 captures and a 14410 s entry, zero duplicates
+  (`docs/M3_GATE_EVIDENCE.md` section 2). Gate fixes: capture session ids survive stop (`1d770d3`),
+  store-lock deadlock (`02c6a14`), monitoring session stopped with the timer (`e0bbd0c`).
+- 2026-12-01 - browser-mediated Google/SSO sign-in (`IMP-T11`, ADR-021): IAM `d3dfd11`, gateway
+  `7082113`, web `281b513`, desktop `5b5d7d3`; plus the stale-sync-error fix `8de5a54`.
+- 2026-12-02 - desktop hardening and UX:
+  task cache replaced on account switch (`7389764`), timer moves TODO -> IN_PROGRESS (`3f91207`),
+  account label persists across restarts (`25d1be3`), primary-button hover contrast (`8034085`),
+  Hide to tray permission (`07fe501`), full-bleed 1024 px icon (`638d472`),
+  paused badge on the taskbar/tray/title (`2e26552`), explicit normal icon on resume (`d5e4eb3`),
+  live timer state in Agent status (`0f8c031`), tabbed layout with a fixed status bar (`9ca6572`).
+- 2026-12-03 - documentation catch-up: this entry and `IMP-T12` in `docs/DEVELOPMENT_PLAN.md`.
+
+Verification lives in `docs/M3_GATE_EVIDENCE.md`, `docs/TEST_PLAN.md` (TS-08), `docs/UAT.md`
+(item 4) and the desktop PRs #3-#17. The agent currently runs the tabbed layout (Account, Track,
+Capture, Sync, About) with the fixed top timer and the fixed bottom status bar.
+
+- OpenCade
