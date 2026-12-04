@@ -326,6 +326,11 @@ Outsiders return `422 assignee_not_eligible`; an unreachable IAM returns
 | GET | `/work/timesheet` | Weekly aggregate | `work:log:view_own` / `view_team` |
 | GET | `/work/export` | CSV export | `report:export` |
 
+`POST /work/stop` accepts `elapsed_seconds`, an optional idempotency `client_id` and an optional
+`comment` (≤ 2000 characters) describing the work carried out. The stop comment overrides the one
+recorded at `/work/start`, is stored on the work session and becomes the `comment` of the created
+time entry; omitting it keeps the session comment.
+
 ### 2.7 Monitoring — `/api/v1/monitor`
 
 | Method | Path | Purpose | P |

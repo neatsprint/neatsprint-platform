@@ -737,6 +737,15 @@ severity before starting Phase 2:
   tab cards and the 3+More toggle, `body.scrollHeight` equals the viewport on every tab, the status
   bar shows the latest message, and the paused icon handle alternates with the normal icon on
   resume. Manual UI checks plus the existing desktop unit tests.
+- [x] **IMP-T13 (S2 Desktop stop comment)**: Ask for an optional description of the work when the
+  timer stops and save it as the comment of the created time entry.
+  Done 2026-12-03: worklog `/work/stop` accepts `comment` and stores it on the session and entry;
+  the agent's stop dialog shows the task and elapsed time, treats the text as optional, and keeps
+  it through live stops, pending-stop retries and `/work/sync` batches. The retry no longer drops a
+  queued entry when the whole run started offline. Verified: worklog unit test for the stop-comment
+  precedence, desktop timer test for the queued comment, a live stop that wrote the comment to the
+  entry, and an offline stop whose comment reached the server after sync
+  (`dcb19fd` worklog, `c8d65c2` agent).
 
 ---
 

@@ -113,7 +113,7 @@ Useful commands (all are `window.__TAURI_INTERNALS__.invoke(name, args)`):
 | `agent_status` | version, API base, signed-in flag, timer state at load |
 | `device_status` | device id, public key, signed in, account email |
 | `timer_status` | state, elapsed seconds, idle seconds, selected item, queue counts |
-| `timer_start` / `timer_pause` / `timer_resume` / `timer_stop` | timer snapshot |
+| `timer_start` / `timer_pause` / `timer_resume` / `timer_stop` | timer snapshot (`timer_stop` takes an optional `comment`) |
 | `sync_status` / `sync_now` | queue, last push/pull, last error; force a sync |
 | `cached_tasks` | the local task cache (selected task list) |
 | `capture_status` / `capture_now` / `captures_list` | capture settings, force a frame, pending frames |

@@ -614,7 +614,25 @@ You've been idle for 8 minutes.
 ```
 Focus the safest choice (`Keep`), never auto-discard silently.
 
-### 8.6 Notifications
+### 8.6 Stop confirmation
+
+Stopping a timer asks what the user worked on; the text is optional and becomes the comment of the
+time entry it creates.
+
+```text
+Stop tracking
+00:42:18 on AUTH-142 · Fix the login redirect
+
+What did you work on? (optional)
+[ Saved as the comment of this time entry.      ]
+[Stop and queue]   [Cancel]
+```
+
+- `Ctrl+Enter` confirms; `Esc` or **Cancel** returns to tracking without stopping.
+- An empty comment must still stop and queue the entry.
+- The comment is kept through offline stops and sync retries.
+
+### 8.7 Notifications
 
 - Capture: `Screenshot taken · 10:42` (2 s, non-interactive, no thumbnail).
 - Delete success: `Screenshot deleted permanently.`

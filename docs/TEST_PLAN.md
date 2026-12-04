@@ -270,6 +270,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-021 | Untrusted verification URL | Agent refuses to open it and offers copy-link only |
 | TC-DSK-022 | Agent closed mid-link | Polling stops; restart generates a new code; no stale verifier on disk |
 | TC-DSK-023 | Password vs device-link parity | Both end in identical local state (device bound, tokens stored, sync works) |
+| TC-DSK-024 | Stop with an optional comment | Comment saved on the time entry; blank comment still stops; offline stop keeps it after sync |
 
 ### 5.9 TS-09..TS-10 (deferred suites)
 

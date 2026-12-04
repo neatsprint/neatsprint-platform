@@ -18,6 +18,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-03 - **Unreleased**: stopping the desktop timer now asks what you worked on. The comment
+  is optional, saved on the time entry (and its work session) and survives offline stops, queue
+  retries and `/work/sync` batches. The stop dialog shows the task and elapsed time; Cancel keeps
+  tracking (`dcb19fd`, `c8d65c2`).
 - 2026-12-02 - **Unreleased**: the desktop agent now uses tabs (Account, Track, Capture, Sync,
   About) with a fixed top timer and a fixed bottom status bar carrying the latest message and Hide
   to tray; only the content area scrolls. Track shows three tasks with a More option and the timer
@@ -287,6 +291,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-03 - **Unreleased**: a timer that started and stopped while the agent was fully offline
+  was dropped on reconnect: `/work/stop` reported no active session, which the agent treated as
+  success and deleted the queued entry. The stop result now distinguishes "session stopped" from
+  "no session", and the entry stays queued for `/work/sync` (`c8d65c2`).
 - 2026-12-02 - **Unreleased**: the Agent status card showed a timer state captured once at
   startup (for example "Paused" after resuming); it now follows the live timer (`0f8c031`).
 - 2026-12-02 - **Unreleased**: removed the duplicate paused banner; the sticky top timer shows
