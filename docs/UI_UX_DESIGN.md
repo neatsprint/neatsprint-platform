@@ -617,7 +617,8 @@ Focus the safest choice (`Keep`), never auto-discard silently.
 ### 8.6 Stop confirmation
 
 Stopping a timer asks what the user worked on; the text is optional and becomes the comment of the
-time entry it creates.
+time entry it creates. When the tracked task has a next workflow step, the dialog also offers an
+optional status move.
 
 ```text
 Stop tracking
@@ -625,14 +626,37 @@ Stop tracking
 
 What did you work on? (optional)
 [ Saved as the comment of this time entry.      ]
+
+Task status
+( In progress → In review )  Click to move when you stop.
 [Stop and queue]   [Cancel]
 ```
 
 - `Ctrl+Enter` confirms; `Esc` or **Cancel** returns to tracking without stopping.
 - An empty comment must still stop and queue the entry.
 - The comment is kept through offline stops and sync retries.
+- The status chip is off by default; clicking it toggles it to "Will move when you stop."
+  The move is applied only after the entry is saved, and the next step follows
+  `IN_PROGRESS → IN_REVIEW → DONE`. `DONE`, `BLOCKED` and `TODO` show no move option.
+- If the status call fails, the entry is still saved and an error explains that the task did not
+  move.
 
-### 8.7 Notifications
+### 8.7 Start confirmation
+
+Starting a task that is `IN_REVIEW` or `DONE` asks first, because the timer reopens completed work.
+
+```text
+Start this task?
+AUTH-142 · Fix the login redirect
+
+This task is In review. Starting the timer will move it to In progress.
+[Start and move to In progress]   [Cancel]
+```
+
+- `DONE` uses "This task is Done."; both confirm to the same `IN_PROGRESS` transition.
+- `TODO` starts without a prompt; `BLOCKED` is not moved by starting a timer.
+
+### 8.8 Notifications
 
 - Capture: `Screenshot taken · 10:42` (2 s, non-interactive, no thumbnail).
 - Delete success: `Screenshot deleted permanently.`

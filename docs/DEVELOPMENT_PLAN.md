@@ -746,6 +746,15 @@ severity before starting Phase 2:
   precedence, desktop timer test for the queued comment, a live stop that wrote the comment to the
   entry, and an offline stop whose comment reached the server after sync
   (`dcb19fd` worklog, `c8d65c2` agent).
+- [x] **IMP-T14 (S2 Desktop status workflow)**: Confirm before starting reviewed or completed work
+  and offer the next workflow step when stopping.
+  Done 2026-12-03: starting an `IN_REVIEW` or `DONE` task opens a confirmation that the timer will
+  move it to `IN_PROGRESS`; confirming starts and transitions, Cancel starts nothing. The stop
+  dialog shows an optional `IN_PROGRESS → IN_REVIEW` (or `IN_REVIEW → DONE`) chip; the move runs
+  after the entry is saved through the new `task_transition` command and a failure keeps the entry.
+  Verified live: DONE and IN_REVIEW start prompts, status moved to `IN_PROGRESS` on confirm, stop
+  chip moved it to `IN_REVIEW`, notice confirmed the move, and cancel left both timer and status
+  untouched (`096a33e`).
 
 ---
 

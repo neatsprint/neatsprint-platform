@@ -271,6 +271,8 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-022 | Agent closed mid-link | Polling stops; restart generates a new code; no stale verifier on disk |
 | TC-DSK-023 | Password vs device-link parity | Both end in identical local state (device bound, tokens stored, sync works) |
 | TC-DSK-024 | Stop with an optional comment | Comment saved on the time entry; blank comment still stops; offline stop keeps it after sync |
+| TC-DSK-025 | Stop and move to the next status | In progress chip moves the task to In review after the entry is saved; off by default; failures keep the entry |
+| TC-DSK-026 | Start an In review or Done task | Confirmation names the task and its status; confirming starts the timer and moves it to In progress; Cancel starts nothing |
 
 ### 5.9 TS-09..TS-10 (deferred suites)
 

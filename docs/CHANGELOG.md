@@ -18,6 +18,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-03 - **Unreleased**: starting a task that is In review or Done now asks first and warns
+  that the timer will move it to In progress; Cancel starts nothing. Stopping offers an optional
+  next-status chip under the comment (In progress → In review, In review → Done); the move is
+  applied only after the entry is saved and failures leave the entry intact (`096a33e`).
 - 2026-12-03 - **Unreleased**: stopping the desktop timer now asks what you worked on. The comment
   is optional, saved on the time entry (and its work session) and survives offline stops, queue
   retries and `/work/sync` batches. The stop dialog shows the task and elapsed time; Cancel keeps
