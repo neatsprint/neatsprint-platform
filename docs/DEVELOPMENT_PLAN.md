@@ -791,15 +791,19 @@ severity before starting Phase 2:
   including the missing Planning Settings tab from IMP-UX-03); permission-gated sidebar
   (UX-W-01). *AC*: dashboard renders with ≤ 3 gateway calls; drawer edits persist optimistically
   with rollback; skeletons on every server route.
-- [ ] **IMP-T20 (S2 Idle time accounting — ADR-022, decision D-1)**: Tenant setting
+- [ ] **IMP-T20 (S2 Idle time accounting — ADR-022, decision D-1 as clarified)**: Tenant setting
   `idle_threshold_minutes` (default 5) in Core + Admin → Tenant settings; the desktop agent
-  accumulates idle time beyond the threshold while the timer runs (no pause, no prompt) and
-  syncs it offline-safe; worklog stores idle on the session/entry via the existing
-  `idle_segments` table (`resolution` = `AUTO`, retiring `ACCEPTED`/`DISCARDED`); the stop
-  dialog, timesheet, monitor session view and reports show active vs idle. `FR-WRK-04` and
-  `UI_UX_DESIGN.md` §8.4/§8.5 are already rewritten to this behaviour. *AC*: a stop with 12 idle
-  minutes at threshold 5 logs 7 idle minutes shown separately on the entry; offline idle segments
-  sync idempotently with the entry; `report_monitor_facts.idle_seconds` reflects the same totals.
+  reclassifies a continuous idle period longer than the threshold as idle **in full** (M
+  minutes, not M − N; periods shorter than N stay work) while the timer runs (no pause, no
+  prompt) and syncs it offline-safe; each idle segment carries the comment
+  `IDLE at <idle-started-time>` (add a comment/metadata field to `idle_segments`); worklog
+  stores idle on the session/entry via the existing `idle_segments` table
+  (`resolution` = `AUTO`, retiring `ACCEPTED`/`DISCARDED`); the stop dialog, timesheet, monitor
+  session view and reports show active vs idle. `FR-WRK-04` and `UI_UX_DESIGN.md` §8.4/§8.5 are
+  already rewritten to this behaviour. *AC*: a stop with a single 12-minute idle period at
+  threshold 5 logs **12** idle minutes (not 7) shown separately on the entry with an
+  `IDLE at <time>` comment; a 4-minute idle period logs none; offline idle segments sync
+  idempotently with the entry; `report_monitor_facts.idle_seconds` reflects the same totals.
   Execute with or before `IMP-T18`.
 
 ---

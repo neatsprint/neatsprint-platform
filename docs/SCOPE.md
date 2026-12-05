@@ -179,7 +179,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | FR-WRK-01 | A user can start a timer against one backlog item at a time. Starting a second timer requires stopping the first (explicit prompt). | M |
 | FR-WRK-02 | Timer state is authoritative on the server; the desktop agent reconciles state on reconnect. | M |
 | FR-WRK-03 | Elapsed time uses a monotonic clock locally and server-side reconciliation, so system-clock changes cannot inflate time. | M |
-| FR-WRK-04 | Idle detection: the first N minutes of inactivity still count as work; idle time beyond the tenant-configured threshold N (setting, default 5 minutes) is measured and logged separately as idle segments on the session and entry — no pause, no prompt (ADR-022). Timesheet and reports show active vs idle time. | M |
+| FR-WRK-04 | Idle detection: inactivity shorter than N minutes is not considered idle; a continuous idle period longer than the tenant-configured threshold N (setting, default 5 minutes) is reclassified as idle in full (M minutes, not M − N) and logged separately as an idle segment carrying the comment `IDLE at <idle-started-time>` — no pause, no prompt (ADR-022). Timesheet and reports show active vs idle time. | M |
 | FR-WRK-05 | Manual time entries (date, duration, item, comment) can be created and edited for the current user; edits are audited. | M |
 | FR-WRK-06 | Offline entries are queued locally, synced idempotently, and de-duplicated by client-generated UUIDv7. | M |
 | FR-WRK-07 | A weekly timesheet shows planned vs actual per item, with totals per day and project. | M |
@@ -497,9 +497,11 @@ must be addressed before closing the post-launch cycle or starting Phase 2:
   implemented. Schedule TOTP MFA for `OWNER`/`ADMIN` roles prior to public cloud launch.
 - [x] **IMP-SCP-05 (Idle semantics — `FR-WRK-04`)**: `FR-WRK-04` originally specified a pause +
   keep/discard prompt, which was never implemented; idle minutes were silently absorbed into
-  work entries. Rewritten 2026-12-05 per ADR-022: idle time beyond the tenant setting
-  `idle_threshold_minutes` (default 5) is measured and logged separately — no pause, no prompt.
-  Scope fix complete; implementation task `IMP-T20` (`DEVELOPMENT_PLAN.md` §8.1).
+  work entries. Rewritten 2026-12-05 per ADR-022 (amended the same day): a continuous idle
+  period longer than the tenant setting `idle_threshold_minutes` (default 5) is reclassified as
+  idle **in full** and logged separately with an `IDLE at <start time>` comment — no pause, no
+  prompt; shorter idle stays work time. Scope fix complete; implementation task `IMP-T20`
+  (`DEVELOPMENT_PLAN.md` §8.1).
 
 ---
 

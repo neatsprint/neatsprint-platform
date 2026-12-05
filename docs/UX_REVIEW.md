@@ -363,7 +363,7 @@ suggestions only — nothing has been added to `DEVELOPMENT_PLAN.md` yet.**
 | UX-W-44 | Admin | P1 | — | **Decided (ADR-023):** owner-only; matrix unchanged, copy aligned via `IMP-T15` |
 | UX-W-45 | Admin | P2 | S | Timezone select, min<max validation, module copy |
 | UX-D-01 | Desktop | P1 | M | Tray menu: tracking line, pause/stop, review count |
-| UX-D-02 | Desktop | P1 | M | **Decided (ADR-022):** idle logged separately after the N-minute grace → `IMP-T20` |
+| UX-D-02 | Desktop | P1 | M | **Decided (ADR-022):** idle logged in full once past N, with `IDLE at <start>` comment → `IMP-T20` |
 | UX-D-03 | Desktop | P1 | S | Persistent offline/queue indicator in the header |
 | UX-D-04 | Desktop | P1 | S | Remove demo email prefill |
 | UX-D-05 | Desktop | P2 | S | "Today" card (tracked, sessions, idle) |
@@ -408,15 +408,17 @@ added to `DEVELOPMENT_PLAN.md`** — awaiting approval):
 5. **IMP-T19 — Feedback & flow (larger):** UX-W-02/03 (skeletons + toasts), UX-W-08 (dashboard
    aggregate), UX-W-19 (editable drawer), UX-W-27/28 (sprint fields + selector).
 6. **IMP-T20 — Idle time accounting (ADR-022, D-1):** tenant setting `idle_threshold_minutes`,
-   agent idle accrual beyond the threshold, `idle_segments` (`resolution` = `AUTO`) on the
-   session/entry, active-vs-idle in the stop dialog, timesheet, monitor sessions and reports.
+   full-period idle reclassification once the threshold is crossed, `idle_segments`
+   (`resolution` = `AUTO`, comment `IDLE at <start>`) on the session/entry, active-vs-idle in
+   the stop dialog, timesheet, monitor sessions and reports.
 
 Decisions — **recorded 2026-12-05 (Laksiri)**; full ADRs in `docs/DECISIONS.md`:
 
-- **D-1 → ADR-022 (UX-D-02):** idle time is **logged separately** — no prompt, no auto-pause.
-  The first N minutes of inactivity count as work; idle beyond N accrues as its own total;
-  N = tenant setting `idle_threshold_minutes` (default 5). Implementation task **`IMP-T20`**;
-  `FR-WRK-04` rewritten accordingly.
+- **D-1 → ADR-022 (UX-D-02, clarified same day):** idle time is **logged separately** — no
+  prompt, no auto-pause. Inactivity shorter than N is not idle; a continuous period longer
+  than N counts as idle **in full** (M, not M − N), recorded with the comment
+  `IDLE at <idle-started-time>`; N = tenant setting `idle_threshold_minutes` (default 5).
+  Implementation task **`IMP-T20`**; `FR-WRK-04` rewritten accordingly.
 - **D-2 → ADR-023 (UX-W-44):** **only the owner** changes tenant settings. The permission
   matrix stays as implemented; the ADMIN role description, `SCOPE.md` persona and `GLOSSARY.md`
   copy are corrected (`IMP-T15`).

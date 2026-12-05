@@ -421,9 +421,9 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 
 ---
 
-## ADR-022 - Idle time is logged separately after a configurable grace threshold
+## ADR-022 - Idle time is logged separately once it exceeds a tenant-configured threshold
 
-- **Status**: Accepted (2026-12-05)
+- **Status**: Accepted (2026-12-05; semantics amended the same day — see Amendment)
 - **Date**: 2026-12-05
 - **Context**: `FR-WRK-04` originally specified "after the configured idle threshold the timer is
   paused and the user is asked to keep or discard the idle segment" (design §8.5). The 2026-12-05
@@ -433,21 +433,34 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   `idle_seconds` (FR-MON-10) and the `idle_segments` table exists from `M3-T01` — but nothing
   separates idle from active time on an entry. Three options were tabled: a keep/discard prompt,
   auto-pause, or separate logging.
-- **Decision** (Laksiri, 2026-12-05): **log idle time separately** — no prompt, no auto-pause.
-  The timer keeps running. Each continuous idle period carries an **N-minute grace that still
-  counts as work**; the idle counter starts only after N minutes of continuous inactivity, and
-  every idle minute beyond N accrues as idle time on the running session. N is the tenant setting
-  **`idle_threshold_minutes`** (default 5, matching the existing capture-skip threshold), edited
-  in Admin → Tenant settings next to the monitoring policy. Idle is stored as `idle_segments`
-  rows (`resolution` = `AUTO`) and totalled on the work session and its time entry; the stop
-  dialog, timesheet, monitoring session view and reports show **active vs idle** (FR-RPT-05
-  already promises idle time in the monitoring summary). The entry duration is unchanged
-  (start → stop); idle is an additional breakdown, so active time = duration − idle.
+- **Decision** (Laksiri, 2026-12-05, semantics clarified the same day): **log idle time
+  separately** — no prompt, no auto-pause. The timer keeps running. A continuous idle period
+  **shorter than N minutes is not considered idle** — it stays work time. Once a continuous
+  idle period exceeds N minutes, **the entire period counts as idle** (M minutes, not M − N),
+  reclassified from the moment the idle began. Each continuous idle period is evaluated
+  independently; classification happens when activity resumes or the timer stops. Every recorded
+  idle segment carries the comment **`IDLE at <idle-started-time>`** (formatted with the tenant
+  date/time policy, e.g. `IDLE at 14:32`), so the timesheet shows how much was idle and when it
+  started. N is the tenant setting **`idle_threshold_minutes`** (default 5, matching the existing
+  capture-skip threshold), edited in Admin → Tenant settings next to the monitoring policy. Idle
+  is stored as `idle_segments` rows (`resolution` = `AUTO`) and totalled on the work session and
+  its time entry; the stop dialog, timesheet, monitoring session view and reports show
+  **active vs idle** (FR-RPT-05 already promises idle time in the monitoring summary). The entry
+  duration is unchanged (start → stop); idle is an additional breakdown, so
+  active time = duration − idle.
+- **Amendment (2026-12-05, Laksiri)**: the first record of this ADR described an "N-minute grace
+  that counts as work, with idle accrued as M − N". The owner clarified the same day: idle under
+  N is simply work; idle over N counts **in full** (M, not M − N); and each recorded idle segment
+  is marked with the comment `IDLE at <idle-started-time>`. Nothing was implemented in the
+  meantime, so there is no migration impact; `FR-WRK-04`, `UI_UX_DESIGN.md` §8.5 and the
+  `IMP-T20` acceptance criteria were written to the amended semantics.
 - **Consequences**: `FR-WRK-04` rewritten (`SCOPE.md` §4.6, `IMP-SCP-05`); `UI_UX_DESIGN.md`
   §8.4/§8.5 replace the idle prompt with idle accounting; the `ACCEPTED`/`DISCARDED` resolution
-  values retire in favour of `AUTO` (forward-only migration); the agent must persist idle
+  values retire in favour of `AUTO` (forward-only migration) and `idle_segments` gains a
+  comment/metadata field to carry the `IDLE at <time>` marker; the agent must persist idle
   accounting offline and sync it idempotently with its entry; idle bursts shorter than N
-  deliberately remain work time (accepted trade-off). Implementation task: **`IMP-T20`**.
+  deliberately remain work time (accepted trade-off — N is a noise filter, not a deduction).
+  Implementation task: **`IMP-T20`**.
 - **Alternatives**:
   - *Keep/discard prompt (original `FR-WRK-04` / design §8.5)*: rejected — it interrupts the user
     and leaves data honesty to a two-second decision.
@@ -512,7 +525,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 019 | Desktop agent stays Tauri v2 + Rust; deferred | Accepted | M3/M4 |
 | 020 | Desktop agent development resumed on a Windows toolchain | Accepted | M3 |
 | 021 | Browser-mediated device linking for desktop Google / SSO sign-in | Accepted | M3 |
-| 022 | Idle time logged separately after a tenant-configured grace threshold | Accepted | Post-MVP |
+| 022 | Idle logged in full once past the tenant threshold, with an `IDLE at <start>` comment | Accepted | Post-MVP |
 | 023 | Tenant settings are OWNER-only; ADMIN role copy aligned | Accepted | Post-MVP |
 | 024 | Admin user-maintenance UI deferred to Phase 2 | Accepted | Phase 2 |
 
@@ -527,6 +540,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-01 | ADR-021 proposed: browser-mediated device linking (PKCE + Ed25519 proof) for desktop Google sign-in |
 | 2026-12-01 | ADR-021 accepted after implementation (IAM `d3dfd11`, gateway `7082113`, web `281b513`, desktop `5b5d7d3`) |
 | 2026-12-05 | ADR-022/023/024 added from the UX review decisions: idle time logged separately after the tenant `idle_threshold_minutes` grace (no prompt, no auto-pause); tenant settings stay OWNER-only with copy aligned; admin user-maintenance UI deferred to Phase 2 (`P2-T23`) |
+| 2026-12-05 | ADR-022 amended the same day per Laksiri's clarification: idle under N is work; idle over N counts in full (M, not M − N); each recorded idle segment carries the comment `IDLE at <idle-started-time>` |
 
 ---
 

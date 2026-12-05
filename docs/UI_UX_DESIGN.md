@@ -610,13 +610,15 @@ Quit
 
 ### 8.5 Idle accounting (ADR-022)
 
-There is no prompt and no auto-pause — the timer keeps running. The first N minutes of
-inactivity count as work; once inactivity passes the tenant setting `idle_threshold_minutes`
-(default 5), idle minutes accrue separately on the running session.
+There is no prompt and no auto-pause — the timer keeps running. Inactivity shorter than the
+tenant setting `idle_threshold_minutes` (default 5) is not considered idle; once a continuous
+idle period passes N, **the whole period counts as idle** (M, not M − N) and is recorded on the
+running session with the comment `IDLE at <idle-started-time>`.
 
 - Top bar, past the threshold: `Running · idle 12m counted separately`.
-- Stop dialog adds the idle total: `00:42:18 on AUTH-142 · idle 7m logged separately`.
-- The timesheet entry, monitoring session and reports show active vs idle.
+- Stop dialog adds the idle total: `00:42:18 on AUTH-142 · idle 12m logged separately`.
+- The timesheet entry shows the idle segment with its `IDLE at 14:32` comment; monitoring
+  sessions and reports show active vs idle.
 - Captures already stop while idle (5-minute skip); the same threshold setting governs both.
 
 ### 8.6 Stop confirmation

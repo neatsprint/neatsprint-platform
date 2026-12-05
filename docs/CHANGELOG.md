@@ -18,6 +18,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-05 - **Unreleased**: ADR-022 amended the same day per Laksiri's clarification: idle
+  shorter than N minutes is work; a continuous idle period longer than N counts as idle **in
+  full** (M, not M − N); and every recorded idle segment carries the comment
+  `IDLE at <idle-started-time>`. `FR-WRK-04`, design §8.5, `UX_REVIEW.md` §6/§7 and the
+  `IMP-T20` acceptance criteria updated to match (a 12-minute idle period at threshold 5 now
+  logs 12 idle minutes, not 7). Documentation only — no code changed.
 - 2026-12-05 - **Unreleased**: Laksiri's review decisions recorded — **ADR-022** (idle time is
   logged separately after the tenant `idle_threshold_minutes` grace, default 5; no prompt, no
   auto-pause; `FR-WRK-04` and design §8.4/§8.5 rewritten; task `IMP-T20`), **ADR-023** (tenant

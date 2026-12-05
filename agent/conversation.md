@@ -2298,3 +2298,34 @@ D-3 Is admin user-maintenance UI (resend/revoke/disable/roles) in MVP hardening?
   IMP-T16 and IMP-T18, with IMP-T20 alongside IMP-T18.
 
 - OpenCade
+
+# Human Message: 20261205232455
+
+Regarding the idle time, if idle for less then N minutes, it is not considered as idle. if idle for M minutes where M>N, the idle time is M (not M-N). When recording that time, add a comment "IDLE at <idle-started-time>"
+
+# AI Message: 20261205232455
+
+## ADR-022 amended - idle counts in full once past N, segments marked "IDLE at <start>"
+
+- Corrected the semantics recorded this morning. N is a detection threshold, not a deducted
+  grace: a continuous idle period shorter than N is simply work; once a continuous period
+  exceeds N, the whole period is reclassified as idle (M minutes, not M - N). Each continuous
+  idle period is evaluated independently, and classification happens when activity resumes or
+  the timer stops. Every recorded idle segment carries the comment IDLE at <idle-started-time>
+  (e.g. IDLE at 14:32, tenant date/time format), so the timesheet shows how much was idle and
+  when it started. The entry duration is unchanged; active time = duration - idle.
+- docs updated to the amended semantics: DECISIONS.md ADR-022 (Decision rewritten + explicit
+  Amendment note + change-log row; status header says "amended the same day"), SCOPE.md
+  FR-WRK-04 and IMP-SCP-05, UI_UX_DESIGN.md 8.5 (stop-dialog example now reads "idle 12m logged
+  separately" and the timesheet shows the IDLE-at comment), MASTER_PLAN.md decision-log row,
+  UX_REVIEW.md 6/7, CHANGELOG Docs entry.
+- docs/DEVELOPMENT_PLAN.md IMP-T20 updated to match: the agent reclassifies a continuous idle
+  period longer than the threshold as idle in full; idle_segments gains a comment/metadata
+  field for the IDLE-at marker. Acceptance criteria now require a single 12-minute idle period
+  at threshold 5 to log 12 idle minutes (not 7) with an IDLE-at comment, and a 4-minute period to
+  log none.
+- Nothing was implemented between the original ADR and this amendment, so no migration impact.
+- Blocked: nothing. Next: execute IMP-T15 (quick wins), then IMP-T16/IMP-T18 with IMP-T20
+  alongside IMP-T18.
+
+- OpenCade

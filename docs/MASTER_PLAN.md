@@ -366,7 +366,7 @@ Full records in `docs/DECISIONS.md`.
 | 019 | Desktop agent stays Tauri v2 + Rust; desktop build deferred (`M3-T22..T36`) | Accepted |
 | 020 | Desktop agent development resumed on a Windows Rust/Tauri toolchain | Accepted |
 | 021 | Browser-mediated device linking for desktop Google/SSO sign-in | Accepted |
-| 022 | Idle time logged separately after a tenant-configured grace threshold (no prompt, no pause) | Accepted |
+| 022 | Idle logged in full once past the tenant threshold, with an `IDLE at <start>` comment (no prompt, no pause) | Accepted |
 | 023 | Tenant settings are OWNER-only; ADMIN role copy aligned to the matrix | Accepted |
 | 024 | Admin user-maintenance UI deferred to Phase 2 (`P2-T23`) | Accepted |
 
