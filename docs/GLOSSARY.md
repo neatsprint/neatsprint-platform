@@ -107,7 +107,7 @@ Shared vocabulary for documents, code, API fields and UI copy. Where a term appe
 | Code | Meaning |
 | :--- | :--- |
 | `OWNER` | Tenant owner; full control including billing and closure. |
-| `ADMIN` | Administers users, roles, settings and all projects. |
+| `ADMIN` | Administers users, roles and all projects; tenant settings are owner-only (ADR-023). |
 | `MANAGER` | Manages projects, sprints, team reports and team monitoring. |
 | `LEAD` | Runs a team's board, membership and reports. |
 | `MEMBER` | Does the work; owns their time and screenshots. |

@@ -357,13 +357,13 @@ suggestions only — nothing has been added to `DEVELOPMENT_PLAN.md` yet.**
 | UX-W-38 | Reports | P2 | M | Burndown selector, ideal line, calculation note |
 | UX-W-39 | Reports | P2 | S | Duration format + heatmap caveat |
 | UX-W-40 | Reports | P2 | S | Export retry + expires column |
-| UX-W-41 | Admin | P1 | M | Users page: invitations, disable, roles (needs decision) |
+| UX-W-41 | Admin | P1 | — | Users page: invitations, disable, roles → **Phase 2 (ADR-024, `P2-T23`)** |
 | UX-W-42 | Admin | P2 | S | Invite form: multiple roles + teams |
 | UX-W-43 | Admin | P1 | M | Audit: names, filters, diffs, pagination |
-| UX-W-44 | Admin | P1 | — | **Decision:** ADMIN vs OWNER `core:tenant:update` |
+| UX-W-44 | Admin | P1 | — | **Decided (ADR-023):** owner-only; matrix unchanged, copy aligned via `IMP-T15` |
 | UX-W-45 | Admin | P2 | S | Timezone select, min<max validation, module copy |
 | UX-D-01 | Desktop | P1 | M | Tray menu: tracking line, pause/stop, review count |
-| UX-D-02 | Desktop | P1 | M | Idle prompt or auto-pause (**decision needed**) |
+| UX-D-02 | Desktop | P1 | M | **Decided (ADR-022):** idle logged separately after the N-minute grace → `IMP-T20` |
 | UX-D-03 | Desktop | P1 | S | Persistent offline/queue indicator in the header |
 | UX-D-04 | Desktop | P1 | S | Remove demo email prefill |
 | UX-D-05 | Desktop | P2 | S | "Today" card (tracked, sessions, idle) |
@@ -399,20 +399,32 @@ added to `DEVELOPMENT_PLAN.md`** — awaiting approval):
 2. **IMP-T16 — Trust & privacy polish:** UX-W-32 (blurred thumbnails), UX-W-33 + UX-C-04
    (designed confirmations), UX-W-13/14 (accept-invitation identity, BFF + CAPTCHA),
    UX-W-34 (monitor summary/paging).
-3. **IMP-T17 — Admin usability (needs Laksiri's decision on scope):** UX-W-41/42 (user
-   maintenance UI), UX-W-43 (audit readability), UX-W-44 (ADMIN vs OWNER — decision),
-   UX-W-45 (settings details).
-4. **IMP-T18 — Desktop daily loop:** UX-D-01 (tray menu), UX-D-02 (**idle policy decision**),
-   UX-D-05/06/07/08 (today card, keep-upload, update banner, capture toast).
+3. **IMP-T17 — Admin usability (scoped by ADR-024):** UX-W-43 (audit readability),
+   UX-W-45 (settings details), UX-W-42 (invite roles + teams). UX-W-41 (user-maintenance UI)
+   moved to Phase 2 as **`P2-T23`**.
+4. **IMP-T18 — Desktop daily loop:** UX-D-01 (tray menu), UX-D-05/06/07/08 (today card,
+   keep-upload, update banner, capture toast). The idle item UX-D-02 is decided — see
+   **`IMP-T20`** below.
 5. **IMP-T19 — Feedback & flow (larger):** UX-W-02/03 (skeletons + toasts), UX-W-08 (dashboard
    aggregate), UX-W-19 (editable drawer), UX-W-27/28 (sprint fields + selector).
+6. **IMP-T20 — Idle time accounting (ADR-022, D-1):** tenant setting `idle_threshold_minutes`,
+   agent idle accrual beyond the threshold, `idle_segments` (`resolution` = `AUTO`) on the
+   session/entry, active-vs-idle in the stop dialog, timesheet, monitor sessions and reports.
 
-Decisions queued for Laksiri (blocking their respective batches):
+Decisions — **recorded 2026-12-05 (Laksiri)**; full ADRs in `docs/DECISIONS.md`:
 
-- **D-1 (UX-D-02):** idle minutes — prompt after N minutes, or auto-pause?
-- **D-2 (UX-W-44):** does ADMIN get `core:tenant:update`, or does the copy change?
-- **D-3 (UX-W-41):** is admin user-maintenance UI in the MVP hardening budget, or API-only
-  until Phase 2?
+- **D-1 → ADR-022 (UX-D-02):** idle time is **logged separately** — no prompt, no auto-pause.
+  The first N minutes of inactivity count as work; idle beyond N accrues as its own total;
+  N = tenant setting `idle_threshold_minutes` (default 5). Implementation task **`IMP-T20`**;
+  `FR-WRK-04` rewritten accordingly.
+- **D-2 → ADR-023 (UX-W-44):** **only the owner** changes tenant settings. The permission
+  matrix stays as implemented; the ADMIN role description, `SCOPE.md` persona and `GLOSSARY.md`
+  copy are corrected (`IMP-T15`).
+- **D-3 → ADR-024 (UX-W-41):** admin user-maintenance UI (resend/revoke, disable, role
+  editing) is **Phase 2** (`P2-T23`). MVP keeps the invite-only Users page; the APIs remain
+  available.
+
+All six batches were added to `docs/DEVELOPMENT_PLAN.md` §8.1 as `IMP-T15…IMP-T20` on 2026-12-05.
 
 ---
 
@@ -431,9 +443,9 @@ Decisions queued for Laksiri (blocking their respective batches):
 
 ## 9. Sign-Off Checklist
 
-- [ ] Laksiri reviews findings and priorities
-- [ ] Decisions D-1…D-3 recorded in `docs/DECISIONS.md`
-- [ ] Approved batches added to `docs/DEVELOPMENT_PLAN.md` §8.1 as `IMP-T15+`
+- [ ] Laksiri reviews the full findings list and signs off priorities
+- [x] Decisions D-1…D-3 recorded in `docs/DECISIONS.md` (ADR-022/023/024, 2026-12-05)
+- [x] Approved batches added to `docs/DEVELOPMENT_PLAN.md` §8.1 as `IMP-T15…IMP-T20` (2026-12-05)
 - [ ] Items resolved here are ticked and folded back into `UI_UX_DESIGN.md` §16 where they
       overlap
 

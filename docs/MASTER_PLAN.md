@@ -364,6 +364,11 @@ Full records in `docs/DECISIONS.md`.
 | 017 | Monotonic time + server clamp for durations | Accepted |
 | 018 | Runtime policy: Python services, Rust for CPU-bound, Next.js not a backend | Accepted |
 | 019 | Desktop agent stays Tauri v2 + Rust; desktop build deferred (`M3-T22..T36`) | Accepted |
+| 020 | Desktop agent development resumed on a Windows Rust/Tauri toolchain | Accepted |
+| 021 | Browser-mediated device linking for desktop Google/SSO sign-in | Accepted |
+| 022 | Idle time logged separately after a tenant-configured grace threshold (no prompt, no pause) | Accepted |
+| 023 | Tenant settings are OWNER-only; ADMIN role copy aligned to the matrix | Accepted |
+| 024 | Admin user-maintenance UI deferred to Phase 2 (`P2-T23`) | Accepted |
 
 ---
 
@@ -413,7 +418,8 @@ line in §5 is ticked only when its exit gate passes.
 
 1. Verify `v1.0.7` on staging (sprint selection, CSV `sprint_id`, timesheet hydration) and confirm
    Google sign-in once the OAuth client carries the local origins and redirect URIs.
-2. Execute the remaining improvements in §14 and `DEVELOPMENT_PLAN.md` §8.1 (`IMP-T05`…`IMP-T10`).
+2. Execute the UX remediation batches `IMP-T15…IMP-T20` (`docs/UX_REVIEW.md` §7, scoped by
+   ADR-022/023/024) before starting Phase 2.
 3. Deliver the desktop agent (`M3-T22..T36`) on the Windows Rust/Tauri toolchain (ADR-020; setup
    in `docs/DESKTOP_AGENT_SETUP.md`).
 4. Complete external legal counsel review of the drafts in `legal/` before opening public cloud sign-ups.
@@ -436,12 +442,20 @@ identified and added to the backlog (`DEVELOPMENT_PLAN.md` §8.1):
 - [x] **IMP-MP-03 (Web CSP for Google GIS & dynamic API origins)**: Update `next.config.ts` CSP so
   Google Identity Services (`https://accounts.google.com/gsi/client`) and non-8000 API/storage ports
   (staging `:8100` / `:9100`) are permitted without console errors (`IMP-T04`).
-- [ ] **IMP-MP-04 (Reports SQL aggregation & Redis cache)**: Move remaining Python in-memory report
+- [x] **IMP-MP-04 (Reports SQL aggregation & Redis cache)**: Move remaining Python in-memory report
   aggregations (`completion`, `velocity`, `burndown`, `monitoring`) to SQL and back the report cache
-  with Redis (`IMP-T05`).
-- [ ] **IMP-MP-05 (Gateway RFC 7807 errors, idempotency & E2E CI)**: Serve RFC 7807 JSON on gateway
+  with Redis (`IMP-T05`). Done 2026-11-29: SQL aggregation verified in place and the cache is
+  Redis-backed (`reports:cache:*`, stampede-locked; second call `cached=True`).
+- [x] **IMP-MP-05 (Gateway RFC 7807 errors, idempotency & E2E CI)**: Serve RFC 7807 JSON on gateway
   502/503 responses (`IMP-T06`), enforce `Idempotency-Key` / `ETag` headers (`IMP-T07`), and wire
-  Playwright E2E + route-registration authz checks into CI (`IMP-T08`).
+  Playwright E2E + route-registration authz checks into CI (`IMP-T08`). Done 2026-11-29: verified
+  live (502/429 problem JSON with rate-limit headers, idempotent replay, `409 version_conflict`)
+  and the E2E workflow merged.
+- [x] **IMP-MP-06 (UX remediation batches + 2026-12-05 decisions)**: The full UX review
+  (`docs/UX_REVIEW.md`) produced the prioritised batches `IMP-T15…IMP-T19` plus the idle slice
+  `IMP-T20`, all added to `DEVELOPMENT_PLAN.md` §8.1. Scope notes recorded: `FR-WRK-04` rewritten
+  for separate idle logging (ADR-022), tenant settings stay owner-only with copy aligned
+  (ADR-023), and admin user-maintenance UI moved to Phase 2 as `P2-T23` (ADR-024).
 
 ---
 

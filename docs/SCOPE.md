@@ -42,7 +42,7 @@ planning) without redesign.
 | Persona | Primary goals | Default system role |
 | :--- | :--- | :--- |
 | **Tenant Owner** | Owns the subscription, billing and organisation | `OWNER` |
-| **Tenant Admin** | Manages users, roles, projects, policies | `ADMIN` |
+| **Tenant Admin** | Manages users, roles and projects; tenant settings are owner-only (ADR-023) | `ADMIN` |
 | **Project Manager** | Plans sprints, assigns work, reviews delivery | `MANAGER` |
 | **Team Lead** | Runs the team's day-to-day board and reviews | `LEAD` |
 | **Team Member** | Executes tasks, tracks time, collaborates | `MEMBER` |
@@ -179,7 +179,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | FR-WRK-01 | A user can start a timer against one backlog item at a time. Starting a second timer requires stopping the first (explicit prompt). | M |
 | FR-WRK-02 | Timer state is authoritative on the server; the desktop agent reconciles state on reconnect. | M |
 | FR-WRK-03 | Elapsed time uses a monotonic clock locally and server-side reconciliation, so system-clock changes cannot inflate time. | M |
-| FR-WRK-04 | Idle detection: after the configured idle threshold the timer is paused and the user is asked to keep or discard the idle segment. | M |
+| FR-WRK-04 | Idle detection: the first N minutes of inactivity still count as work; idle time beyond the tenant-configured threshold N (setting, default 5 minutes) is measured and logged separately as idle segments on the session and entry — no pause, no prompt (ADR-022). Timesheet and reports show active vs idle time. | M |
 | FR-WRK-05 | Manual time entries (date, duration, item, comment) can be created and edited for the current user; edits are audited. | M |
 | FR-WRK-06 | Offline entries are queued locally, synced idempotently, and de-duplicated by client-generated UUIDv7. | M |
 | FR-WRK-07 | A weekly timesheet shows planned vs actual per item, with totals per day and project. | M |
@@ -495,6 +495,11 @@ must be addressed before closing the post-launch cycle or starting Phase 2:
   sessions and devices (`IMP-T10`).
 - [ ] **IMP-SCP-04 (MFA for admin roles — `FR-IAM-10`)**: Marked `S` (should) for MVP, not yet
   implemented. Schedule TOTP MFA for `OWNER`/`ADMIN` roles prior to public cloud launch.
+- [x] **IMP-SCP-05 (Idle semantics — `FR-WRK-04`)**: `FR-WRK-04` originally specified a pause +
+  keep/discard prompt, which was never implemented; idle minutes were silently absorbed into
+  work entries. Rewritten 2026-12-05 per ADR-022: idle time beyond the tenant setting
+  `idle_threshold_minutes` (default 5) is measured and logged separately — no pause, no prompt.
+  Scope fix complete; implementation task `IMP-T20` (`DEVELOPMENT_PLAN.md` §8.1).
 
 ---
 

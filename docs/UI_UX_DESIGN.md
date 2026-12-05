@@ -416,6 +416,8 @@ Each screen lists its purpose, primary action, key components, permissions and s
 
 - Table: name, email, roles, teams, status, last active.
 - Actions: invite (dialog), edit roles, deactivate, resend invite.
+- **Phase note (ADR-024, 2026-12-05)**: MVP ships the invite dialog and a read-only table; edit
+  roles, deactivate and resend/revoke arrive in Phase 2 (`P2-T23`). The IAM APIs exist today.
 - Bulk invite via CSV (P2).
 
 ### S-23 Roles (admin)
@@ -599,20 +601,23 @@ Quit
 | Signed out | Login window, device registration progress |
 | Idle (no timer) | Grey dot, "Not tracking" |
 | Tracking | Amber dot, elapsed time, toast at each capture |
-| Paused (idle) | Amber outline, "Paused — no activity" + Keep/Discard segment prompt |
+| Idle past the threshold | Clock keeps running; "idle Xm — logged separately" note (ADR-022); captures skip while idle |
 | Offline | Cloud-off icon, queue count, "Still tracking locally" |
 | Suspended by admin | Locked overlay with reason and contact |
 | Revoked | Login screen, "This device was signed out by your admin" |
 | Update available | Non-blocking banner with "Restart to update" |
 | Error | Red banner with a specific cause and a diagnostics action |
 
-### 8.5 Idle prompt
+### 8.5 Idle accounting (ADR-022)
 
-```text
-You've been idle for 8 minutes.
-[Keep 8 min]  [Discard]  [Keep and continue]
-```
-Focus the safest choice (`Keep`), never auto-discard silently.
+There is no prompt and no auto-pause — the timer keeps running. The first N minutes of
+inactivity count as work; once inactivity passes the tenant setting `idle_threshold_minutes`
+(default 5), idle minutes accrue separately on the running session.
+
+- Top bar, past the threshold: `Running · idle 12m counted separately`.
+- Stop dialog adds the idle total: `00:42:18 on AUTH-142 · idle 7m logged separately`.
+- The timesheet entry, monitoring session and reports show active vs idle.
+- Captures already stop while idle (5-minute skip); the same threshold setting governs both.
 
 ### 8.6 Stop confirmation
 

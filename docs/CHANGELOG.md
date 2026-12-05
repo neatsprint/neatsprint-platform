@@ -18,6 +18,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-05 - **Unreleased**: Laksiri's review decisions recorded — **ADR-022** (idle time is
+  logged separately after the tenant `idle_threshold_minutes` grace, default 5; no prompt, no
+  auto-pause; `FR-WRK-04` and design §8.4/§8.5 rewritten; task `IMP-T20`), **ADR-023** (tenant
+  settings stay OWNER-only; ADMIN role, persona and glossary copy aligned; `SECURITY.md` already
+  matched) and **ADR-024** (admin user-maintenance UI deferred to Phase 2 as `P2-T23`). The
+  approved UX remediation batches were added to `DEVELOPMENT_PLAN.md` §8.1 as `IMP-T15…IMP-T20`.
+  Documentation only — no code changed.
 - 2026-12-05 - **Unreleased**: full UX/UI review of the web app and desktop agent against
   `UI_UX_DESIGN.md` — 45 prioritised findings (`UX-W-*` web, `UX-D-*` desktop, `UX-C-*`
   cross-cutting) in `docs/UX_REVIEW.md`, with a proposed `IMP-T15…T19` execution order and three

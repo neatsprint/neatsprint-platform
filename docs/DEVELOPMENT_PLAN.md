@@ -755,6 +755,52 @@ severity before starting Phase 2:
   Verified live: DONE and IN_REVIEW start prompts, status moved to `IN_PROGRESS` on confirm, stop
   chip moved it to `IN_REVIEW`, notice confirmed the move, and cancel left both timer and status
   untouched (`096a33e`).
+- [ ] **IMP-T15 (S2 Web UX quick wins — `UX_REVIEW.md` §7 batch 1)**: Load Inter + JetBrains Mono
+  (UX-C-01); one status-colour source matching `UI_UX_DESIGN.md` §2.2 (UX-C-02); `lib/dates.ts`
+  implementing §10.3 applied to the timesheet and monitoring report (UX-C-03, UX-W-30,
+  UX-W-39); sprint names in velocity/burndown (UX-W-37); demo credential prefill gated behind env
+  on web and desktop (UX-W-12, UX-D-04); keyboard-focusable board cards with a keyboard move path
+  (UX-W-18); attachment/comment failures surfaced (UX-W-20); timer pill with task key and stop
+  (UX-W-04); clickable dashboard assigned items (UX-W-09); agent-install onboarding step
+  (UX-W-10); desktop header offline/queue indicator (UX-D-03); ADR-023 copy alignment — IAM
+  `ADMIN` role description, `SCOPE.md` persona, `GLOSSARY.md`. *AC*: each finding ID verified
+  live; lint/tsc and component tests pass.
+- [ ] **IMP-T16 (S2 Trust & privacy polish — batch 2)**: Blurred screenshot thumbnails until
+  hover/click (UX-W-32); designed ConfirmDialog for screenshot deletion and every other
+  `window.confirm`/`prompt` site (UX-W-33, UX-C-04, UX-D-06); accept-invitation shows tenant,
+  invited email, confirm-password and expired/accepted states (UX-W-13); BFF session routes for
+  accept/reset with a CAPTCHA widget when `CAPTCHA_SECRET` is set (UX-W-14); monitor gallery
+  summary strip, paging and task labels (UX-W-34). *AC*: Playwright covers the delete dialog and
+  invitation states; zero native confirm/prompt remain in `src/`.
+- [ ] **IMP-T17 (S2 Admin usability — scoped by ADR-024)**: Audit log readability — names for
+  actors/targets, actor/target-type filters, before/after diff, pagination indicator (UX-W-43);
+  tenant settings details — IANA timezone select, interval min<max validation, module
+  plan/hidden copy (UX-W-45); invite form gains multiple roles + teams (UX-W-42). User
+  maintenance UI (resend/revoke, disable, role editing) is **Phase 2** per ADR-024 (`P2-T23`).
+  *AC*: audit rows show names; validation errors render inline; invitations carry roles + teams.
+- [ ] **IMP-T18 (S2 Desktop daily loop — batch 4)**: Tray menu with the tracking line,
+  Pause/Stop, review count and Settings (UX-D-01); "Today" card (UX-D-05); Keep (upload now) in
+  the review tray (UX-D-06); update check on launch with a non-blocking banner (UX-D-07); capture
+  toast (UX-D-08); task search in the agent (UX-D-09); debug-gate "Test signed request"
+  (UX-D-10); desktop status tokens aligned + reduced motion (UX-D-11). *AC*: every daily action
+  reachable from the tray without opening the window; desktop unit tests updated.
+- [ ] **IMP-T19 (S2 Web feedback & flow — batch 5)**: Toast system (UX-W-03); navigation
+  skeletons (UX-W-02, closes `UI_UX_DESIGN.md` §16 IMP-UX-06); "my day" aggregate endpoint for
+  the dashboard (UX-W-08); editable item drawer — sidebar fields, History and Time tabs
+  (UX-W-19); sprint goal/dates and a sprint selector on planning/board (UX-W-27, UX-W-28,
+  including the missing Planning Settings tab from IMP-UX-03); permission-gated sidebar
+  (UX-W-01). *AC*: dashboard renders with ≤ 3 gateway calls; drawer edits persist optimistically
+  with rollback; skeletons on every server route.
+- [ ] **IMP-T20 (S2 Idle time accounting — ADR-022, decision D-1)**: Tenant setting
+  `idle_threshold_minutes` (default 5) in Core + Admin → Tenant settings; the desktop agent
+  accumulates idle time beyond the threshold while the timer runs (no pause, no prompt) and
+  syncs it offline-safe; worklog stores idle on the session/entry via the existing
+  `idle_segments` table (`resolution` = `AUTO`, retiring `ACCEPTED`/`DISCARDED`); the stop
+  dialog, timesheet, monitor session view and reports show active vs idle. `FR-WRK-04` and
+  `UI_UX_DESIGN.md` §8.4/§8.5 are already rewritten to this behaviour. *AC*: a stop with 12 idle
+  minutes at threshold 5 logs 7 idle minutes shown separately on the entry; offline idle segments
+  sync idempotently with the entry; `report_monitor_facts.idle_seconds` reflects the same totals.
+  Execute with or before `IMP-T18`.
 
 ---
 
@@ -784,6 +830,9 @@ Kept here so the design does not accidentally preclude it.
 - [ ] **P2-T20** App Store / Play Store submissions.
 - [ ] **P2-T21** P2 acceptance test pass.
 - [ ] **P2-T22** P2 retrospective + P3 kickoff.
+- [ ] **P2-T23** Admin user-maintenance UI (ADR-024): invitations list with resend/revoke,
+  enable/disable users with session revocation, and a role-assignment editor on
+  Admin → Users (`UI_UX_DESIGN.md` S-22). The IAM APIs already exist; this task is UI only.
 
 ---
 

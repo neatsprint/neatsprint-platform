@@ -2250,3 +2250,51 @@ Review entire system in terms of user experience and suggest improvements to UX 
 - Blocked: nothing. Next: Laksiri reviews the findings, answers D-1..D-3, and approves adding the chosen batches to docs/DEVELOPMENT_PLAN.md 8.1 as IMP-T15+.
 
 - OpenCade
+
+
+# Human Message: 20261205223518
+
+Take my decisions below in to account and update development plan and other relevant documents.
+
+D-1 Idle policy: prompt after N minutes or auto-pause?
+-> Log idle time separately. The idle minutes count should be started only after N minutes of idle where N is a setting
+D-2 Does ADMIN get core:tenant:update, or does the copy change?
+-> Only owner can do tenant changes. Update relevant places correctly
+D-3 Is admin user-maintenance UI (resend/revoke/disable/roles) in MVP hardening?
+-> In Phase 2
+
+# AI Message: 20261205223518
+
+## Decisions D-1..D-3 recorded (ADR-022/023/024); plan and specs updated
+
+- ADRs appended to docs/DECISIONS.md:
+  ADR-022 - idle time is logged separately. The timer keeps running; the first N minutes of a
+  continuous idle period still count as work, and the idle counter starts only after N minutes
+  of inactivity, with idle beyond N accruing on the running session. N is the new tenant setting
+  idle_threshold_minutes (default 5, matching the existing capture skip threshold), edited in
+  Admin - Tenant settings. No prompt, no auto-pause; the entry duration is unchanged and idle is
+  an additional breakdown (active = duration - idle), stored via the existing idle_segments table
+  (resolution AUTO, retiring ACCEPTED/DISCARDED) and shown in the stop dialog, timesheet, monitor
+  sessions and reports.
+  ADR-023 - only the owner changes tenant settings. The permission matrix stays as implemented;
+  the ADMIN role description (IAM permissions.py - task IMP-T15), SCOPE.md persona and
+  GLOSSARY.md copy are corrected. SECURITY.md 5 and the settings page already matched.
+  ADR-024 - admin user-maintenance UI (resend/revoke, disable, role editing) is Phase 2 as
+  P2-T23; the APIs remain available in MVP.
+- docs/DEVELOPMENT_PLAN.md 8.1 gained the approved batches IMP-T15..IMP-T20 from
+  docs/UX_REVIEW.md 7, scoped by the decisions (IMP-T17 excludes the user-maintenance UI;
+  IMP-T20 is the idle-accounting slice, to run with or before IMP-T18). The Phase 2 section
+  gained P2-T23.
+- Scope change recorded per SCOPE.md 13: FR-WRK-04 rewritten to the idle-accounting semantics,
+  SCOPE.md 14 gained IMP-SCP-05 (done), and MASTER_PLAN.md gained the change note IMP-MP-06
+  (plus evidence-based ticks for the delivered IMP-MP-04/05, decision-log rows 020-024 and
+  refreshed next actions).
+- docs/UI_UX_DESIGN.md: the 8.4 agent-state row and 8.5 replaced - the idle prompt is retired
+  for idle accounting per ADR-022; S-22 carries the ADR-024 phase note.
+- docs/UX_REVIEW.md 6/7/9 updated: all three decisions recorded with ADR references and the
+  batches marked as added to the plan; the full-findings sign-off line stays open.
+- CHANGELOG Docs entry added. Documentation only - no code changed.
+- Blocked: nothing. Next: execute IMP-T15 (quick wins, including the ADR-023 copy fix), then
+  IMP-T16 and IMP-T18, with IMP-T20 alongside IMP-T18.
+
+- OpenCade

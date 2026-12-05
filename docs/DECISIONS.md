@@ -421,6 +421,72 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 
 ---
 
+## ADR-022 - Idle time is logged separately after a configurable grace threshold
+
+- **Status**: Accepted (2026-12-05)
+- **Date**: 2026-12-05
+- **Context**: `FR-WRK-04` originally specified "after the configured idle threshold the timer is
+  paused and the user is asked to keep or discard the idle segment" (design §8.5). The 2026-12-05
+  UX review (`docs/UX_REVIEW.md` UX-D-02) found that idle minutes are silently absorbed into work
+  entries: idle detection exists (`idle.rs`), captures skip after 5 minutes
+  (`IDLE_SKIP_SECONDS = 300`, `capture.rs`), heartbeats already carry `active_seconds`/
+  `idle_seconds` (FR-MON-10) and the `idle_segments` table exists from `M3-T01` — but nothing
+  separates idle from active time on an entry. Three options were tabled: a keep/discard prompt,
+  auto-pause, or separate logging.
+- **Decision** (Laksiri, 2026-12-05): **log idle time separately** — no prompt, no auto-pause.
+  The timer keeps running. Each continuous idle period carries an **N-minute grace that still
+  counts as work**; the idle counter starts only after N minutes of continuous inactivity, and
+  every idle minute beyond N accrues as idle time on the running session. N is the tenant setting
+  **`idle_threshold_minutes`** (default 5, matching the existing capture-skip threshold), edited
+  in Admin → Tenant settings next to the monitoring policy. Idle is stored as `idle_segments`
+  rows (`resolution` = `AUTO`) and totalled on the work session and its time entry; the stop
+  dialog, timesheet, monitoring session view and reports show **active vs idle** (FR-RPT-05
+  already promises idle time in the monitoring summary). The entry duration is unchanged
+  (start → stop); idle is an additional breakdown, so active time = duration − idle.
+- **Consequences**: `FR-WRK-04` rewritten (`SCOPE.md` §4.6, `IMP-SCP-05`); `UI_UX_DESIGN.md`
+  §8.4/§8.5 replace the idle prompt with idle accounting; the `ACCEPTED`/`DISCARDED` resolution
+  values retire in favour of `AUTO` (forward-only migration); the agent must persist idle
+  accounting offline and sync it idempotently with its entry; idle bursts shorter than N
+  deliberately remain work time (accepted trade-off). Implementation task: **`IMP-T20`**.
+- **Alternatives**:
+  - *Keep/discard prompt (original `FR-WRK-04` / design §8.5)*: rejected — it interrupts the user
+    and leaves data honesty to a two-second decision.
+  - *Auto-pause after N*: rejected — a paused timer needs manual resume and silently stops
+    accruing anything when nobody is at the desk.
+
+## ADR-023 - Only the OWNER changes tenant settings
+
+- **Status**: Accepted (2026-12-05)
+- **Date**: 2026-12-05
+- **Context**: UX review UX-W-44 — the `ADMIN` system-role description ("Manages users, roles,
+  settings and all projects"), the `SCOPE.md` persona table and `GLOSSARY.md` imply admins edit
+  tenant settings, while the implemented matrix grants `core:tenant:update` only to `OWNER`
+  (`ADMIN` = ALL − `core:tenant:update` − `monitor:data:view_all`) and the web settings page
+  already says "Only the tenant owner can change settings."
+- **Decision** (Laksiri, 2026-12-05): **only the owner can do tenant changes.** The permission
+  matrix stays exactly as implemented; role descriptions and documentation are corrected to
+  match. Tenant name, date/timezone policy, monitoring policy, retention, aggregation threshold
+  and module toggles remain OWNER-only.
+- **Consequences**: copy fixes in IAM `permissions.py`, `SCOPE.md` §2 and `GLOSSARY.md` (task
+  `IMP-T15`); `SECURITY.md` §5 and the settings page already match — no functional change; any
+  future delegation (e.g. module toggles for admins) needs a new ADR.
+
+## ADR-024 - Admin user-maintenance UI is Phase 2
+
+- **Status**: Accepted (2026-12-05)
+- **Date**: 2026-12-05
+- **Context**: UX review UX-W-41 — the IAM APIs exist (`POST /iam/users/{id}/roles`,
+  `PATCH /iam/users/{id}`, invitation resend/revoke) but the web Users page ships only the invite
+  dialog, while design S-22 lists edit roles / deactivate / resend as screen actions.
+- **Decision** (Laksiri, 2026-12-05): **Phase 2.** MVP hardening keeps the Users page read-only
+  plus invite; resend/revoke, enable/disable and the role-assignment editor arrive as
+  **`P2-T23`**. The APIs remain available and audited in the interim.
+- **Consequences**: `DEVELOPMENT_PLAN.md` §9 gains `P2-T23`; `UI_UX_DESIGN.md` S-22 gains a phase
+  note; `FR-IAM-05`/`FR-IAM-08` remain satisfied at API level (no scope change); `UX_REVIEW.md`
+  UX-W-41 re-pointed to Phase 2.
+
+---
+
 ## Decision Log Summary
 
 | ADR | Title | Status | Milestone |
@@ -446,6 +512,9 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 019 | Desktop agent stays Tauri v2 + Rust; deferred | Accepted | M3/M4 |
 | 020 | Desktop agent development resumed on a Windows toolchain | Accepted | M3 |
 | 021 | Browser-mediated device linking for desktop Google / SSO sign-in | Accepted | M3 |
+| 022 | Idle time logged separately after a tenant-configured grace threshold | Accepted | Post-MVP |
+| 023 | Tenant settings are OWNER-only; ADMIN role copy aligned | Accepted | Post-MVP |
+| 024 | Admin user-maintenance UI deferred to Phase 2 | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -457,6 +526,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-11-28 | ADR-020 added: desktop agent development resumed on the Windows Rust/Tauri toolchain |
 | 2026-12-01 | ADR-021 proposed: browser-mediated device linking (PKCE + Ed25519 proof) for desktop Google sign-in |
 | 2026-12-01 | ADR-021 accepted after implementation (IAM `d3dfd11`, gateway `7082113`, web `281b513`, desktop `5b5d7d3`) |
+| 2026-12-05 | ADR-022/023/024 added from the UX review decisions: idle time logged separately after the tenant `idle_threshold_minutes` grace (no prompt, no auto-pause); tenant settings stay OWNER-only with copy aligned; admin user-maintenance UI deferred to Phase 2 (`P2-T23`) |
 
 ---
 
