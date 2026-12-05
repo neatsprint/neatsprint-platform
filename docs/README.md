@@ -62,6 +62,7 @@ repository root is the original input architecture and is kept as read-only refe
 | [`UAT.md`](UAT.md) | SCOPE §8 acceptance script, evidence and v1.0.0 sign-off | Laksiri / OpenCade | Signed off M5 |
 | [`HEALTH_WINDOW.md`](HEALTH_WINDOW.md) | 72-hour post-launch monitoring window baseline and daily log | OpenCade | Active M5 |
 | [`RETROSPECTIVE.md`](RETROSPECTIVE.md) | M0–M5 engineering retrospective and P2 lessons | OpenCade | Completed M5 |
+| [`UX_REVIEW.md`](UX_REVIEW.md) | Post-v1.0.2 UX/UI audit of web + desktop: prioritised findings (`UX-*`) and proposed batches | OpenCade | Draft for review |
 
 ---
 

@@ -16,6 +16,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ## [Unreleased] — MVP development
 
+### Docs
+
+- 2026-12-05 - **Unreleased**: full UX/UI review of the web app and desktop agent against
+  `UI_UX_DESIGN.md` — 45 prioritised findings (`UX-W-*` web, `UX-D-*` desktop, `UX-C-*`
+  cross-cutting) in `docs/UX_REVIEW.md`, with a proposed `IMP-T15…T19` execution order and three
+  product decisions queued (idle policy, ADMIN vs OWNER settings, admin user-maintenance UI).
+  Documentation only — nothing was implemented. `UI_UX_DESIGN.md` §16 IMP-UX-01/02 ticked as
+  delivered by `IMP-T03`; IMP-UX-03/04 annotated as partial.
+
 ### Added
 
 - 2026-12-03 - **Unreleased**: starting a task that is In review or Done now asks first and warns

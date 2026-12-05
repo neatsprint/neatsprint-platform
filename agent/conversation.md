@@ -2233,3 +2233,20 @@ Verification lives in `docs/M3_GATE_EVIDENCE.md`, `docs/TEST_PLAN.md` (TS-08), `
 Capture, Sync, About) with the fixed top timer and the fixed bottom status bar.
 
 - OpenCade
+
+# Human Message: 20261205211253
+
+Review entire system in terms of user experience and suggest improvements to UX and UI. Document it in docs directory. Do not implement
+
+# AI Message: 20261205211253
+
+## UX/UI review documented (docs/UX_REVIEW.md)
+
+- Reviewed the entire web app (services/neatsprint-web/src) and the desktop agent (services/neatsprint-desktop) against docs/UI_UX_DESIGN.md v1.0 - tokens, screen specs S-01..S-31, copy deck, mandatory states, accessibility - plus Nielsen heuristics, cross-checked with the live IMP-T11..T14 verification notes. No code changed.
+- Wrote docs/UX_REVIEW.md: 45 prioritised findings (UX-W-01..45 web, UX-D-01..11 desktop, UX-C-01..08 cross-cutting), each with file references, severity and effort, a strengths section, and a proposed IMP-T15..T19 execution order. Nothing was added to DEVELOPMENT_PLAN.md yet.
+- Decisions queued for Laksiri: D-1 idle policy (prompt after N minutes vs auto-pause - idle time is currently logged as work), D-2 ADMIN vs OWNER on core:tenant:update, D-3 whether admin user-maintenance UI (resend/revoke/disable/roles) belongs to MVP hardening.
+- Highest-impact findings: sidebar ignores permissions; no loading states (PageSkeleton unused) and no toast system; dashboard issues ~21 gateway calls and assigned items are not clickable; board cards are not keyboard-reachable; the item drawer is read-only; attachment/comment failures are silent; screenshot thumbnails render sharp (spec wants blur-until-hover); window.confirm/prompt in eight places; audit log and velocity show UUID prefixes; the tray menu has no Pause/Stop; fonts are never loaded and status colours have three conflicting maps.
+- Housekeeping: ticked UI_UX_DESIGN.md section 16 IMP-UX-01/02 (delivered by IMP-T03, verified in code) and annotated IMP-UX-03/04 as partial (Planning still lacks the Settings tab; the timer pill has no task key or stop action). UX_REVIEW.md added to docs/README.md and a CHANGELOG Docs entry written.
+- Blocked: nothing. Next: Laksiri reviews the findings, answers D-1..D-3, and approves adding the chosen batches to docs/DEVELOPMENT_PLAN.md 8.1 as IMP-T15+.
+
+- OpenCade
