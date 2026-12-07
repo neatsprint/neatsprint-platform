@@ -40,6 +40,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: the worklog records idle periods (ADR-022): a timer stop can carry
+  idle segments, stored as `AUTO` rows with the comment “IDLE at HH:MM” and summed on the entry
+  (`idle_seconds`/`idle_note`, duration unchanged); offline sync entries carry the same fields
+  and the timesheet shows “12m idle · IDLE at 14:32”.
 - 2026-12-07 - **Unreleased**: the tenant settings gain the idle threshold (ADR-022): Core stores
   `idle_threshold_minutes` (default 5) and the worklog time policy exposes it, with the owner
   control in Admin → Tenant settings. The accounting itself (full-period segments marked
