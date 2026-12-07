@@ -372,6 +372,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-07 - **Unreleased**: stopping the timer in an agent installed before the idle update
+  failed with “table pending_worklogs has no column named idle_seconds” — the local schema
+  version was never bumped, so the idle-column migration never ran. `SCHEMA_VERSION` is now 3,
+  fresh stores create the columns directly, and a regression test upgrades a v2 store
+  (`desktop efc06f2`).
 - 2026-12-07 - **Unreleased**: the Users header repeated “Sign out”, which already lives in the
   account menu; the duplicate is removed and “Invite user” is the only, right-aligned header
   action (`web 90c1359`).
