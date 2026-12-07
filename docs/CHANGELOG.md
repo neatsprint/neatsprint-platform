@@ -367,6 +367,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-07 - **Unreleased**: on the backlog screen the “New item” action sat between the search
+  and filters; search/filters/saved views now form a left group and the item count plus
+  “New item” sit right-aligned (`web f298df1`).
 - 2026-12-03 - **Unreleased**: a timer that started and stopped while the agent was fully offline
   was dropped on reconnect: `/work/stop` reported no active session, which the agent treated as
   success and deleted the queued entry. The stop result now distinguishes "session stopped" from
