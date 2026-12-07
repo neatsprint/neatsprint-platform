@@ -545,10 +545,11 @@ effective seconds (and a tracked/effective split) in dashboard and reports.
 **Result (2026-12-07, local stack)**: all nine API checks passed (two segments, PENDING default,
 note edit, manager approve + effective recalculation, reset pending, self-review
 `403 self_review_forbidden`, out-of-team `403 review_out_of_scope`, replay with no duplicates,
-totals-only synthetic segment, and post-approval note lock `409 idle_note_locked`). Browser checks
-passed: the timesheet renders one line per segment, the owner note editor autosaves and survives
-reload, a supervisor approval moves 7 h 22 m effective to 7 h 34 m, the approved note becomes
-read-only, and `/admin/roles` shows `work:idle:review` for OWNER/ADMIN/MANAGER/LEAD only. Two
+totals-only synthetic segment, and post-approval note lock `409 idle_note_locked` with the note
+reopened after a supervisor reset to `PENDING`). Browser checks passed: the timesheet renders one
+line per segment, the owner note editor autosaves and survives reload, a supervisor approval moves
+7 h 22 m effective to 7 h 34 m, the approved note becomes read-only with no editor, and
+`/admin/roles` shows `work:idle:review` for OWNER/ADMIN/MANAGER/LEAD only. Two
 live defects were fixed on the way: the FK to the partitioned `time_entries` table, and the
 `?user=`/`?user_id=` query binding; the idle marker now renders in local time.
 
