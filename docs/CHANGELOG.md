@@ -40,6 +40,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: the desktop tray now carries the daily actions (`IMP-T18`): live
+  tracking line with the task key, Pause/Resume, Stop (opens the comment dialog) and a
+  screenshots/review line. The Track tab gains a "Today on this device" card, task search and a
+  pending-screenshot "Share now"; updates are checked on launch with a non-blocking banner,
+  captures announce themselves with a two-second toast, the signed-request probe moved into
+  Diagnostics, and the agent follows the shared status colours and reduced-motion preference.
 - 2026-12-07 - **Unreleased**: web/desktop UX quick wins (`IMP-T15`): Inter + JetBrains Mono are
   now bundled, status and priority colours follow the design spec in both themes (with status
   icons), the timesheet and reports use friendly dates and durations, velocity shows sprint

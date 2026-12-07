@@ -390,6 +390,12 @@ UX-W-20, UX-W-30, UX-W-37, UX-W-39, UX-C-01…03 and UX-D-03/-04 (web `4bf215d`,
 the web (that would desync the agent's local timer), and assigned items link to the project
 board because item drawers are not deep-linkable yet.
 
+**Shipped (2026-12-07):** IMP-T18 delivered UX-D-01, UX-D-05…UX-D-11 (desktop `e808e93`). The
+tray is now the daily driver (tracking line, pause/resume, stop, review line), with two
+adjustments: Stop opens the window so the stop-comment dialog still runs, and the Today card
+shows this device's session plus unsynced time because synced history lives on the server.
+Live tray interaction smoke is pending the next rebuilt agent run.
+
 ---
 
 ## 7. Recommended Execution Order

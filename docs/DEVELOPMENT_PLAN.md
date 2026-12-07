@@ -791,12 +791,24 @@ severity before starting Phase 2:
   plan/hidden copy (UX-W-45); invite form gains multiple roles + teams (UX-W-42). User
   maintenance UI (resend/revoke, disable, role editing) is **Phase 2** per ADR-024 (`P2-T23`).
   *AC*: audit rows show names; validation errors render inline; invitations carry roles + teams.
-- [ ] **IMP-T18 (S2 Desktop daily loop — batch 4)**: Tray menu with the tracking line,
+- [x] **IMP-T18 (S2 Desktop daily loop — batch 4)**: Tray menu with the tracking line,
   Pause/Stop, review count and Settings (UX-D-01); "Today" card (UX-D-05); Keep (upload now) in
   the review tray (UX-D-06); update check on launch with a non-blocking banner (UX-D-07); capture
   toast (UX-D-08); task search in the agent (UX-D-09); debug-gate "Test signed request"
   (UX-D-10); desktop status tokens aligned + reduced motion (UX-D-11). *AC*: every daily action
   reachable from the tray without opening the window; desktop unit tests updated.
+  Done 2026-12-07: desktop `e808e93`. The tray shows a live tracking line (task key + clock), a
+  Pause/Resume toggle, Stop and a screenshots/review line, refreshing every 2 s; Stop opens the
+  window so the comment dialog still runs (a silent stop would drop the required comment), and a
+  "Settings" entry was not added because settings live inside the window's tabs. A "Today on
+  this device" card shows the current session, unsynced entries and their duration, and pending
+  screenshots (synced history stays on the web timesheet); `StoreStatus` gained
+  `pending_worklog_seconds`. "Share now" uploads the pending screenshots, update checks run on
+  launch with a non-blocking banner, a 2 s toast announces captures, the Track tab has task
+  search, the signed-request probe moved to Diagnostics, and status chips reuse the shared
+  colours with reduced-motion support. Verified: `cargo check`, `cargo test --lib` (35 passed),
+  tsc + vite build, eslint, prettier. Live tray interaction smoke is pending the next rebuilt
+  agent run (labels and events are wired and compile).
 - [ ] **IMP-T19 (S2 Web feedback & flow — batch 5)**: Toast system (UX-W-03); navigation
   skeletons (UX-W-02, closes `UI_UX_DESIGN.md` §16 IMP-UX-06); "my day" aggregate endpoint for
   the dashboard (UX-W-08); editable item drawer — sidebar fields, History and Time tabs
