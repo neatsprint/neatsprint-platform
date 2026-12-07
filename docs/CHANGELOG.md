@@ -40,6 +40,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: idle accounting is live (`IMP-T20`, ADR-022): the desktop agent
+  logs a continuous idle period in full once it passes the tenant threshold (default 5 minutes,
+  set in Admin → Tenant settings); stops send the idle total and offline/queued entries carry it
+  through sync; the worklog stores AUTO segments marked “IDLE at HH:MM”, puts
+  `idle_seconds`/`idle_note` on the entry, the stop dialog shows the idle total and the timesheet
+  shows “12m idle · IDLE at 14:32”. Captures skip on the same threshold.
 - 2026-12-07 - **Unreleased**: the worklog records idle periods (ADR-022): a timer stop can carry
   idle segments, stored as `AUTO` rows with the comment “IDLE at HH:MM” and summed on the entry
   (`idle_seconds`/`idle_note`, duration unchanged); offline sync entries carry the same fields

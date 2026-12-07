@@ -186,6 +186,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-WRK-010 | Timesheet totals | Sum equals raw entries to the second |
 | TC-WRK-011 | CSV export without permission | 403 |
 | TC-WRK-012 | Concurrent stop from desktop and mobile | Single closed session, other gets 409 |
+| TC-WRK-013 | Idle over the threshold (ADR-022) | A 12-minute idle period at threshold 5 logs 12 minutes on the entry with `IDLE at HH:MM`; a 4-minute period logs none; offline sync keeps the totals |
 
 ### 5.5 TS-05 Reports
 

@@ -403,6 +403,12 @@ pagination), UX-D-06 (agent confirms), UX-W-13/-14 (invitation preview, confirm-
 BFF, Turnstile/CSP). Playwright covers the confirmation dialog and the invalid-invitation
 state; no native confirm/prompt remains in either client.
 
+**Shipped (2026-12-07):** IMP-T20 delivered UX-D-02 (core `8fb0d6e`/`189487f`, worklog
+`2f82f4f`/`90bd80d`, web `c517168`, desktop `14e5839`): the idle threshold is a tenant setting,
+the agent logs qualifying idle in full with the `IDLE at HH:MM` marker, and stop/sync/timesheet
+carry the totals. Verified live through `/work/sync` (900 s entry, 720 s idle) and by 39 Rust
+tests.
+
 ---
 
 ## 7. Recommended Execution Order

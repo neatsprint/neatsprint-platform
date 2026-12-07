@@ -831,7 +831,7 @@ severity before starting Phase 2:
   including the missing Planning Settings tab from IMP-UX-03); permission-gated sidebar
   (UX-W-01). *AC*: dashboard renders with ≤ 3 gateway calls; drawer edits persist optimistically
   with rollback; skeletons on every server route.
-- [ ] **IMP-T20 (S2 Idle time accounting — ADR-022, decision D-1 as clarified)**: Tenant setting
+- [x] **IMP-T20 (S2 Idle time accounting — ADR-022, decision D-1 as clarified)**: Tenant setting
   `idle_threshold_minutes` (default 5) in Core + Admin → Tenant settings; the desktop agent
   reclassifies a continuous idle period longer than the threshold as idle **in full** (M
   minutes, not M − N; periods shorter than N stay work) while the timer runs (no pause, no
@@ -845,14 +845,20 @@ severity before starting Phase 2:
   `IDLE at <time>` comment; a 4-minute idle period logs none; offline idle segments sync
   idempotently with the entry; `report_monitor_facts.idle_seconds` reflects the same totals.
   Execute with or before `IMP-T18`.
-  Progress 2026-12-07: the setting ships end-to-end for configuration — core `8fb0d6e` /
-  `189487f` (`tenant_settings.idle_threshold_minutes`, default 5; migration `coreidle0001`
-  chained onto `coredate0001`; settings API; internal time-policy), worklog `2f82f4f`
-  (AUTO idle segments on stop with the `IDLE at HH:MM` comment, `idle_seconds`/`idle_note`
-  on entries, `/work/sync` carries them) and web `c517168` (owner field; timesheet shows
-  “12m idle · IDLE at 14:32”). Remaining: the agent classifies continuous idle periods in
-  full (M, not M − N) and sends them at stop, plus the stop-dialog idle total; the live
-  `/work/idle` AUTO path exists for future live reporting.
+  Done 2026-12-07: core `8fb0d6e` / `189487f`, worklog `2f82f4f` / `90bd80d`, web `c517168`,
+  desktop `14e5839`. The setting ships end-to-end (model + migration `coreidle0001`, settings
+  API, internal time-policy, `/work/policy`, admin field). A five-second agent watcher opens an
+  idle segment when OS inactivity crosses the threshold and closes it when activity resumes or
+  the timer stops; the whole period counts (M, not M − N) and shorter idle stays work. Stop
+  sends the totals; queued entries and the pending-stop retry carry them through `/work/sync`;
+  the worklog stores `AUTO` segments with the `IDLE at HH:MM` comment and puts
+  `idle_seconds`/`idle_note` on the entry; the timesheet shows “12m idle · IDLE at 14:32” and
+  the stop dialog shows the idle total. Captures skip on the same threshold. Verified: 39 Rust
+  tests (4 new idle cases), core/worklog ruff + mypy + tests, web tsc/eslint/vitest/build, and a
+  live API run — `/work/policy` returned 5, and a sync entry of 900 s with 720 s idle came back
+  as `idle_seconds: 720` with `IDLE at 14:32` (test entry deleted afterwards). Monitoring report
+  idle continues to come from heartbeats; a live 5+ minute agent run is still worth doing on the
+  rebuilt binary.
 
 ---
 
