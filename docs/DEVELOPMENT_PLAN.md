@@ -886,6 +886,8 @@ severity before starting Phase 2:
   idle continues to come from heartbeats; a live 5+ minute agent run is still worth doing on the
   rebuilt binary.
 
+- [ ] **IMP-T21 (S3 Idle review & approval - ADR-025 draft)**: Per-segment idle display with user notes, supervisor review permission work:idle:review, effective-time booking. See docs/IDLE_REVIEW_PLAN.md for the full architecture (data model, APIs, desktop agent, web, verification). *AC*: timesheet shows each idle period separately with an editable note; a supervisor can approve/reject a subordinate idle segment; approved idle counts toward effective time; new permission visible on /admin/roles. Status: **draft, awaiting Laksiri approval**.
+
 ---
 
 ## 9. Phase 2 — Collaboration (deferred)
