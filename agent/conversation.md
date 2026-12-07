@@ -2329,3 +2329,40 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   alongside IMP-T18.
 
 - OpenCade
+
+# AI Message: 20261207200400
+
+## IMP-T21 shipped and verified - idle review & approval (ADR-025)
+
+- Overall: the approved v2 plan (docs/IDLE_REVIEW_PLAN.md) is implemented across IAM, worklog,
+  desktop and web, and the section 10 live-stack checks now pass. IMP-T21 is ticked in
+  docs/DEVELOPMENT_PLAN.md.
+- IAM (`6c646f2`, PR #22 merged): added `work:idle:review` to MANAGER/LEAD/OWNER/ADMIN (not
+  MEMBER/VIEWER), restored the MANAGER `monitor:data:view_team` and `monitor:device:manage`
+  regression, and sync system roles at startup. `/admin/roles` shows the new permission for the
+  four supervisor roles only.
+- Worklog (`3f9cebe`): per-segment idle with `note`/`review_state`/`reviewed_by`/`reviewed_at`,
+  `PATCH /work/idle/{id}`, `POST /work/idle/{id}/review`, effective seconds and the team-scope
+  client. Migration `wrkreview0001`.
+- Desktop (`6ac0f48`): schema v4 stores and syncs idle segments; the stop dialog lists each period.
+- Web (`6c43f41`): the timesheet renders one line per idle segment with a Pending/Approved/Rejected
+  chip, owner note autosave, supervisor Approve/Reject/Reset, tracked-vs-effective day/week totals
+  and a team-scoped Person selector.
+- Live verification (local stack, 2026-12-07): 25 API assertions passed (two segment lines, PENDING
+  default, note edit, approve + recalculation, reset pending, self-review `403`, out-of-team `403`,
+  replay with no duplicates, totals-only synthetic segment). Browser checks passed: segments render
+  separately, owner note autosave survives reload, a supervisor approval moved 7h22m effective to
+  7h34m, self-review controls are hidden, and the roles matrix is correct.
+- Defects found by the live checks and fixed: (1) the migration's FK to the partitioned
+  `time_entries(id)` was impossible (PK is `(id, started_at)`) and restart-looped the service - the
+  FK is dropped and documented; (2) `/work/timesheet|entries|export` only bound `?user_id=` while
+  the web and docs send `?user=` - both now bind, with a regression test; (3) the timesheet printed
+  the server's UTC `IDLE at` marker next to local times - the web now formats `started_at` locally.
+- Decided: no new ADR; ADR-025 stands. Legacy totals-only entries stay materialised as one synthetic
+  PENDING segment. Report/dashboard effective-time projections remain a follow-up.
+- Blocked: nothing. Note: the running desktop agent must be restarted to load schema v4 and the
+  per-segment logic (the binary was rebuilt).
+- Next: rebuild/restart the desktop agent during the next manual check; continue the MVP hardening
+  backlog (IMP-T15, IMP-T16, IMP-T18).
+
+- OpenCade
