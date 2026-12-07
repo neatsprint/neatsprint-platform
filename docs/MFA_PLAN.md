@@ -1,6 +1,6 @@
 # TOTP MFA Plan (FR-IAM-10 / IMP-SCP-04)
 
-> **Status**: Proposed — awaiting Laksiri's approval · **Author**: OpenCade (AI) · **Date**: 2026-12-07
+> **Status**: Implemented (2026-12-07) — IAM PR #23, web `b8f8903`, gateway `bf54141` · **Author**: OpenCade (AI) · **Date**: 2026-12-07
 > **Requirement**: `FR-IAM-10` (should) — multi-factor authentication (TOTP) for admin roles.
 > **Task**: `IMP-T22`. **Gate**: `SCOPE.md` §14 `IMP-SCP-04` (before public cloud sign-ups).
 
@@ -55,6 +55,11 @@ New table `user_mfa`:
 Add `users.mfa_required BOOLEAN NOT NULL DEFAULT false` (set by the enforcement policy for
 `OWNER`/`ADMIN`) so the login path does not recompute role policy per request. A migration
 backfills it for existing admin accounts according to the current enforcement setting.
+
+> **Implemented differently (2026-12-07):** the requirement is derived at request time from the
+> user's roles and `MFA_REQUIRED_ROLES` (`OWNER,ADMIN` by default). No `users` column or backfill is
+> needed, and a role change takes effect on the next request. The rest of this section is
+> implemented as written (`user_mfa` + RLS in migration `iammfa0001`).
 
 New permission is **not** needed; MFA is self-service plus the `core:user:update` admin reset.
 
@@ -155,3 +160,32 @@ server-side setting before public cloud launch, with hashed single-use recovery 
 audited admin reset. Google sign-in and device-link approval inherit the same account-level check.
 **Consequences**: new `user_mfa` table and login challenge endpoint; `pyotp` dependency; web login
 becomes two-step for enrolled users; `FR-IAM-10` moves from should to met; `IMP-SCP-04` closes.
+
+---
+
+## 14. Implementation notes (2026-12-07)
+
+- **Endpoints implemented**: `GET /iam/me/mfa`, `POST /iam/me/mfa/totp/start`,
+  `POST /iam/me/mfa/totp/confirm`, `POST /iam/me/mfa/totp/disable`,
+  `POST /iam/me/mfa/recovery-codes`, `POST /iam/users/{id}/mfa/reset`, and
+  `POST /auth/login/mfa`. Password and Google login return a challenge when a confirmed enrolment
+  exists.
+- **Challenge token**: RS256, audience `<jwt_audience>-mfa`, `purpose=mfa`, 5-minute expiry,
+  single-use via the 30-second step replay guard (`last_used_step`).
+- **Recovery codes**: 10 single-use codes, canonical form `xxxxx-xxxxx`, Argon2-hashed; using one
+  removes its hash.
+- **Secret storage**: AES-256-GCM with `MFA_ENCRYPTION_KEY` (32 raw bytes or base64); the key is
+  required for enrolment and for any verify, otherwise the endpoint returns `503 mfa_unavailable`.
+- **Enforcement**: `MFA_ENFORCEMENT=off|grace|on` (compose default `grace`). Enrolled users are
+  always challenged. A required-but-unenrolled user can still sign in in `grace`/`on`; the profile
+  carries `mfa_required`/`mfa_enrolled` and `/me/security` shows the warning. A hard server-side
+  block for unenrolled admins (an enrolment-only token) is a follow-up; it is not needed for the
+  current AC.
+- **Web**: the login page has a second step (code or recovery code); `/me/security` handles
+  enrolment (QR + manual key), recovery-code display/copy, regenerate and disable; `/admin/users`
+  has an audited reset action for holders of `core:user:update`. The sidebar links Security.
+- **Gateway**: `/api/v1/auth/login/mfa` is on the public ForwardAuth allow-list.
+- **Verified live**: 21 API assertions (enrol, challenge, replay rejection, recovery single-use,
+  regeneration, disable, re-enrol, admin reset) and the browser login step + security page.
+- **Default dev key**: `MFA_ENCRYPTION_KEY=dev-iam-mfa-key-0000000000000000` in compose/`.env.example`;
+  production must set a real 32-byte key (KMS-wrapped is a follow-up).

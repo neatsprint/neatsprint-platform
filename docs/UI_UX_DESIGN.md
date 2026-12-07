@@ -251,13 +251,19 @@ Each screen lists its purpose, primary action, key components, permissions and s
 
 ### S-01 Login
 
-- **Purpose**: authenticate.
+- **Purpose**: authenticate, including the second factor.
 - **Layout**: split — left brand panel with a one-line value statement, right form card (max 400 px).
 - **Elements**: email, password, show/hide, "Sign in", "Continue with Google", "Forgot password?",
   invite-only note.
-- **States**: idle, submitting, invalid credentials, locked, rate limited, SSO error.
-- **Copy**: heading "Welcome back"; sub "Sign in to your workspace."
-- **A11y**: labels, autocomplete attributes, error summary announced.
+- **Second factor (ADR-026)**: when the account has TOTP, the card swaps to "Confirm it’s you" with
+  a 6-digit code, "Use a recovery code" / "Use an authenticator code", "Back to sign in", and a
+  "Lost your device? Contact your workspace administrator." note. The card never reveals whether the
+  account exists beyond the normal credential result.
+- **States**: idle, submitting, invalid credentials, locked, rate limited, SSO error, MFA step,
+  invalid code, rate-limited second factor.
+- **Copy**: heading "Welcome back"; sub "Sign in to your workspace."; MFA heading "Confirm it’s you".
+- **A11y**: labels, autocomplete attributes (`one-time-code` on the MFA field), error summary
+  announced, the code input focuses automatically.
 
 ### S-02 Accept invitation
 
@@ -505,6 +511,25 @@ Each screen lists its purpose, primary action, key components, permissions and s
   - After approval: `"Signed in as laksiriben@gmail.com (Acme Labs)."` — the account and tenant are
     always shown, never a silent success.
   - Denied: `"The sign-in request was denied."`; expired: `"The code expired. Generate a new one."`
+
+### S-32 Security & MFA (`/me/security`) — *ADR-026*
+
+- **Purpose**: let a user enrol in TOTP, see their status, and manage recovery codes; give admins an
+  audited reset.
+- **Layout**: one card, status chip (`Enabled` / `Not enabled`), then the enrolment or management
+  controls.
+- **Not enrolled**: explanatory line and **"Set up authenticator"**. Starting enrolment shows a QR
+  code, the manual base32 key, a 6-digit confirm field and **"Confirm and enable"** / **"Cancel"**.
+- **Just enabled**: a one-time panel listing 10 recovery codes with **"Copy codes"** and
+  **"I saved them"**; the copy says this is the only time they are shown.
+- **Enabled**: "N recovery codes remaining"; password (labelled optional for Google-only sign-in) +
+  current code, then **"Regenerate recovery codes"** and **"Disable multi-factor"**.
+- **Required roles**: a banner "Your role requires multi-factor authentication…" until enrolled.
+- **Admin Users**: an **"Actions"** column with **"Reset MFA"** for holders of `core:user:update`;
+  the confirm dialog names the user and warns that their authenticator and recovery codes stop
+  working immediately.
+- **Copy**: heading "Security"; sub "Protect your account with an authenticator app…". No secret is
+  ever shown again after confirmation.
 
 ---
 

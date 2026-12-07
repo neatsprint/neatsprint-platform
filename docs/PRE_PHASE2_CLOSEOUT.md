@@ -14,7 +14,7 @@ carries stale checkboxes.
 | :--- | :--- | :--- |
 | **IMP-SCP-01** — reconcile `FR-PRJ-13` virus scanning/size caps | **Closed 2026-12-07** | `FR-PRJ-13` now records the M5 ClamAV `INSTREAM` delivery (25 MB attachments, 10 MB screenshots) |
 | **IMP-SCP-02** — desktop 4-hour offline gate | **Closed 2026-12-07** | `M3_GATE_EVIDENCE.md` §2 PASS (4 h 10 s offline, 33 captures drained, 0 duplicates/lost); rebuilt agent running schema v4 and connected |
-| **IMP-SCP-04** — TOTP MFA for `OWNER`/`ADMIN` | **Proposal ready** | `docs/MFA_PLAN.md`; proposed task `IMP-T22`. Needs Laksiri's approval before implementation |
+| **IMP-SCP-04** — TOTP MFA for `OWNER`/`ADMIN` | **Closed 2026-12-07** | ADR-026 / `IMP-T22`: account-level TOTP, recovery codes, audited admin reset |
 
 The remaining gate is a **product decision on MFA** (scope and timing), not further discovery.
 
@@ -78,7 +78,7 @@ Explicitly out of the IMP-T21 slice; none are required for MVP:
 
 Before `P2-T01` starts:
 
-- [ ] Decide `IMP-SCP-04`: approve, defer, or reject `docs/MFA_PLAN.md`.
+- [x] Decide `IMP-SCP-04`: TOTP MFA is implemented per ADR-026 (`IMP-T22`).
 - [ ] Confirm the MVP `v1.0` release/UAT evidence in `docs/RELEASE_NOTES.md`.
 - [ ] Complete the external legal-counsel review of `legal/`.
 - [ ] Agree the Phase 2 scope and resourcing (chat, notifications, mobile, GitHub, public API).

@@ -126,7 +126,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | FR-IAM-07 | Users can request a password reset by email; reset tokens are single-use and expire in 30 minutes. | M |
 | FR-IAM-08 | Admins can deactivate a user. Deactivation revokes all sessions and stops monitoring immediately. | M |
 | FR-IAM-09 | Every user has a profile: full name, email, avatar, job title, timezone, locale, notification preferences. | M |
-| FR-IAM-10 | Multi-factor authentication (TOTP) for admin roles. | S |
+| FR-IAM-10 | Multi-factor authentication (TOTP) for admin roles (ADR-026: account-level TOTP, recovery codes, audited admin reset). | S |
 | FR-IAM-11 | SSO via SAML/OIDC for enterprise tenants. | C |
 | FR-IAM-12 | A tenant supports many users up to its plan seat limit; each user authenticates independently and can access the tenant concurrently. | M |
 | FR-IAM-13 | Users can authenticate the desktop agent through a browser-approved device link (Google/SSO or password). The code is single-use and expires in 5 minutes; exchange requires the device key proof; revoked devices cannot be re-linked. | M |
@@ -497,9 +497,10 @@ must be addressed before closing the post-launch cycle or starting Phase 2:
   2026-11-29: `GET /iam/me/export`, `POST /iam/me/erasure` and `GET /iam/me/erasure/{id}` ship with
   the web privacy page; erasure anonymises IAM identity and purges Monitoring captures, heartbeats,
   sessions and devices (`IMP-T10`).
-- [ ] **IMP-SCP-04 (MFA for admin roles — `FR-IAM-10`)**: Marked `S` (should) for MVP, not yet
-  implemented. Schedule TOTP MFA for `OWNER`/`ADMIN` roles prior to public cloud launch. **Scope
-  proposal (2026-12-07)**: `docs/MFA_PLAN.md`; task `IMP-T22` (`DEVELOPMENT_PLAN.md` §8.1).
+- [x] **IMP-SCP-04 (MFA for admin roles — `FR-IAM-10`)**: Marked `S` (should) for MVP, not yet
+  implemented. Schedule TOTP MFA for `OWNER`/`ADMIN` roles prior to public cloud launch. **Done
+  2026-12-07**: account-level TOTP ships per ADR-026 and `docs/MFA_PLAN.md` (`IMP-T22`): enrolment,
+  login challenge, recovery codes, disable/regenerate, audited admin reset, AES-GCM secrets and RLS.
 - [x] **IMP-SCP-05 (Idle semantics — `FR-WRK-04`)**: `FR-WRK-04` originally specified a pause +
   keep/discard prompt, which was never implemented; idle minutes were silently absorbed into
   work entries. Rewritten 2026-12-05 per ADR-022 (amended the same day): a continuous idle

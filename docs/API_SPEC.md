@@ -88,17 +88,17 @@ Rules:
 | Status | When | Stable codes (examples) |
 | :--- | :--- | :--- |
 | 400 | Malformed request | `malformed_request` |
-| 401 | Missing/invalid/expired token | `unauthenticated`, `token_expired`, `token_revoked` |
-| 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible`, `self_review_forbidden`, `review_out_of_scope` |
+| 401 | Missing/invalid/expired token | `unauthenticated`, `token_expired`, `token_revoked`, `invalid_mfa_code`, `mfa_token_expired` |
+| 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible`, `self_review_forbidden`, `review_out_of_scope`, `invalid_password` |
 | 404 | Not found **or not visible to this tenant** | `not_found`, `idle_segment_not_found` |
-| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress`, `idle_note_locked` |
+| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress`, `idle_note_locked`, `mfa_already_enrolled`, `mfa_not_enrolled` |
 | 410 | Gone permanently | `invitation_expired` |
 | 413 | Payload too large | `payload_too_large` |
 | 415 | Unsupported media | `unsupported_media_type` |
 | 422 | Semantic validation | `invalid_transition`, `single_assignee`, `assignee_not_eligible` |
-| 429 | Rate limited | `rate_limited`, `quota_exceeded` |
+| 429 | Rate limited | `rate_limited`, `quota_exceeded`, `mfa_rate_limited` |
 | 500 | Unexpected | `internal_error` |
-| 503 | Dependency unavailable | `service_unavailable`, `dependency_unavailable`, `team_scope_unavailable` |
+| 503 | Dependency unavailable | `service_unavailable`, `dependency_unavailable`, `team_scope_unavailable`, `mfa_unavailable` |
 
 `code` is the contract; `title`/`detail` are for humans and may change.
 
@@ -173,7 +173,8 @@ Legend: **P** = permission required. All endpoints require authentication unless
 
 | Method | Path | Purpose | P |
 | :--- | :--- | :--- | :--- |
-| POST | `/auth/login` | Email/password login | public |
+| POST | `/auth/login` | Email/password login (returns an MFA challenge when enrolled) | public |
+| POST | `/auth/login/mfa` | Complete the MFA challenge (TOTP or recovery code) | public (`mfa_token`) |
 | POST | `/auth/refresh` | Rotate refresh token | public (refresh token) |
 | POST | `/auth/device-session` | Bind the session to a registered device (Ed25519 proof, body hash) | - |
 | POST | `/auth/logout` | Revoke current session | — |
@@ -203,6 +204,12 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | POST | `/iam/users/{id}/avatar/presign` | Prepare an avatar upload | self or `core:user:update` |
 | POST | `/iam/users/{id}/avatar/confirm` | Confirm the uploaded avatar | self or `core:user:update` |
 | GET | `/iam/users/{id}/avatar` | Read the avatar | `core:user:read` or self |
+| GET | `/iam/me/mfa` | My MFA status (enrolled/confirmed/required/recovery codes) | self |
+| POST | `/iam/me/mfa/totp/start` | Begin TOTP enrolment (secret + QR) | self |
+| POST | `/iam/me/mfa/totp/confirm` | Activate enrolment, return recovery codes | self |
+| POST | `/iam/me/mfa/totp/disable` | Disable MFA (password + code) | self |
+| POST | `/iam/me/mfa/recovery-codes` | Regenerate recovery codes (password + code) | self |
+| POST | `/iam/users/{id}/mfa/reset` | Reset another user's MFA | `core:user:update` |
 | POST | `/iam/invitations` | Invite (collapses duplicate pending invite) | `core:user:invite` |
 | GET | `/iam/invitations` | List invitations | `core:user:invite` |
 | DELETE | `/iam/invitations/{id}` | Revoke | `core:user:invite` |
@@ -786,6 +793,49 @@ Errors: reviewing your own segment → `403 self_review_forbidden`; target outsi
 `403 review_out_of_scope`; team scope lookup unavailable → `503 team_scope_unavailable`; unknown
 segment → `404 idle_segment_not_found`; editing the note of an approved segment →
 `409 idle_note_locked`.
+
+### 3.8 TOTP MFA — *ADR-026*
+
+Enrolment (authenticated):
+
+```http
+POST /api/v1/iam/me/mfa/totp/start
+```
+
+```json
+{
+  "data": {
+    "secret": "JBSWY3DPEHPK3PXP",
+    "otpauth_url": "otpauth://totp/NeatSprint:owner@acme-labs.com?secret=JBSWY3DPEHPK3PXP&issuer=NeatSprint",
+    "qr_svg": "<svg …></svg>"
+  },
+  "meta": { "request_id": "018f..." }
+}
+```
+
+`POST /iam/me/mfa/totp/confirm` with `{ "code": "123456" }` returns the recovery codes once:
+
+```json
+{ "data": { "recovery_codes": ["3db3c-a21d1", "…"] }, "meta": { "request_id": "018f..." } }
+```
+
+Login when the account has a confirmed factor:
+
+```json
+{ "data": { "mfa_required": true, "mfa_token": "eyJ…", "expires_in": 300 }, "meta": { "request_id": "018f..." } }
+```
+
+```http
+POST /api/v1/auth/login/mfa
+{ "mfa_token": "eyJ…", "code": "123456" }
+```
+
+`recovery_code` may replace `code`. Success returns the normal `TokenPair`; a failed or replayed
+code returns `401 invalid_mfa_code`, five failures in 15 minutes returns `429 mfa_rate_limited`, and
+an expired challenge returns `401 mfa_token_expired`. `GET /iam/me/mfa` returns
+`{ enrolled, confirmed, required, enforcement, recovery_codes_remaining }`. Disable/regenerate
+accept `{ password, code }` (password optional for Google-only accounts); the admin reset is
+`POST /iam/users/{id}/mfa/reset` (204).
 
 ---
 

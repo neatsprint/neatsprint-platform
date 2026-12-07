@@ -192,6 +192,33 @@ Security controls:
   approving it). Accepted with the controls above; fresh re-authentication before approval can be
   added later as a tenant policy without changing the protocol.
 
+### 3.6 Multi-factor authentication (TOTP) - *ADR-026*
+
+`FR-IAM-10`. Account-level TOTP is the second factor; SMS is excluded. `OWNER` and `ADMIN` are
+required by default (`MFA_REQUIRED_ROLES`); other roles may opt in.
+
+- **Enrolment**: `POST /iam/me/mfa/totp/start` returns a base32 secret, an `otpauth://` URI and an
+  SVG QR code once. `POST /iam/me/mfa/totp/confirm` activates it with a valid code and returns ten
+  single-use recovery codes (shown once).
+- **Secret at rest**: AES-256-GCM with `MFA_ENCRYPTION_KEY` (32 raw bytes or base64). The secret is
+  never logged and never returned after enrolment. A missing/invalid key returns `503
+  mfa_unavailable` rather than storing plaintext.
+- **Login**: password and Google sign-in with a confirmed factor return a 5-minute, single-use,
+  audience-scoped `mfa_token` instead of tokens; `POST /auth/login/mfa` exchanges it for the normal
+  pair. A code cannot be replayed: the accepted 30-second step is stored in `last_used_step`.
+  Recovery codes are Argon2 hashes, consumed on use.
+- **Rate limiting**: 5 failed second-factor attempts per 15 minutes lock the challenge
+  (`429 mfa_rate_limited`); every failure is audited.
+- **Recovery and administration**: users disable/regenerate with password + current code (password
+  optional for Google-only accounts). A holder of `core:user:update` can reset another user's MFA;
+  the action is audited. Verify identity before resetting.
+- **Enforcement**: `MFA_ENFORCEMENT=off|grace|on` (compose default `grace`). Enrolled users are
+  always challenged. Required-but-unenrolled admins can still sign in in `grace`/`on`; the profile
+  carries `mfa_required`/`mfa_enrolled` and `/me/security` warns them. A hard enrolment-only block is
+  a follow-up.
+- **Device link**: approval requires a signed-in browser session, which already satisfies MFA when
+  the account is enrolled; the desktop exchange then mints its bound tokens.
+
 ---
 
 ## 4. Authorisation

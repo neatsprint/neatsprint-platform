@@ -49,6 +49,7 @@ deleted_at  timestamptz
 ```mermaid
 erDiagram
     USERS ||--o| USER_CREDENTIALS : has
+    USERS ||--o| USER_MFA : enrols
     USERS ||--o{ SOCIAL_ACCOUNTS : links
     USERS ||--o{ SESSIONS : opens
     USERS ||--o{ USER_ROLES : holds
@@ -64,6 +65,7 @@ erDiagram
 | :--- | :--- | :--- |
 | `users` | `tenant_id`, `email citext`, `full_name`, `avatar_url`, `job_title`, `timezone`, `locale`, `status` | **Globally unique `email`** (ADR-012) — one account per tenant; status: `INVITED`, `ACTIVE`, `DISABLED` |
 | `user_credentials` | `user_id` PK/FK, `password_hash`, `password_updated_at`, `must_change` | Argon2id; 1:1 |
+| `user_mfa` | `user_id` PK/FK, `tenant_id`, `secret_ciphertext bytea`, `secret_nonce bytea`, `confirmed_at`, `last_used_step bigint`, `recovery_hashes text[]` | account-level TOTP (FR-IAM-10/`IMP-T22`); AES-256-GCM secret, Argon2 recovery hashes, step replay guard; RLS |
 | `social_accounts` | `user_id`, `provider` (`google`, `github`, `microsoft`), `provider_subject`, `email_at_provider` | `UNIQUE (provider, provider_subject)` |
 | `sessions` | `user_id`, `device_id`, `refresh_token_hash`, `family_id`, `ip`, `user_agent`, `expires_at`, `revoked_at`, `revoke_reason` | rotation + reuse detection |
 | `invitations` | `tenant_id`, `email`, `token_hash`, `invited_by`, `role_ids uuid[]`, `team_ids uuid[]`, `expires_at`, `accepted_at`, `revoked_at` | single-use; resend reuses row with new token |

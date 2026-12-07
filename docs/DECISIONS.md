@@ -534,6 +534,30 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   working. Report/dashboard effective-time projections are a follow-up (out of scope this slice).
   Implementation task: **`IMP-T21`**.
 
+## ADR-026 - TOTP MFA for privileged roles
+
+- **Status**: Accepted (2026-12-07)
+- **Date**: 2026-12-07
+- **Context**: `FR-IAM-10` (should) asks for multi-factor authentication for admin roles before
+  public cloud onboarding. A password or a Google session alone could otherwise reach an `OWNER`
+  or `ADMIN` account. SMS is excluded (sim-swap, cost, deliverability); WebAuthn is a later option.
+- **Decision** (per `docs/MFA_PLAN.md`):
+  - Add **account-level TOTP** (RFC 6238) as a second factor. `OWNER` and `ADMIN` are required by
+    default (`MFA_REQUIRED_ROLES`); `MANAGER`/`LEAD` and others may opt in.
+  - Enrolled users must present a valid code or recovery code before tokens are issued. Password and
+    Google sign-in both return a short-lived, audience-scoped `mfa_token`; `POST /auth/login/mfa`
+    exchanges it for the normal token pair. Device-link approval inherits the browser session.
+  - Secrets are sealed with AES-256-GCM (`MFA_ENCRYPTION_KEY`); 10 single-use recovery codes are
+    Argon2 hashes; the 30-second step is recorded so a code cannot be replayed.
+  - Enforcement is a server setting (`MFA_ENFORCEMENT=off|grace|on`) and the requirement is derived
+    from roles at request time. Users and admins can manage/reset MFA; every action is audited.
+  - The requirement is **not** stored on `users`; a role change takes effect on the next request.
+- **Consequences**: new `user_mfa` table and migration `iammfa0001` (RLS included); `pyotp`/`qrcode`
+  dependencies; two-step web login and a `/me/security` page; an admin reset action on `/admin/users`;
+  `FR-IAM-10` moves from should to met; `IMP-SCP-04` closes. A hard server-side block for required
+  admins who have not enrolled, and KMS-wrapped key management, are follow-ups. Implementation task:
+  **`IMP-T22`**.
+
 ---
 
 ## Decision Log Summary
@@ -565,6 +589,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 023 | Tenant settings are OWNER-only; ADMIN role copy aligned | Accepted | Post-MVP |
 | 024 | Admin user-maintenance UI deferred to Phase 2 | Accepted | Phase 2 |
 | 025 | Idle review & approval with effective time | Accepted | Post-MVP |
+| 026 | TOTP MFA for privileged roles | Accepted | Pre-launch |
 
 ## Change Log
 
@@ -579,6 +604,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-05 | ADR-022/023/024 added from the UX review decisions: idle time logged separately after the tenant `idle_threshold_minutes` grace (no prompt, no auto-pause); tenant settings stay OWNER-only with copy aligned; admin user-maintenance UI deferred to Phase 2 (`P2-T23`) |
 | 2026-12-05 | ADR-022 amended the same day per Laksiri's clarification: idle under N is work; idle over N counts in full (M, not M − N); each recorded idle segment carries the comment `IDLE at <idle-started-time>` |
 | 2026-12-07 | ADR-025 added and accepted: per-segment idle review, `work:idle:review`, effective time excludes PENDING/REJECTED idle, self-review forbidden, team-scoped review, approved note locked until reset to PENDING (`IMP-T21`) |
+| 2026-12-07 | ADR-026 added and accepted: account-level TOTP MFA for OWNER/ADMIN, RS256 MFA challenge, AES-GCM secrets, Argon2 recovery codes, step replay guard, enforcement off/grace/on, audited admin reset (`IMP-T22`) |
 
 ---
 

@@ -2416,3 +2416,36 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   scope and resourcing approval. No product code changed in this pass.
 
 - OpenCade
+
+# AI Message: 20261207224443
+
+## IMP-T22 shipped - account-level TOTP MFA
+
+- Implemented FR-IAM-10 / IMP-SCP-04 per `docs/MFA_PLAN.md`, recorded as ADR-026.
+- IAM (`024036d`, PR #23): `user_mfa` table + RLS migration `iammfa0001`; AES-256-GCM secret
+  sealing; 10 Argon2-hashed single-use recovery codes; 30-second step replay guard; endpoints
+  `GET /iam/me/mfa`, `POST /iam/me/mfa/totp/start|confirm|disable`, `POST
+  /iam/me/mfa/recovery-codes`, `POST /iam/users/{id}/mfa/reset`; RS256 5-minute challenge token and
+  `POST /auth/login/mfa`; password and Google login challenge enrolled accounts; profile carries
+  `mfa_required`/`mfa_enrolled`; failed attempts rate-limited and audited. Requirement is derived
+  from roles (`MFA_REQUIRED_ROLES=OWNER,ADMIN`), not stored on `users`.
+- Gateway (`bf54141`): `/api/v1/auth/login/mfa` added to the public ForwardAuth allow-list.
+- Web (`b8f8903`): two-step login (code or recovery code), `/me/security` (QR + manual key,
+  one-time recovery codes, regenerate, disable), Security sidebar link, and an audited "Reset MFA"
+  action on `/admin/users` for `core:user:update`.
+- Verification: IAM 66 tests pass (ruff/mypy clean); web typecheck/lint (0 errors)/69 tests/build
+  pass; 21 live API assertions passed (enrol, challenge, replayed step rejected, recovery single-use,
+  regeneration, disable, re-enrol, admin reset) and the browser login step + security page rendered.
+  The demo tenant is left with owner MFA un-enrolled.
+- Config: `MFA_ENFORCEMENT=off|grace|on` (local default `grace`), `MFA_REQUIRED_ROLES`,
+  `MFA_ENCRYPTION_KEY` (dev key in compose/.env.example), `MFA_ISSUER`. Production needs a real
+  32-byte key (KMS wrap is a follow-up).
+- Docs: ADR-026, `MFA_PLAN.md` implementation notes, API_SPEC (§2.1/§2.2/§3.8 + error codes),
+  DATA_MODEL (`user_mfa`), SECURITY §3.6, UI_UX S-01/S-32, SCOPE `FR-IAM-10`/`IMP-SCP-04`,
+  DEVELOPMENT_PLAN `IMP-T22`, CHANGELOG, PRE_PHASE2_CLOSEOUT, MASTER_PLAN §13.
+- Blocked: none. Follow-ups: a hard server-side block for required-but-unenrolled admins, and
+  KMS-wrapped key management.
+- Next: documentation reconciliation (`IMP-API-01`, `IMP-UX-05`), confirm v1.0 UAT/legal evidence,
+  then Phase 2 starting with `P2-T23`.
+
+- OpenCade

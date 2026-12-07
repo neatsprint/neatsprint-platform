@@ -419,9 +419,8 @@ line in §5 is ticked only when its exit gate passes.
 Updated 2026-12-07: M0–M5 and `IMP-T01…T21` are complete, so the MVP backlog is closed. The
 remaining sequence is:
 
-1. **Pre-Phase-2 closeout** (`docs/PRE_PHASE2_CLOSEOUT.md`): `IMP-SCP-01` (FR-PRJ-13 reconciliation)
-   and `IMP-SCP-02` (desktop 4-hour offline gate) are closed; decide `IMP-SCP-04` (TOTP MFA) from
-   `docs/MFA_PLAN.md` (proposed task `IMP-T22`).
+1. **Pre-Phase-2 closeout** (`docs/PRE_PHASE2_CLOSEOUT.md`): `IMP-SCP-01`, `IMP-SCP-02` and
+   `IMP-SCP-04` (TOTP MFA, ADR-026 / `IMP-T22`) are closed.
 2. **Documentation reconciliation**: clear the remaining "Required Improvements" checkboxes across
    the service docs (docs-only audit; `DEVELOPMENT_PLAN.md` stays the authoritative backlog).
 3. **Release evidence**: confirm MVP `v1.0` UAT evidence in `docs/RELEASE_NOTES.md` and complete the

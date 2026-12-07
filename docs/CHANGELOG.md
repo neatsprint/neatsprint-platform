@@ -47,6 +47,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: account-level TOTP multi-factor authentication (`IMP-T22`, ADR-026).
+  `OWNER`/`ADMIN` are required by default (`MFA_REQUIRED_ROLES`); any user may opt in from the new
+  `/me/security` page with a QR code and manual key. Password and Google sign-in return a 5-minute
+  `mfa_token` for enrolled accounts; `POST /auth/login/mfa` accepts a 6-digit code or a single-use
+  recovery code before issuing tokens. Secrets are sealed with AES-256-GCM, recovery codes are
+  Argon2 hashes, the accepted TOTP step is recorded to stop replay, failed attempts are rate-limited
+  and audited, and `OWNER`/`ADMIN` can reset another user's MFA from `/admin/users`. Migration
+  `iammfa0001` adds `user_mfa` with RLS; the gateway allows `/auth/login/mfa` through ForwardAuth.
+  Enforcement is `MFA_ENFORCEMENT=off|grace|on` (local default `grace`).
 - 2026-12-07 - **Unreleased**: idle review & approval is live (`IMP-T21`, ADR-025). Each idle
   period is now its own segment with an optional owner note, and a supervisor can approve,
   reject or reset it. The worklog stores per-segment review state, adds
