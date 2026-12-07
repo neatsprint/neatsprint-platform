@@ -352,11 +352,13 @@ Each entry returned by `/work/timesheet` (and `/work/entries`) carries:
 
 - `idle_segments[]`: `id`, `entry_id`, `started_at`, `ended_at`, `idle_seconds`, `comment`, `note`,
   `resolution`, `review_state` (`PENDING` | `APPROVED` | `REJECTED`), `reviewed_by`, `reviewed_at`.
+  `comment` is the server-generated `IDLE at HH:MM` marker (formatted in UTC for storage); clients
+  that show local time should format `started_at` in the viewer's timezone instead.
 - `effective_seconds`: `max(0, duration_seconds − Σ idle where review_state != APPROVED)`.
 
 `/work/timesheet` also returns `total_effective_seconds` and per-day `effective_seconds`.
 `GET /work/timesheet?user={uuid}` targets a subordinate when the caller holds `view_team`
-(team-scoped) or `view_all`.
+(team-scoped) or `view_all`; `user_id` is accepted as an alias for compatibility.
 
 `PATCH /work/idle/{id}` body `{ "note": "…" }` (≤ 500 chars, `null` clears). Only the entry owner
 may edit the note (or `work:log:edit_any`).

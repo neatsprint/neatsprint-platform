@@ -225,14 +225,17 @@ CREATE UNIQUE INDEX ux_open_session_per_user ON work_sessions (tenant_id, user_i
   WHERE state IN ('RUNNING','PAUSED');
 CREATE UNIQUE INDEX ux_time_entry_client ON time_entries (tenant_id, client_id);
 -- ADR-025: at most one auto segment per entry/start; legacy session-only rows are exempt.
-CREATE UNIQUE INDEX ux_idle_entry_auto ON idle_segments (tenant_id, entry_id, started_at)
-  WHERE entry_id IS NOT NULL;
+CREATE UNIQUE INDEX ux_idle_entry_auto ON idle_segments
+  (tenant_id, entry_id, started_at, ended_at)
+  WHERE entry_id IS NOT NULL AND resolution = 'AUTO';
 CREATE INDEX ix_idle_entry ON idle_segments (tenant_id, entry_id, started_at);
 -- Entry-linked segments are always positive; legacy session-only rows are left untouched.
 ALTER TABLE idle_segments ADD CONSTRAINT ck_idle_review_state
   CHECK (review_state IN ('PENDING','APPROVED','REJECTED'));
 ALTER TABLE idle_segments ADD CONSTRAINT ck_idle_positive
   CHECK (entry_id IS NULL OR idle_seconds > 0);
+-- No FK on entry_id: time_entries is RANGE-partitioned, so its key is (id, started_at)
+-- and a single-column FK target does not exist. The application and ix_idle_entry enforce it.
 ```
 
 `review_state` defaults to `PENDING`; only `APPROVED` segments count toward `effective_seconds`

@@ -533,6 +533,15 @@ effective seconds (and a tracked/effective split) in dashboard and reports.
 **Regression**
 - `cargo test --lib` (41+ tests), `uv run pytest` per service, web `tsc` + `next build` + 69+ tests.
 
+**Result (2026-12-07, local stack)**: all eight API checks passed (25 assertions: two segments,
+PENDING default, note edit, manager approve + effective recalculation, reset pending, self-review
+`403 self_review_forbidden`, out-of-team `403 review_out_of_scope`, replay with no duplicates,
+totals-only synthetic segment). Browser checks passed: the timesheet renders one line per segment,
+the owner note editor autosaves and survives reload, a supervisor approval moves 7 h 22 m effective
+to 7 h 34 m, and `/admin/roles` shows `work:idle:review` for OWNER/ADMIN/MANAGER/LEAD only. Two
+live defects were fixed on the way: the FK to the partitioned `time_entries` table, and the
+`?user=`/`?user_id=` query binding; the idle marker now renders in local time.
+
 ---
 
 ## 11. Implementation order (when approved)

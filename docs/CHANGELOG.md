@@ -386,6 +386,17 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-07 - **Unreleased**: two defects found by the `IMP-T21` live-stack checks. (1) The
+  idle-review migration tried to add a foreign key from `idle_segments.entry_id` to
+  `time_entries(id)`, but `time_entries` is RANGE-partitioned and its key is
+  `(id, started_at)`, so PostgreSQL rejected it and the worklog restart-looped. The FK is
+  dropped; entry linkage is enforced by the application and `ix_idle_entry`, and the caveat is
+  documented in `DATA_MODEL.md`. (2) `/work/timesheet`, `/work/entries` and `/work/export`
+  only bound `?user_id=`, while the web timesheet and docs send `?user=`; both names are now
+  accepted, with a route-contract regression test (`test_user_scope_query.py`). (3) The timesheet
+  printed the stored `comment` marker, which the server formats in UTC, so a user outside UTC saw
+  `IDLE at 13:10` next to local 18:40 times; the web now renders the marker from
+  `segment.started_at` in the viewer's timezone (`web 6c43f41`).
 - 2026-12-07 - **Unreleased**: stopping the timer in an agent installed before the idle update
   failed with “table pending_worklogs has no column named idle_seconds” — the local schema
   version was never bumped, so the idle-column migration never ran. `SCHEMA_VERSION` is now 3,
