@@ -1,6 +1,6 @@
-# Idle Review & Approval Plan (ADR-025 draft)
+# Idle Review & Approval Plan (ADR-025)
 
-> **Status**: Draft for Laksiri's approval (v2, review incorporated) · **Author**: OpenCade (AI) · **Date**: 2026-12-07
+> **Status**: Approved by Laksiri (2026-12-07) · **Author**: OpenCade (AI) · **Date**: 2026-12-07
 > **Related**: `ADR-022` (idle accounting), `DECISIONS.md`, `DEVELOPMENT_PLAN.md`, `SECURITY.md`,
 > `API_SPEC.md`, `DATA_MODEL.md`, `UI_UX_DESIGN.md` §8.4/§8.5
 
@@ -492,7 +492,8 @@ effective seconds (and a tracked/effective split) in dashboard and reports.
 - `SECURITY.md` §4.3: add the `work:idle:review` row, MANAGER/LEAD ticks, and the
   "no self-review, team-scoped, view+review" rule.
 - `UI_UX_DESIGN.md` §8.5: per-segment display, note editing, review states/chips, effective totals.
-- `SCOPE.md`: `FR-WRK-05` "Idle review & approval" with the acceptance criteria from §10.
+- `SCOPE.md`: add `FR-WRK-10` "Idle review & approval" with the acceptance criteria from §10
+  (the v2 draft said `FR-WRK-05`, which is already the manual-time requirement).
 - `DECISIONS.md`: record ADR-025 (Proposed now, Accepted on approval).
 - `DEVELOPMENT_PLAN.md`: keep IMP-T21 aligned with this plan.
 - `CHANGELOG.md`: entry when implemented.
@@ -546,10 +547,10 @@ effective seconds (and a tracked/effective split) in dashboard and reports.
 
 ---
 
-## 12. ADR-025 (draft)
+## 12. ADR-025 (accepted)
 
 **Title**: Idle review & approval with effective time
-**Status**: Proposed
+**Status**: Accepted (2026-12-07)
 **Context**: IMP-T20 logs idle in full with the `IDLE at HH:MM` marker, but it is never reconciled.
 Managers have no way to decide whether idle time should count as work.
 **Decision**:

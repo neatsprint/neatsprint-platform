@@ -89,8 +89,8 @@ Rules:
 | :--- | :--- | :--- |
 | 400 | Malformed request | `malformed_request` |
 | 401 | Missing/invalid/expired token | `unauthenticated`, `token_expired`, `token_revoked` |
-| 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible` |
-| 404 | Not found **or not visible to this tenant** | `not_found` |
+| 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible`, `self_review_forbidden`, `review_out_of_scope` |
+| 404 | Not found **or not visible to this tenant** | `not_found`, `idle_segment_not_found` |
 | 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress` |
 | 410 | Gone permanently | `invitation_expired` |
 | 413 | Payload too large | `payload_too_large` |
@@ -98,7 +98,7 @@ Rules:
 | 422 | Semantic validation | `invalid_transition`, `single_assignee`, `assignee_not_eligible` |
 | 429 | Rate limited | `rate_limited`, `quota_exceeded` |
 | 500 | Unexpected | `internal_error` |
-| 503 | Dependency unavailable | `service_unavailable`, `dependency_unavailable` |
+| 503 | Dependency unavailable | `service_unavailable`, `dependency_unavailable`, `team_scope_unavailable` |
 
 `code` is the contract; `title`/`detail` are for humans and may change.
 
@@ -326,8 +326,10 @@ Outsiders return `422 assignee_not_eligible`; an unreachable IAM returns
 | POST | `/work/entries` | Manual entry | `work:log:write` |
 | PATCH | `/work/entries/{id}` | Edit entry | owner + `work:log:write` |
 | DELETE | `/work/entries/{id}` | Delete entry | owner within 24 h |
-| GET | `/work/timesheet` | Weekly aggregate | `work:log:view_own` / `view_team` |
+| GET | `/work/timesheet` | Weekly aggregate | `work:log:view_own` / `view_team` / `view_all` |
 | GET | `/work/export` | CSV export | `report:export` |
+| PATCH | `/work/idle/{id}` | Edit the note on an idle segment | entry owner or `work:log:edit_any` |
+| POST | `/work/idle/{id}/review` | Approve/reject/reset an idle segment | `work:idle:review` + view scope |
 
 `POST /work/stop` accepts `elapsed_seconds`, an optional idempotency `client_id` and an optional
 `comment` (≤ 2000 characters) describing the work carried out. The stop comment overrides the one
@@ -337,6 +339,33 @@ time entry; omitting it keeps the session comment.
 `GET /work/entries` accepts `from`, `to`, `user_id` and `item_id`. The item filter powers the
 drawer's Time tab and always returns the caller's own entries (or the target user's when the
 caller holds `work:log:view_team`/`view_all`).
+
+#### 2.6.1 Idle review and effective time (ADR-025)
+
+`POST /work/stop` and `POST /work/sync` accept an optional `idle_segments` array; each item is
+`{ "started_at", "ended_at", "idle_seconds" }` (1–20 items). When present, the worklog stores one
+`idle_segments` row per period with `review_state = PENDING` and the `IDLE at HH:MM` comment.
+Entries that only carry the legacy totals (`idle_seconds`/`idle_note`) are materialised as one
+synthetic PENDING segment on read, so old agents keep working.
+
+Each entry returned by `/work/timesheet` (and `/work/entries`) carries:
+
+- `idle_segments[]`: `id`, `entry_id`, `started_at`, `ended_at`, `idle_seconds`, `comment`, `note`,
+  `resolution`, `review_state` (`PENDING` | `APPROVED` | `REJECTED`), `reviewed_by`, `reviewed_at`.
+- `effective_seconds`: `max(0, duration_seconds − Σ idle where review_state != APPROVED)`.
+
+`/work/timesheet` also returns `total_effective_seconds` and per-day `effective_seconds`.
+`GET /work/timesheet?user={uuid}` targets a subordinate when the caller holds `view_team`
+(team-scoped) or `view_all`.
+
+`PATCH /work/idle/{id}` body `{ "note": "…" }` (≤ 500 chars, `null` clears). Only the entry owner
+may edit the note (or `work:log:edit_any`).
+
+`POST /work/idle/{id}/review` body `{ "state": "APPROVED" | "REJECTED" | "PENDING" }`. The caller
+needs `work:idle:review` **and** a view permission covering the target:
+`work:log:view_all`, or `work:log:view_team` scoped to the target's teams. Self-review is
+forbidden. A reviewed segment may be reset to `PENDING`; effective time recalculates immediately.
+See §3.7 for payload examples.
 
 ### 2.7 Monitoring — `/api/v1/monitor`
 
@@ -694,6 +723,66 @@ Rate limits: `/start` and `/poll` share the gateway `auth` bucket (30/min per IP
 keeps a healthy agent at roughly 3 requests/min, leaving headroom for refresh. Responses carry
 `Cache-Control: no-store`.
 
+### 3.7 Idle review and effective time — *ADR-025*
+
+Stop/sync payload fragment (two idle periods; totals remain for compatibility):
+
+```json
+{
+  "client_id": "018f...",
+  "started_at": "2026-12-07T09:00:00Z",
+  "ended_at": "2026-12-07T16:00:00Z",
+  "duration_seconds": 25200,
+  "idle_seconds": 1380,
+  "idle_note": "IDLE at 13:10; IDLE at 14:11",
+  "idle_segments": [
+    { "started_at": "2026-12-07T13:10:00Z", "ended_at": "2026-12-07T13:22:00Z", "idle_seconds": 720 },
+    { "started_at": "2026-12-07T14:11:00Z", "ended_at": "2026-12-07T14:22:00Z", "idle_seconds": 660 }
+  ]
+}
+```
+
+Timesheet entry fragment (before review — both segments PENDING, so neither counts):
+
+```json
+{
+  "id": "018f...",
+  "duration_seconds": 25200,
+  "idle_seconds": 1380,
+  "idle_segments": [
+    {
+      "id": "018f...",
+      "entry_id": "018f...",
+      "started_at": "2026-12-07T13:10:00Z",
+      "ended_at": "2026-12-07T13:22:00Z",
+      "idle_seconds": 720,
+      "comment": "IDLE at 13:10",
+      "note": "Paper work",
+      "review_state": "PENDING",
+      "reviewed_by": null,
+      "reviewed_at": null
+    }
+  ],
+  "effective_seconds": 23820
+}
+```
+
+Review request and response:
+
+```http
+POST /api/v1/work/idle/018f.../review
+{ "state": "APPROVED" }
+```
+
+```json
+{ "data": { "id": "018f...", "review_state": "APPROVED", "reviewed_by": "018f...",
+  "reviewed_at": "2026-12-07T17:02:00Z" }, "meta": { "request_id": "018f..." } }
+```
+
+Errors: reviewing your own segment → `403 self_review_forbidden`; target outside your teams →
+`403 review_out_of_scope`; team scope lookup unavailable → `503 team_scope_unavailable`; unknown
+segment → `404 idle_segment_not_found`.
+
 ---
 
 ## 4. Internal Service APIs
@@ -706,6 +795,7 @@ Service-to-service calls are authenticated with a service token (`aud=service:<n
 | Task | IAM | `POST /internal/users/lookup` | Validate assignees (batch, tenant-scoped) |
 | Team | IAM | `POST /internal/users/lookup` | Membership validation |
 | Task / Worklog | Team | `GET /internal/teams/{id}/members` | Access scope |
+| Worklog | Team | `GET /internal/users/{id}/scope` | Team-scoped idle review / timesheet scope (ADR-025) |
 | Worklog | Task | `GET /internal/items/{id}` | Item/project existence |
 | Monitoring | Worklog | `GET /internal/sessions/{id}` | Session validity |
 | Reports | IAM | `POST /internal/users/lookup` | User display names in exports |

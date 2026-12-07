@@ -282,6 +282,14 @@ Format: `domain:resource:action`.
 | `work:log:view_team` | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | `work:log:view_all` | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | `work:log:edit_any` | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| `work:idle:review` | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
+
+**Idle review (ADR-025)**: `work:idle:review` is necessary but not sufficient. Reviewing another
+user's idle also requires a view permission that covers them — `work:log:view_all`, or
+`work:log:view_team` scoped to teams the target belongs to (looked up through the Team service;
+a failed lookup fails closed with `503`). Reviewers may not review their own segments
+(`403 self_review_forbidden`). Only `APPROVED` idle counts toward effective time; `PENDING` and
+`REJECTED` are excluded. Owners may edit a segment `note`; reviewers see it read-only.
 
 **Monitoring**
 

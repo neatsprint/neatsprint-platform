@@ -347,6 +347,15 @@ Each screen lists its purpose, primary action, key components, permissions and s
 - **Layout**: week switcher, grid (rows = items, columns = Mon–Sun), totals row/column, "Add entry".
 - **Cells**: duration, click to edit; entries coloured by source (timer vs manual).
 - **Header**: total hours, billable indicator (P3), export CSV.
+- **Idle (ADR-025)**: each idle period is its own line, e.g.
+  `25m idle · IDLE at 13:10 - Paper work   [Pending · Approve · Reject]`. The state chip reads
+  Pending / Approved / Rejected. The owner edits the note in place (debounced autosave); a
+  supervisor sees it read-only and can approve, reject or reset a segment when they hold
+  `work:idle:review` and cover the person.
+- **Supervisor view**: a Person selector appears for `work:log:view_team`/`view_all`, defaulting to
+  "Me"; `?user=` preserves the selection across week changes.
+- **Totals**: day and week headers show tracked and effective time when idle exists
+  (`15m tracked · 12m effective (3m pending)`); effective uses the server values only.
 - **Empty state**: "No time logged this week" + start timer.
 
 ### S-13 My screenshots
@@ -608,17 +617,18 @@ Quit
 | Update available | Non-blocking banner with "Restart to update" |
 | Error | Red banner with a specific cause and a diagnostics action |
 
-### 8.5 Idle accounting (ADR-022)
+### 8.5 Idle accounting (ADR-022, review per ADR-025)
 
 There is no prompt and no auto-pause — the timer keeps running. Inactivity shorter than the
 tenant setting `idle_threshold_minutes` (default 5) is not considered idle; once a continuous
-idle period passes N, **the whole period counts as idle** (M, not M − N) and is recorded on the
-running session with the comment `IDLE at <idle-started-time>`.
+idle period passes N, **the whole period counts as idle** (M, not M − N) and is recorded as its
+own segment with the comment `IDLE at <idle-started-time>`.
 
 - Top bar, past the threshold: `Running · idle 12m counted separately`.
-- Stop dialog adds the idle total: `00:42:18 on AUTH-142 · idle 12m logged separately`.
-- The timesheet entry shows the idle segment with its `IDLE at 14:32` comment; monitoring
-  sessions and reports show active vs idle.
+- Stop dialog lists each period on its own line: `25m idle · IDLE at 13:10`, then
+  `11m idle · IDLE at 14:11`; the total is shown as `idle 36m logged separately`.
+- The timesheet shows one line per segment with its note and review state; supervisors approve,
+  reject or reset each period. Only approved idle counts toward effective time.
 - Captures already stop while idle (5-minute skip); the same threshold setting governs both.
 
 ### 8.6 Stop confirmation

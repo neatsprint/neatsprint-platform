@@ -40,6 +40,20 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: idle review & approval is live (`IMP-T21`, ADR-025). Each idle
+  period is now its own segment with an optional owner note, and a supervisor can approve,
+  reject or reset it. The worklog stores per-segment review state, adds
+  `PATCH /work/idle/{id}` and `POST /work/idle/{id}/review`, and computes
+  `effective_seconds = max(0, duration − Σ unapproved idle)`; the timesheet returns
+  `idle_segments`, per-entry `effective_seconds` and `total_effective_seconds` (worklog
+  `fa14a10`). IAM adds `work:idle:review` for MANAGER/LEAD (and restores the MANAGER
+  `monitor:data:view_team`/`monitor:device:manage` regression) (`085d382`). The desktop agent
+  stores and syncs per-segment idle in schema v4 and lists each period in the stop dialog
+  (`6ac0f48`). The web timesheet renders one line per segment with a Pending/Approved/Rejected
+  chip, owner note autosave, supervisor review controls, tracked-vs-effective day/week totals
+  and a team-scoped Person selector (`41ee91f`). Legacy totals-only entries are materialised as
+  one synthetic PENDING segment, so older agents keep working.
+
 - 2026-12-07 - **Unreleased**: project, team and user-invitation creation now happen in the
   right-aligned drawer used by backlog items (`web 6b62c11`): “New project” takes name, key and
   description; “Create team” takes name, an optional lead and description; “Invite user” moves

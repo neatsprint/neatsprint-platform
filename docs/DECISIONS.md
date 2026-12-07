@@ -498,6 +498,37 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   note; `FR-IAM-05`/`FR-IAM-08` remain satisfied at API level (no scope change); `UX_REVIEW.md`
   UX-W-41 re-pointed to Phase 2.
 
+## ADR-025 - Idle review and approval with effective time
+
+- **Status**: Accepted (2026-12-07)
+- **Date**: 2026-12-07
+- **Context**: ADR-022 logs idle in full with the `IDLE at HH:MM` marker, but no one reconciles it.
+  A manager cannot decide whether reported idle was justified work, and totals silently treat all
+  idle as productive.
+- **Decision** (Laksiri, 2026-12-07, per `docs/IDLE_REVIEW_PLAN.md` v2):
+  - Idle is reported as **discrete segments** (start + duration), not one total. Every segment has
+    an optional owner note.
+  - A new permission **`work:idle:review`** lets supervisors (`OWNER`, `ADMIN`, `MANAGER`, `LEAD`)
+    approve, reject or reset individual segments; `MEMBER` and `VIEWER` do not get it.
+  - Review needs both the review permission **and** a view permission covering the target. It is
+    team-scoped via `work:log:view_team` unless the caller holds `work:log:view_all`. Reviewers
+    may not review their own time.
+  - **`effective_seconds = max(0, duration − Σ idle where review_state != APPROVED)`**. PENDING and
+    REJECTED idle are excluded; only approved idle counts as effective time.
+  - The default review state is `PENDING`, so reported idle is not counted until a supervisor
+    approves it. A reviewed segment may be reset to `PENDING`.
+  - Stop and sync remain idempotent per `client_id`; segment dedupe uses a partial unique index on
+    `(tenant_id, entry_id, started_at)`.
+  - The web timesheet renders one line per segment with a state chip; owners edit notes, allowed
+    supervisors approve/reject, and day/week totals show tracked vs effective time.
+- **Consequences**: `FR-WRK-10` added to `SCOPE.md`; `worklog` gains the review endpoints, the
+  `idle_segments` review columns and migration `wrkreview0001`; the desktop agent stores and syncs
+  per-segment idle (schema v4); the web timesheet adds note editing and review controls; IAM
+  gains the permission (MANAGER/LEAD) and the earlier MANAGER `monitor:*` regression is fixed.
+  Legacy totals-only entries materialise as one synthetic PENDING segment, so old agents keep
+  working. Report/dashboard effective-time projections are a follow-up (out of scope this slice).
+  Implementation task: **`IMP-T21`**.
+
 ---
 
 ## Decision Log Summary
@@ -528,6 +559,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 022 | Idle logged in full once past the tenant threshold, with an `IDLE at <start>` comment | Accepted | Post-MVP |
 | 023 | Tenant settings are OWNER-only; ADMIN role copy aligned | Accepted | Post-MVP |
 | 024 | Admin user-maintenance UI deferred to Phase 2 | Accepted | Phase 2 |
+| 025 | Idle review & approval with effective time | Accepted | Post-MVP |
 
 ## Change Log
 
@@ -541,6 +573,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-01 | ADR-021 accepted after implementation (IAM `d3dfd11`, gateway `7082113`, web `281b513`, desktop `5b5d7d3`) |
 | 2026-12-05 | ADR-022/023/024 added from the UX review decisions: idle time logged separately after the tenant `idle_threshold_minutes` grace (no prompt, no auto-pause); tenant settings stay OWNER-only with copy aligned; admin user-maintenance UI deferred to Phase 2 (`P2-T23`) |
 | 2026-12-05 | ADR-022 amended the same day per Laksiri's clarification: idle under N is work; idle over N counts in full (M, not M − N); each recorded idle segment carries the comment `IDLE at <idle-started-time>` |
+| 2026-12-07 | ADR-025 added and accepted: per-segment idle review, `work:idle:review`, effective time excludes PENDING/REJECTED idle, self-review forbidden, team-scoped review (`IMP-T21`) |
 
 ---
 

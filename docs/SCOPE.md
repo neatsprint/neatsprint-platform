@@ -185,6 +185,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | FR-WRK-07 | A weekly timesheet shows planned vs actual per item, with totals per day and project. | M |
 | FR-WRK-08 | CSV export of timesheets (per user/team/project/date range) is permission-gated. | M |
 | FR-WRK-09 | Approvals workflow for timesheets (submit/approve/reject). | C |
+| FR-WRK-10 | Idle review & approval (ADR-025): every idle segment carries a PENDING/APPROVED/REJECTED state and an optional owner note. A supervisor with `work:idle:review` who covers the user (own team, or `work:log:view_all`) may approve, reject or reset each segment; self-review is forbidden. Effective time = `max(0, duration − Σ idle where state != APPROVED)`; only approved idle counts. | M |
 
 ### 4.7 Monitoring & Privacy
 

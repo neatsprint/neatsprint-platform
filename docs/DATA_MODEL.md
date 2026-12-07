@@ -218,13 +218,27 @@ CREATE INDEX ix_team_members_user ON team_members (user_id);
 | :--- | :--- | :--- |
 | `work_sessions` | `tenant_id`, `user_id`, `item_id`, `project_id`, `sprint_id`, `device_id`, `state`, `started_at`, `ended_at`, `last_heartbeat_at`, `monotonic_elapsed_seconds`, `client_clock_skew_ms`, `comment` | one open session per user (partial unique) |
 | `time_entries` | `tenant_id`, `session_id`, `user_id`, `item_id`, `project_id`, `sprint_id`, `started_at`, `ended_at`, `duration_seconds`, `source` (`TIMER`/`MANUAL`/`IMPORT`), `comment`, `client_id`, `sync_status` | partitioned by month on `started_at` |
-| `idle_segments` | `session_id`, `started_at`, `ended_at`, `idle_seconds`, `resolution` (`ACCEPTED`/`DISCARDED`/`TRUNCATED`) | feeds idle reporting |
+| `idle_segments` | `tenant_id`, `entry_id`, `session_id`, `started_at`, `ended_at`, `idle_seconds`, `resolution` (`AUTO`), `comment`, `note`, `review_state` (`PENDING`/`APPROVED`/`REJECTED`), `reviewed_by`, `reviewed_at` | one row per idle period; `entry_id` links it to its `time_entries` row (ADR-025) |
 
 ```sql
 CREATE UNIQUE INDEX ux_open_session_per_user ON work_sessions (tenant_id, user_id)
   WHERE state IN ('RUNNING','PAUSED');
 CREATE UNIQUE INDEX ux_time_entry_client ON time_entries (tenant_id, client_id);
+-- ADR-025: at most one auto segment per entry/start; legacy session-only rows are exempt.
+CREATE UNIQUE INDEX ux_idle_entry_auto ON idle_segments (tenant_id, entry_id, started_at)
+  WHERE entry_id IS NOT NULL;
+CREATE INDEX ix_idle_entry ON idle_segments (tenant_id, entry_id, started_at);
+-- Entry-linked segments are always positive; legacy session-only rows are left untouched.
+ALTER TABLE idle_segments ADD CONSTRAINT ck_idle_review_state
+  CHECK (review_state IN ('PENDING','APPROVED','REJECTED'));
+ALTER TABLE idle_segments ADD CONSTRAINT ck_idle_positive
+  CHECK (entry_id IS NULL OR idle_seconds > 0);
 ```
+
+`review_state` defaults to `PENDING`; only `APPROVED` segments count toward `effective_seconds`
+(`max(0, duration − Σ idle where state != APPROVED)`). The owner edits `note`; a supervisor with
+`work:idle:review` sets `review_state`/`reviewed_by`/`reviewed_at`. Entries that predate ADR-025
+(only totals) are materialised as one synthetic PENDING segment at read time.
 
 `client_id` is the client-generated UUIDv7 — the idempotency key for offline sync.
 `time_entries` is declaratively partitioned monthly; a maintenance job pre-creates the next three
@@ -399,11 +413,13 @@ The agent keeps its offline queue in SQLCipher (AES-256) under
 | Table | Columns | Purpose |
 | :--- | :--- | :--- |
 | `local_tasks` | `id`, `project_id`, `sprint_id`, `key`, `title`, `status`, `updated_at` | Offline task cache |
-| `pending_worklogs` | `client_id`, `item_id`, `sprint_id`, `started_at`, `ended_at`, `duration_seconds`, `comment`, `created_at`, `attempts`, `next_attempt_at`, `last_error` | Queued time entries (UUIDv7 client ids) |
+| `pending_worklogs` | `client_id`, `item_id`, `sprint_id`, `started_at`, `ended_at`, `duration_seconds`, `idle_seconds`, `idle_note`, `segments` (JSON per-period list), `comment`, `created_at`, `attempts`, `next_attempt_at`, `last_error` | Queued time entries (UUIDv7 client ids) |
 | `pending_screenshots` | `id`, `captured_at`, `blob_path`, `state`, `attempts`, `next_attempt_at`, `last_error` | Encrypted captures awaiting upload |
 | `sync_state` | `key`, `value`, `updated_at` | Cursors, settings and the timer anchors (`timer.state`, `timer.started_at`, `timer.last_seen_at`, `timer.accumulated_ms`, `timer.item_id`) |
 
-Schema version lives in `PRAGMA user_version` (currently `1`).
+Schema version lives in `PRAGMA user_version` (currently `4`; v2 added
+`pending_screenshots.session_id`, v3 added the idle columns, v4 added the per-segment `segments`
+JSON used by ADR-025).
 
 `%APPDATA%\NeatSprint\transparency.log` is a plain-text JSONL companion: one line per outbound
 request, auth/device event, sync push/pull and capture create/delete. It rotates at 2 MB
