@@ -51,7 +51,8 @@ All notable changes to NeatSprint are recorded here. Format follows
   stores and syncs per-segment idle in schema v4 and lists each period in the stop dialog
   (`6ac0f48`). The web timesheet renders one line per segment with a Pending/Approved/Rejected
   chip, owner note autosave, supervisor review controls, tracked-vs-effective day/week totals
-  and a team-scoped Person selector (`41ee91f`). Legacy totals-only entries are materialised as
+  and a team-scoped Person selector (`41ee91f`); a Playwright journey covers the approval flow
+  (`28bca47`). Legacy totals-only entries are materialised as
   one synthetic PENDING segment, so older agents keep working.
 
 - 2026-12-07 - **Unreleased**: project, team and user-invitation creation now happen in the

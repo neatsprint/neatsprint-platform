@@ -2345,9 +2345,10 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   `PATCH /work/idle/{id}`, `POST /work/idle/{id}/review`, effective seconds and the team-scope
   client. Migration `wrkreview0001`.
 - Desktop (`6ac0f48`): schema v4 stores and syncs idle segments; the stop dialog lists each period.
-- Web (`6c43f41`): the timesheet renders one line per idle segment with a Pending/Approved/Rejected
-  chip, owner note autosave, supervisor Approve/Reject/Reset, tracked-vs-effective day/week totals
-  and a team-scoped Person selector.
+- Web (`6c43f41`, E2E `28bca47`): the timesheet renders one line per idle segment with a
+  Pending/Approved/Rejected chip, owner note autosave, supervisor Approve/Reject/Reset, tracked-vs-
+  effective day/week totals and a team-scoped Person selector. A Playwright journey creates a
+  two-segment entry through the gateway, opens the member's timesheet and approves a segment.
 - Live verification (local stack, 2026-12-07): 25 API assertions passed (two segment lines, PENDING
   default, note edit, approve + recalculation, reset pending, self-review `403`, out-of-team `403`,
   replay with no duplicates, totals-only synthetic segment). Browser checks passed: segments render
