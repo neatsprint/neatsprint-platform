@@ -40,6 +40,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: own-screenshot thumbnails start blurred and reveal on click, and
+  screenshot/time-entry deletion now uses the designed confirmation dialog instead of a native
+  confirm (`IMP-T16` first slice, web `382e2d7`).
 - 2026-12-07 - **Unreleased**: the desktop tray now carries the daily actions (`IMP-T18`): live
   tracking line with the task key, Pause/Resume, Stop (opens the comment dialog) and a
   screenshots/review line. The Track tab gains a "Today on this device" card, task search and a

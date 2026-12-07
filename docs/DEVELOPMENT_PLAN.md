@@ -785,6 +785,12 @@ severity before starting Phase 2:
   accept/reset with a CAPTCHA widget when `CAPTCHA_SECRET` is set (UX-W-14); monitor gallery
   summary strip, paging and task labels (UX-W-34). *AC*: Playwright covers the delete dialog and
   invitation states; zero native confirm/prompt remain in `src/`.
+  Progress 2026-12-07: web `382e2d7` ships the first slice — own screenshot thumbnails stay
+  blurred until revealed (UX-W-32) and a shared `ConfirmDialog` replaces `window.confirm` for
+  screenshot and time-entry deletion (UX-W-33, first UX-C-04 sites), with a unit test. Remaining:
+  UX-W-13/-14 (accept-invitation context, BFF + CAPTCHA), UX-W-34 (monitor summary/paging), the
+  other confirm/prompt sites (archive, sprint complete, bulk delete, saved-view prompt), and the
+  desktop capture/update confirms (UX-D-06).
 - [ ] **IMP-T17 (S2 Admin usability — scoped by ADR-024)**: Audit log readability — names for
   actors/targets, actor/target-type filters, before/after diff, pagination indicator (UX-W-43);
   tenant settings details — IANA timezone select, interval min<max validation, module
