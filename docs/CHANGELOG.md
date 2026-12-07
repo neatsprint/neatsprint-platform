@@ -40,6 +40,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: project, team and user-invitation creation now happen in the
+  right-aligned drawer used by backlog items (`web 6b62c11`): “New project” takes name, key and
+  description; “Create team” takes name, an optional lead and description; “Invite user” moves
+  from an inline card into a drawer with email, roles and optional teams, keeping the local dev
+  invite link visible. The backlog action reads “+ New item”.
 - 2026-12-07 - **Unreleased**: the web app gains its feedback layer and the last flow gaps
   (`IMP-T19`): permission-gated sidebar and mobile nav, a toast system, route-level skeletons,
   a three-call dashboard backed by `/tasks/my-day` and `/work/today`, an editable item drawer
