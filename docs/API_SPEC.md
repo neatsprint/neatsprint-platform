@@ -254,6 +254,7 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | :--- | :--- | :--- | :--- |
 | GET | `/tasks/projects` | List projects | `task:project:view` |
 | POST | `/tasks/projects` | Create project | `task:project:create` |
+| GET | `/tasks/my-day` | Dashboard aggregate (projects, active sprints, assigned items, completions) | `task:item:view` |
 | GET | `/tasks/projects/{id}` | Project detail | `task:project:view` |
 | PATCH | `/tasks/projects/{id}` | Update | `task:project:edit` |
 | POST | `/tasks/projects/{id}/archive` | Archive | `task:project:archive` |
@@ -316,6 +317,7 @@ Outsiders return `422 assignee_not_eligible`; an unreachable IAM returns
 | POST | `/work/start` | Start timer | `work:timer:start` |
 | POST | `/work/stop` | Stop timer | `work:timer:start` |
 | GET | `/work/current` | Current session | — |
+| GET | `/work/today` | Dashboard totals: open session, tracked and idle seconds today | `work:log:view_own` |
 | POST | `/work/pause` | Pause (idle) | `work:timer:start` |
 | POST | `/work/resume` | Resume | `work:timer:start` |
 | POST | `/work/idle` | Report idle segment | `work:timer:start` |
@@ -331,6 +333,10 @@ Outsiders return `422 assignee_not_eligible`; an unreachable IAM returns
 `comment` (≤ 2000 characters) describing the work carried out. The stop comment overrides the one
 recorded at `/work/start`, is stored on the work session and becomes the `comment` of the created
 time entry; omitting it keeps the session comment.
+
+`GET /work/entries` accepts `from`, `to`, `user_id` and `item_id`. The item filter powers the
+drawer's Time tab and always returns the caller's own entries (or the target user's when the
+caller holds `work:log:view_team`/`view_all`).
 
 ### 2.7 Monitoring — `/api/v1/monitor`
 

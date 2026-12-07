@@ -832,13 +832,31 @@ severity before starting Phase 2:
   colours with reduced-motion support. Verified: `cargo check`, `cargo test --lib` (35 passed),
   tsc + vite build, eslint, prettier. Live tray interaction smoke is pending the next rebuilt
   agent run (labels and events are wired and compile).
-- [ ] **IMP-T19 (S2 Web feedback & flow — batch 5)**: Toast system (UX-W-03); navigation
+- [x] **IMP-T19 (S2 Web feedback & flow — batch 5)**: Toast system (UX-W-03); navigation
   skeletons (UX-W-02, closes `UI_UX_DESIGN.md` §16 IMP-UX-06); "my day" aggregate endpoint for
   the dashboard (UX-W-08); editable item drawer — sidebar fields, History and Time tabs
   (UX-W-19); sprint goal/dates and a sprint selector on planning/board (UX-W-27, UX-W-28,
   including the missing Planning Settings tab from IMP-UX-03); permission-gated sidebar
   (UX-W-01). *AC*: dashboard renders with ≤ 3 gateway calls; drawer edits persist optimistically
   with rollback; skeletons on every server route.
+  Done 2026-12-07: web `01ba87e` / `4ca2d1e`, task `7b9f41d` / `a198c4a`, worklog `ce5fb9f`.
+  Sidebar and mobile nav are permission-gated (mobile bar also marks the active route). A toast
+  provider (bottom-right, 5 s, dismissible, aria-live) is adopted by board moves, backlog
+  create/save/delete/bulk actions, timesheet save/delete, sprint planning, invitations and
+  settings. A root `loading.tsx` paints the shell plus `PageSkeleton` on every server route.
+  The dashboard now makes exactly three gateway calls — `/tasks/my-day`, `/work/today`,
+  `/monitor/screenshots/mine` — and shows idle time today, sprint goal/dates and linked
+  checklist steps; the task aggregate covers every project, not the first eight. The board
+  drawer is the shared `ItemDrawer`: inline title, description save, status/priority/assignee/
+  estimate/sprint/due-date autosave with rollback, plus Comments, Attachments, History (new
+  `GET /tasks/backlog/{id}/history`) and Time (`/work/entries?item_id=`). Planning accepts a
+  goal and dates at creation, shows them in the header, switches sprints with `?sprint=` and
+  restores the Settings tab. Verified: web tsc, `next build`, eslint 0 errors, 69 vitest tests;
+  task ruff/mypy/38 tests; worklog ruff/mypy/18 tests; live `GET /tasks/my-day` returned 4
+  projects, 3 active sprints (goal + items), 2 assigned items; `GET /tasks/backlog/{id}/history`
+  returned rows; `/work/entries?item_id=` filtered. Playwright: member sidebar hides Monitoring/
+  Audit/Roles, the drawer opens with editable fields and History, and the archive confirmation
+  still passes.
 - [x] **IMP-T20 (S2 Idle time accounting — ADR-022, decision D-1 as clarified)**: Tenant setting
   `idle_threshold_minutes` (default 5) in Core + Admin → Tenant settings; the desktop agent
   reclassifies a continuous idle period longer than the threshold as idle **in full** (M

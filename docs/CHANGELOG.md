@@ -40,6 +40,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: the web app gains its feedback layer and the last flow gaps
+  (`IMP-T19`): permission-gated sidebar and mobile nav, a toast system, route-level skeletons,
+  a three-call dashboard backed by `/tasks/my-day` and `/work/today`, an editable item drawer
+  with History/Time tabs, and sprint goal/dates plus a sprint selector on planning.
 - 2026-12-07 - **Unreleased**: the admin console is easier to audit (`IMP-T17`): the audit log
   shows actor names and emails, filters by actor and target type, expands before/after diffs,
   paginates with a total and exports a filtered CSV; tenant settings offer IANA timezone presets,

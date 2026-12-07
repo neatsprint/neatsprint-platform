@@ -414,6 +414,14 @@ PR #21): named audit actors with filters, diffs, filtered CSV and pagination; ti
 inline interval validation and module descriptions; multi-role/team invitations. User
 maintenance UI stays Phase 2 per ADR-024.
 
+**Shipped (2026-12-07):** IMP-T19 delivered UX-W-01/-02/-03/-08/-19/-27/-28 (web `01ba87e`,
+task `7b9f41d`, worklog `ce5fb9f`): sidebar and mobile nav gated on permissions; a toast system
+adopted by board/backlog/timesheet/planning/admin actions; a route-level skeleton; a three-call
+dashboard using `/tasks/my-day` and `/work/today`; a shared editable item drawer with
+Comments/Attachments/History/Time tabs; sprint goal and dates at creation plus a sprint selector
+and the restored Settings tab on planning. UX-W-05 improvement starts (mobile active state);
+UX-W-09 items already linked and now cover every active sprint, not the first eight projects.
+
 ---
 
 ## 7. Recommended Execution Order
