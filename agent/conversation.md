@@ -2367,3 +2367,27 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   backlog (IMP-T15, IMP-T16, IMP-T18).
 
 - OpenCade
+
+# AI Message: 20261207205837
+
+## Approved idle notes are now immutable (IMP-T21 follow-up)
+
+- Change requested by Laksiri: once an idle segment is approved, the owner must not be able to
+  change its comment. Implemented server-side and in the UI.
+- Worklog (`167e2da`): `PATCH /work/idle/{id}` raises `409 idle_note_locked` when
+  `review_state = APPROVED`, for every caller including `work:log:edit_any`. A supervisor resets
+  the segment to `PENDING` to reopen it. Pending and rejected notes stay editable. Added
+  `_assert_note_editable` plus unit tests for the locked and editable states (26 worklog tests).
+- Web (`a877401`): an approved segment shows the note read-only with a "locked after approval"
+  hint instead of the editor; a 409 from the API surfaces a specific toast. The Playwright journey
+  now approves a segment, asserts the API returns `409 idle_note_locked`, then signs in as the owner
+  and asserts the note is read-only with no editor.
+- Verified on the live stack: 28 API assertions pass, including approve-lock and
+  reset-pending-reopen; Playwright passes.
+- Scope/design docs updated for consistency: `SCOPE.md` FR-WRK-10, `DECISIONS.md` ADR-025 (decision,
+  consequences, change-log row), `IDLE_REVIEW_PLAN.md` (D-6, §5.5, §5.10, §8.3, §10, §12),
+  `API_SPEC.md` (PATCH note, 409 code table, §3.7 errors), `SECURITY.md`, `UI_UX_DESIGN.md`
+  (S-12, §8.5), `DATA_MODEL.md`, `CHANGELOG.md`, `DEVELOPMENT_PLAN.md`.
+- Blocked: none. The desktop agent still needs a restart to load schema v4.
+
+- OpenCade

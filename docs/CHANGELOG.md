@@ -478,6 +478,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-07 - **Unreleased**: an **approved** idle segment now locks its owner note (`IMP-T21`,
+  ADR-025; worklog `167e2da`, web `a877401`). `PATCH /work/idle/{id}` returns
+  `409 idle_note_locked` for every caller, including `work:log:edit_any`; the timesheet shows the
+  note read-only with a "locked after approval" hint. A supervisor resets the segment to `PENDING`
+  to reopen it, then re-approves. Pending and rejected notes stay editable. The Playwright journey
+  and the live-stack checks assert the lock and the reopen-after-reset path.
 - 2026-11-21 — Removed the `minio-init` container; the object-storage image now creates the
   default bucket on first start (`MINIO_DEFAULT_BUCKETS`). One fewer one-shot container.
 - 2026-11-21 — Reset the reference roadmap's misleading pre-ticked MVP items; progress now lives

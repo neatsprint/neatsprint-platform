@@ -349,9 +349,11 @@ Each screen lists its purpose, primary action, key components, permissions and s
 - **Header**: total hours, billable indicator (P3), export CSV.
 - **Idle (ADR-025)**: each idle period is its own line, e.g.
   `25m idle · IDLE at 13:10 - Paper work   [Pending · Approve · Reject]`. The state chip reads
-  Pending / Approved / Rejected. The owner edits the note in place (debounced autosave); a
-  supervisor sees it read-only and can approve, reject or reset a segment when they hold
-  `work:idle:review` and cover the person.
+  Pending / Approved / Rejected. The owner edits the note in place (debounced autosave) while the
+  segment is Pending or Rejected; once it is **Approved** the note is locked and shown with a
+  "· locked after approval" hint. A supervisor sees it read-only and can approve, reject or reset a
+  segment when they hold `work:idle:review` and cover the person; resetting to Pending reopens the
+  note for the owner.
 - **Supervisor view**: a Person selector appears for `work:log:view_team`/`view_all`, defaulting to
   "Me"; `?user=` preserves the selection across week changes.
 - **Totals**: day and week headers show tracked and effective time when idle exists
@@ -628,7 +630,9 @@ own segment with the comment `IDLE at <idle-started-time>`.
 - Stop dialog lists each period on its own line: `25m idle · IDLE at 13:10`, then
   `11m idle · IDLE at 14:11`; the total is shown as `idle 36m logged separately`.
 - The timesheet shows one line per segment with its note and review state; supervisors approve,
-  reject or reset each period. Only approved idle counts toward effective time.
+  reject or reset each period. Only approved idle counts toward effective time. An approved
+  segment's note is locked (owner sees a read-only note); a supervisor resets it to pending to
+  allow a correction.
 - Captures already stop while idle (5-minute skip); the same threshold setting governs both.
 
 ### 8.6 Stop confirmation

@@ -58,7 +58,7 @@ Extend the idle accounting delivered in IMP-T20 so that:
 | D-3 | Default state of a reported idle segment | **PENDING** (not counted until approved) |
 | D-4 | Team scoping for a supervisor | Reuse the Team service internal `GET /users/{id}/scope` (reviewer may review users sharing a team; `work:log:view_all` holders may review anyone in the tenant) |
 | D-5 | Self-review | **Forbidden** — a user cannot approve their own idle time |
-| D-6 | Note editing after approval | Owner may edit their note at any time; review state only changes via the review endpoint |
+| D-6 | Note editing after approval | **Locked** — an owner may edit the note while the segment is `PENDING` or `REJECTED`; once `APPROVED` the API returns `409 idle_note_locked`. A supervisor resets it to `PENDING` to allow a correction. Review state only changes via the review endpoint |
 | D-7 | Effective-time reporting in reports | Out of scope this slice; timesheet + dashboard show effective seconds (follow-up recorded) |
 | D-8 | Dedupe / idempotency | Stop retries and offline sync replay must **not** create duplicate segments; natural-key upsert (see §4.3) |
 | D-9 | Supervisor correction (undo) | Supervisor may set `APPROVED` / `REJECTED` / `PENDING`; re-review updates `reviewed_by`/`reviewed_at` |
@@ -242,6 +242,9 @@ Response: the updated `IdleSegmentOut`.
 - Allowed for the **entry owner** or `work:log:edit_any`. A supervisor **cannot** edit the note.
 - Editing never changes `review_state`; it bumps `updated_at`.
 - `null` or empty clears the note (keeps the auto `comment`).
+- **Locked once approved**: when `review_state = APPROVED` the endpoint returns
+  `409 idle_note_locked` for every caller, including `work:log:edit_any`. A supervisor resets the
+  segment to `PENDING` first to allow a correction, then re-approves.
 
 ### 5.6 `POST /work/idle/{segment_id}/review`
 
@@ -299,6 +302,7 @@ Define the failure codes in §5.10.
 | Target out of team scope | `403 review_out_of_scope` |
 | Team service unavailable | `503 team_scope_unavailable` |
 | Note edit by non-owner without `edit_any` | `403` |
+| Note edit on an `APPROVED` segment | `409 idle_note_locked` |
 
 Errors use RFC 7807 problem details with a stable `code`.
 
@@ -433,6 +437,9 @@ State chip: Pending / Approved / Rejected.
 - Small autosaving input on each segment, visible only for the **entry owner**
   (`entry.user_id === currentUserId`), PATCH `/work/idle/{id}`.
 - Debounce; show the save error with the existing toast pattern; disable while saving.
+- **Locked after approval**: once the segment is `APPROVED` the owner sees the note as text with a
+  "· locked after approval" hint instead of an input. The API is the real guard
+  (`409 idle_note_locked`); a supervisor resets to `PENDING` to reopen it.
 - Supervisors see the note read-only.
 
 ### 8.4 Review controls
@@ -524,6 +531,8 @@ effective seconds (and a tracked/effective split) in dashboard and reports.
 6. Team-scope: a MANAGER who does not share a team with the target → 403.
 7. Replay the same sync `client_id` → segment count unchanged.
 8. Totals-only sync → one synthetic PENDING segment.
+9. `PATCH /work/idle/{seg}` on the now-`APPROVED` first segment → `409 idle_note_locked`; reset it
+   to `PENDING` → the note edit succeeds again.
 
 **E2E (Playwright)**
 - Timesheet shows two idle lines (rendered from segments).
@@ -533,12 +542,13 @@ effective seconds (and a tracked/effective split) in dashboard and reports.
 **Regression**
 - `cargo test --lib` (41+ tests), `uv run pytest` per service, web `tsc` + `next build` + 69+ tests.
 
-**Result (2026-12-07, local stack)**: all eight API checks passed (25 assertions: two segments,
-PENDING default, note edit, manager approve + effective recalculation, reset pending, self-review
+**Result (2026-12-07, local stack)**: all nine API checks passed (two segments, PENDING default,
+note edit, manager approve + effective recalculation, reset pending, self-review
 `403 self_review_forbidden`, out-of-team `403 review_out_of_scope`, replay with no duplicates,
-totals-only synthetic segment). Browser checks passed: the timesheet renders one line per segment,
-the owner note editor autosaves and survives reload, a supervisor approval moves 7 h 22 m effective
-to 7 h 34 m, and `/admin/roles` shows `work:idle:review` for OWNER/ADMIN/MANAGER/LEAD only. Two
+totals-only synthetic segment, and post-approval note lock `409 idle_note_locked`). Browser checks
+passed: the timesheet renders one line per segment, the owner note editor autosaves and survives
+reload, a supervisor approval moves 7 h 22 m effective to 7 h 34 m, the approved note becomes
+read-only, and `/admin/roles` shows `work:idle:review` for OWNER/ADMIN/MANAGER/LEAD only. Two
 live defects were fixed on the way: the FK to the partitioned `time_entries` table, and the
 `?user=`/`?user_id=` query binding; the idle marker now renders in local time.
 
@@ -573,6 +583,8 @@ Managers have no way to decide whether idle time should count as work.
 - `effective_seconds = max(0, duration − Σ unapproved idle)`; only approved idle counts toward
   effective time booking. PENDING and REJECTED are excluded.
 - Default review state is `PENDING`, so reported idle is not counted until approved.
+- An `APPROVED` segment's note is immutable (`409 idle_note_locked`); a supervisor resets it to
+  `PENDING` to allow a correction.
 - Stop/sync are idempotent per `client_id` and segment dedupe uses a partial unique index.
 **Consequences**:
 - Backward compat: legacy totals-only entries and old agents are materialised as one synthetic

@@ -91,7 +91,7 @@ Rules:
 | 401 | Missing/invalid/expired token | `unauthenticated`, `token_expired`, `token_revoked` |
 | 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible`, `self_review_forbidden`, `review_out_of_scope` |
 | 404 | Not found **or not visible to this tenant** | `not_found`, `idle_segment_not_found` |
-| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress` |
+| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress`, `idle_note_locked` |
 | 410 | Gone permanently | `invitation_expired` |
 | 413 | Payload too large | `payload_too_large` |
 | 415 | Unsupported media | `unsupported_media_type` |
@@ -361,7 +361,8 @@ Each entry returned by `/work/timesheet` (and `/work/entries`) carries:
 (team-scoped) or `view_all`; `user_id` is accepted as an alias for compatibility.
 
 `PATCH /work/idle/{id}` body `{ "note": "…" }` (≤ 500 chars, `null` clears). Only the entry owner
-may edit the note (or `work:log:edit_any`).
+may edit the note (or `work:log:edit_any`). Once a segment is `APPROVED` the endpoint returns
+`409 idle_note_locked` for every caller; a supervisor resets it to `PENDING` to reopen it.
 
 `POST /work/idle/{id}/review` body `{ "state": "APPROVED" | "REJECTED" | "PENDING" }`. The caller
 needs `work:idle:review` **and** a view permission covering the target:
@@ -783,7 +784,8 @@ POST /api/v1/work/idle/018f.../review
 
 Errors: reviewing your own segment → `403 self_review_forbidden`; target outside your teams →
 `403 review_out_of_scope`; team scope lookup unavailable → `503 team_scope_unavailable`; unknown
-segment → `404 idle_segment_not_found`.
+segment → `404 idle_segment_not_found`; editing the note of an approved segment →
+`409 idle_note_locked`.
 
 ---
 

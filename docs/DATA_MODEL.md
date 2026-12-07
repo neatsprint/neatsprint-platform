@@ -239,9 +239,11 @@ ALTER TABLE idle_segments ADD CONSTRAINT ck_idle_positive
 ```
 
 `review_state` defaults to `PENDING`; only `APPROVED` segments count toward `effective_seconds`
-(`max(0, duration − Σ idle where state != APPROVED)`). The owner edits `note`; a supervisor with
-`work:idle:review` sets `review_state`/`reviewed_by`/`reviewed_at`. Entries that predate ADR-025
-(only totals) are materialised as one synthetic PENDING segment at read time.
+(`max(0, duration − Σ idle where state != APPROVED)`). The owner edits `note` while the segment is
+`PENDING` or `REJECTED`; once `APPROVED` the note is frozen (`409 idle_note_locked` on edit) until
+a supervisor resets it to `PENDING`. A supervisor with `work:idle:review` sets
+`review_state`/`reviewed_by`/`reviewed_at`. Entries that predate ADR-025 (only totals) are
+materialised as one synthetic PENDING segment at read time.
 
 `client_id` is the client-generated UUIDv7 — the idempotency key for offline sync.
 `time_entries` is declaratively partitioned monthly; a maintenance job pre-creates the next three

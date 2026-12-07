@@ -289,7 +289,10 @@ user's idle also requires a view permission that covers them — `work:log:view_
 `work:log:view_team` scoped to teams the target belongs to (looked up through the Team service;
 a failed lookup fails closed with `503`). Reviewers may not review their own segments
 (`403 self_review_forbidden`). Only `APPROVED` idle counts toward effective time; `PENDING` and
-`REJECTED` are excluded. Owners may edit a segment `note`; reviewers see it read-only.
+`REJECTED` are excluded. Owners may edit a segment `note` while it is `PENDING` or `REJECTED`;
+reviewers see it read-only. An `APPROVED` segment is immutable — `PATCH /work/idle/{id}` returns
+`409 idle_note_locked` for every caller (including `work:log:edit_any`), and a supervisor must reset
+it to `PENDING` before the owner can correct it.
 
 **Monitoring**
 

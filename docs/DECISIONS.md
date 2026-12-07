@@ -517,10 +517,15 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
     REJECTED idle are excluded; only approved idle counts as effective time.
   - The default review state is `PENDING`, so reported idle is not counted until a supervisor
     approves it. A reviewed segment may be reset to `PENDING`.
+  - **An approved segment's note is immutable.** `PATCH /work/idle/{id}` returns
+    `409 idle_note_locked` once the segment is `APPROVED`, including for `work:log:edit_any`.
+    Corrections go through a supervisor resetting the segment to `PENDING`; the owner can then
+    edit and the supervisor re-approves.
   - Stop and sync remain idempotent per `client_id`; segment dedupe uses a partial unique index on
     `(tenant_id, entry_id, started_at)`.
-  - The web timesheet renders one line per segment with a state chip; owners edit notes, allowed
-    supervisors approve/reject, and day/week totals show tracked vs effective time.
+  - The web timesheet renders one line per segment with a state chip; owners edit notes until a
+    segment is approved, allowed supervisors approve/reject/reset, and day/week totals show
+    tracked vs effective time.
 - **Consequences**: `FR-WRK-10` added to `SCOPE.md`; `worklog` gains the review endpoints, the
   `idle_segments` review columns and migration `wrkreview0001`; the desktop agent stores and syncs
   per-segment idle (schema v4); the web timesheet adds note editing and review controls; IAM
@@ -573,7 +578,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-01 | ADR-021 accepted after implementation (IAM `d3dfd11`, gateway `7082113`, web `281b513`, desktop `5b5d7d3`) |
 | 2026-12-05 | ADR-022/023/024 added from the UX review decisions: idle time logged separately after the tenant `idle_threshold_minutes` grace (no prompt, no auto-pause); tenant settings stay OWNER-only with copy aligned; admin user-maintenance UI deferred to Phase 2 (`P2-T23`) |
 | 2026-12-05 | ADR-022 amended the same day per Laksiri's clarification: idle under N is work; idle over N counts in full (M, not M − N); each recorded idle segment carries the comment `IDLE at <idle-started-time>` |
-| 2026-12-07 | ADR-025 added and accepted: per-segment idle review, `work:idle:review`, effective time excludes PENDING/REJECTED idle, self-review forbidden, team-scoped review (`IMP-T21`) |
+| 2026-12-07 | ADR-025 added and accepted: per-segment idle review, `work:idle:review`, effective time excludes PENDING/REJECTED idle, self-review forbidden, team-scoped review, approved note locked until reset to PENDING (`IMP-T21`) |
 
 ---
 
