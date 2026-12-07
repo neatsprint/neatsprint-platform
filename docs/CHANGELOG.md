@@ -49,7 +49,7 @@ All notable changes to NeatSprint are recorded here. Format follows
   `fa14a10`). IAM adds `work:idle:review` for MANAGER/LEAD (and restores the MANAGER
   `monitor:data:view_team`/`monitor:device:manage` regression) (`085d382`). The desktop agent
   stores and syncs per-segment idle in schema v4 and lists each period in the stop dialog
-  (`6ac0f48`). The web timesheet renders one line per segment with a Pending/Approved/Rejected
+  (`06aa9bd`). The web timesheet renders one line per segment with a Pending/Approved/Rejected
   chip, owner note autosave, supervisor review controls, tracked-vs-effective day/week totals
   and a team-scoped Person selector (`41ee91f`); a Playwright journey covers the approval flow
   (`28bca47`). Legacy totals-only entries are materialised as

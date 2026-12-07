@@ -2344,7 +2344,7 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
 - Worklog (`3f9cebe`): per-segment idle with `note`/`review_state`/`reviewed_by`/`reviewed_at`,
   `PATCH /work/idle/{id}`, `POST /work/idle/{id}/review`, effective seconds and the team-scope
   client. Migration `wrkreview0001`.
-- Desktop (`6ac0f48`): schema v4 stores and syncs idle segments; the stop dialog lists each period.
+- Desktop (`06aa9bd`): schema v4 stores and syncs idle segments; the stop dialog lists each period.
 - Web (`6c43f41`, E2E `28bca47`): the timesheet renders one line per idle segment with a
   Pending/Approved/Rejected chip, owner note autosave, supervisor Approve/Reject/Reset, tracked-vs-
   effective day/week totals and a team-scoped Person selector. A Playwright journey creates a
