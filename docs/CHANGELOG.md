@@ -40,6 +40,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: the tenant settings gain the idle threshold (ADR-022): Core stores
+  `idle_threshold_minutes` (default 5) and the worklog time policy exposes it, with the owner
+  control in Admin → Tenant settings. The accounting itself (full-period segments marked
+  “IDLE at”, agent classification, timesheet display) is the remaining `IMP-T20` work.
 - 2026-12-07 - **Unreleased**: invitation acceptance now previews the workspace, invited email
   and state (valid/expired/used) before sign-up; the login, invitation, forgot- and
   reset-password forms render Cloudflare Turnstile when `CAPTCHA_SITE_KEY` is configured, and

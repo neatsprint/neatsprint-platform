@@ -845,6 +845,12 @@ severity before starting Phase 2:
   `IDLE at <time>` comment; a 4-minute idle period logs none; offline idle segments sync
   idempotently with the entry; `report_monitor_facts.idle_seconds` reflects the same totals.
   Execute with or before `IMP-T18`.
+  Progress 2026-12-07: the setting ships end-to-end for configuration — core `8fb0d6e`
+  (`tenant_settings.idle_threshold_minutes`, default 5; migration `coreidle0001`; settings API;
+  internal time-policy), worklog `d3cb2ee` (`/work/policy` returns it) and web `3a536b3` (owner
+  field in Admin → Tenant settings). Remaining: worklog `AUTO` idle segments with the
+  `IDLE at` comment and entry/session totals; agent idle classification + offline sync; the
+  timesheet and stop-dialog display.
 
 ---
 
