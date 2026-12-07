@@ -208,6 +208,7 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | DELETE | `/iam/invitations/{id}` | Revoke | `core:user:invite` |
 | POST | `/iam/invitations/{id}/resend` | Rotate the token and resend | `core:user:invite` |
 | POST | `/iam/invitations/accept` | Accept invite | public (token) |
+| GET | `/iam/invitations/preview?token=…` | Preview an invitation (email, workspace, state) | public (token) |
 | GET | `/iam/roles` | List roles | `core:role:read` |
 | POST | `/iam/roles` | Create custom role | `core:role:manage` |
 | PATCH | `/iam/roles/{id}` | Update custom role | `core:role:manage` |
@@ -702,7 +703,7 @@ Service-to-service calls are authenticated with a service token (`aud=service:<n
 | Worklog | Task | `GET /internal/items/{id}` | Item/project existence |
 | Monitoring | Worklog | `GET /internal/sessions/{id}` | Session validity |
 | Reports | IAM | `POST /internal/users/lookup` | User display names in exports |
-| Reports | Core | `GET /internal/tenants/{id}/display-settings` | Date format and timezone for exports |
+| Reports | Core | `GET /internal/tenants/{id}/display-settings` | Tenant name, date format and timezone for exports/invitations |
 | Reports | Task | `GET /internal/projects/{id}` | Project names in exports |
 | Reports | Task | `GET /internal/items/{id}` | Item key/title in exports |
 | Reports | all | event stream only | Projections |

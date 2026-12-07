@@ -379,6 +379,7 @@ services:
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000/api/v1}
       API_INTERNAL_URL: http://gateway/api/v1
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
       NEXT_TELEMETRY_DISABLED: "1"
     ports:
       - "${WEB_PORT:-3000}:3000"

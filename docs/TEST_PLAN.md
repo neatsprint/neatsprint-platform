@@ -128,6 +128,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-IAM-024 | User suspended between approve and poll | `401`; no tokens minted |
 | TC-IAM-025 | Re-link a revoked device | `device_revoked`; device stays `REVOKED`, wipe not cleared |
 | TC-IAM-026 | Device-link start rate limit | `429` with `Retry-After`; no unbounded pending records |
+| TC-IAM-027 | Invitation preview | Valid token returns the invited email + workspace; expired/used report `EXPIRED`/`USED`; unknown token `404`; anonymous access allowed |
 
 ### 5.2 TS-02 Authorisation & Tenant Isolation (must pass on every PR)
 

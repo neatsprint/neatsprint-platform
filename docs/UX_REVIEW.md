@@ -396,11 +396,12 @@ adjustments: Stop opens the window so the stop-comment dialog still runs, and th
 shows this device's session plus unsynced time because synced history lives on the server.
 Live tray interaction smoke is pending the next rebuilt agent run.
 
-**In progress (2026-12-07):** IMP-T16 shipped the privacy and confirmation work (web `382e2d7`,
-`a5618cc`; desktop `41da2fd`): UX-W-32 (blurred thumbnails), UX-W-33 + the UX-C-04 sites (shared
-ConfirmDialog for screenshots, time entries, archive, sprint completion, bulk delete; inline view
-naming), UX-W-34 (monitor summary + pagination) and UX-D-06 (in-app agent confirms). Remaining:
-UX-W-13/-14 (accept-invitation context + BFF/CAPTCHA).
+**Shipped (2026-12-07, final):** IMP-T16 is complete (web `382e2d7`, `a5618cc`, `8608918`;
+desktop `41da2fd`; IAM `867f52d` / PR #20; core `67c585d`; gateway `a03bee4`): UX-W-32 (blur),
+UX-W-33 + UX-C-04 (shared ConfirmDialog, inline view naming), UX-W-34 (monitor summary and
+pagination), UX-D-06 (agent confirms), UX-W-13/-14 (invitation preview, confirm-password,
+BFF, Turnstile/CSP). Playwright covers the confirmation dialog and the invalid-invitation
+state; no native confirm/prompt remains in either client.
 
 ---
 

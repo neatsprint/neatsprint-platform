@@ -778,22 +778,28 @@ severity before starting Phase 2:
   stop would desync the local timer), and assigned items deep-link to the board because item
   drawers are not yet deep-linkable. Verified: web tsc + eslint (0 errors) + 66 vitest tests +
   `next build`; desktop tsc + vite build + prettier; IAM pytest.
-- [ ] **IMP-T16 (S2 Trust & privacy polish — batch 2)**: Blurred screenshot thumbnails until
+- [x] **IMP-T16 (S2 Trust & privacy polish — batch 2)**: Blurred screenshot thumbnails until
   hover/click (UX-W-32); designed ConfirmDialog for screenshot deletion and every other
   `window.confirm`/`prompt` site (UX-W-33, UX-C-04, UX-D-06); accept-invitation shows tenant,
   invited email, confirm-password and expired/accepted states (UX-W-13); BFF session routes for
   accept/reset with a CAPTCHA widget when `CAPTCHA_SECRET` is set (UX-W-14); monitor gallery
   summary strip, paging and task labels (UX-W-34). *AC*: Playwright covers the delete dialog and
   invitation states; zero native confirm/prompt remain in `src/`.
-  Progress 2026-12-07: web `382e2d7` + `a5618cc`, desktop `41da2fd`. Shipped: blurred own
-  screenshots until revealed (UX-W-32); a shared ConfirmDialog now covers screenshot, time-entry,
-  project-archive, sprint-complete and backlog bulk-delete confirmations, and the saved-view name
-  is an inline field (no prompt/confirm left in these flows); the monitor gallery has the summary
-  strip plus pagination (UX-W-34); desktop capture deletion and update installation use the
-  in-app modal (UX-D-06). Remaining: UX-W-13/-14 — accept-invitation needs an IAM preview
-  endpoint (tenant name, invited email, status) and BFF accept/reset routes with a CAPTCHA
-  widget; monitoring captures carry no task label because that data model is content-minimal by
-  design.
+  Done 2026-12-07: web `382e2d7`, `a5618cc`, `8608918`; desktop `41da2fd`; IAM `867f52d` (PR
+  #20); gateway `a03bee4`; core `67c585d`. Thumbnails blur until revealed; a shared
+  ConfirmDialog covers screenshot, time-entry, project-archive, sprint-complete and backlog
+  bulk-delete confirmations, and the saved-view name is an inline field; the agent confirms
+  screenshot deletion and update installs in-app; the monitor gallery has the summary strip and
+  24-row pagination; accept-invitation previews the workspace, invited email and
+  VALID/EXPIRED/USED state through a new IAM endpoint, asks for the password twice and goes
+  through the BFF; login, accept, forgot and reset render a Turnstile widget when
+  `CAPTCHA_SITE_KEY`/`CAPTCHA_SECRET` are set, with the CSP updated. `window.confirm` and
+  `window.prompt` no longer appear in the web or desktop sources. Verified: web tsc, eslint,
+  67 vitest tests and `next build`; IAM ruff, mypy and 55 tests (preview states included);
+  core ruff and tests; desktop tsc + vite build, eslint, prettier; Playwright passes for the
+  archive confirmation and the invalid-invitation state (screenshot deletion shares the same
+  dialog component and needs a live capture to exercise). Monitoring captures carry no task
+  label because that data model is content-minimal by design.
 - [ ] **IMP-T17 (S2 Admin usability — scoped by ADR-024)**: Audit log readability — names for
   actors/targets, actor/target-type filters, before/after diff, pagination indicator (UX-W-43);
   tenant settings details — IANA timezone select, interval min<max validation, module

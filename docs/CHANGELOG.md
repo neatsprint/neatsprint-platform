@@ -40,6 +40,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: invitation acceptance now previews the workspace, invited email
+  and state (valid/expired/used) before sign-up; the login, invitation, forgot- and
+  reset-password forms render Cloudflare Turnstile when `CAPTCHA_SITE_KEY` is configured, and
+  accept/reset go through the BFF. IAM adds `GET /iam/invitations/preview`, Core exposes the
+  tenant name in display-settings and the gateway allows the preview anonymously (`IMP-T16`).
 - 2026-12-07 - **Unreleased**: project archive, sprint completion and backlog bulk delete now use
   the designed confirmation dialog, saving a backlog view uses an inline name field, the monitor
   gallery gains a summary strip and pagination, and the agent confirms screenshot deletion and
