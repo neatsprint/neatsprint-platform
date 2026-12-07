@@ -2391,3 +2391,28 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
 - Blocked: none. The desktop agent still needs a restart to load schema v4.
 
 - OpenCade
+
+# AI Message: 20261207212200
+
+## Pre-Phase-2 closeout started
+
+- Agent check: the restarted desktop agent is on the new binary (schema v4 strings present), is
+  authenticated, pulls tasks and polls device commands; the last session had zero idle, so the
+  per-segment idle path still needs a real >5-minute idle run to show in the timesheet.
+- Closeout (`docs/PRE_PHASE2_CLOSEOUT.md`): `IMP-SCP-01` closed by updating `FR-PRJ-13` to record
+  the M5 ClamAV delivery; `IMP-SCP-02` closed against the PASS result in `M3_GATE_EVIDENCE.md` and
+  the running agent. `IMP-SCP-04` now points at a full TOTP MFA proposal, `docs/MFA_PLAN.md`, with
+  a proposed task `IMP-T22` (decision table, `user_mfa` model, `/iam/me/mfa/*` + `/auth/login/mfa`,
+  web login step 2 and `/me/security`, audit, rollout, 3-5 day estimate).
+- Reconciliation: ticked ten already-delivered "Required Improvements" items with their `IMP-T`
+  evidence (`SECURITY` 01-03, `ASVS_L2` 01/03, `ARCHITECTURE` 03, `CHAOS_TEST` 01, `DATA_MODEL` 01,
+  `DATABASE_REVIEW` 01, `DEVOPS` 04). Refreshed the stale `MASTER_PLAN.md` §13 next actions and
+  recorded the remaining 56 documentation/ops items by theme (most are doc hygiene, staging/
+  production operations or post-launch hardening, not MVP blockers).
+- Recommendation: decide `IMP-T22` (TOTP MFA), then clear `IMP-API-01` and `IMP-UX-05` (cheap doc
+  reconciliations), confirm the v1.0 UAT/legal evidence, and start Phase 2 with `P2-T23` as the
+  first slice.
+- Blocked: `IMP-SCP-04` waits on a product decision (approve/defer/reject MFA); Phase 2 waits on
+  scope and resourcing approval. No product code changed in this pass.
+
+- OpenCade

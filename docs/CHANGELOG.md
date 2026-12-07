@@ -18,6 +18,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-07 - **Unreleased**: pre-Phase-2 closeout started (`docs/PRE_PHASE2_CLOSEOUT.md`).
+  `IMP-SCP-01` (`FR-PRJ-13` now records the M5 ClamAV delivery) and `IMP-SCP-02` (4-hour offline
+  gate, evidence in `M3_GATE_EVIDENCE.md`) are closed; the stale `MASTER_PLAN.md` §13 next actions
+  are refreshed; ten already-delivered "Required Improvements" checkboxes across `SECURITY`,
+  `ASVS_L2`, `ARCHITECTURE`, `CHAOS_TEST`, `DATA_MODEL`, `DATABASE_REVIEW` and `DEVOPS` are ticked
+  with their `IMP-T` evidence. `IMP-SCP-04` now points at the proposed TOTP MFA plan
+  (`docs/MFA_PLAN.md`, task `IMP-T22`). No product code changed.
 - 2026-12-05 - **Unreleased**: ADR-022 amended the same day per Laksiri's clarification: idle
   shorter than N minutes is work; a continuous idle period longer than N counts as idle **in
   full** (M, not M − N); and every recorded idle segment carries the comment

@@ -437,10 +437,11 @@ request, auth/device event, sync push/pull and capture create/delete. It rotates
 The following schema and documentation discrepancies between `DATA_MODEL.md` and the live Alembic
 migrations must be reconciled:
 
-- [ ] **IMP-DM-01 (Universal PostgreSQL Row-Level Security)**: Only `db_task` and `db_team`
+- [x] **IMP-DM-01 (Universal PostgreSQL Row-Level Security)**: Only `db_task` and `db_team`
   currently enforce PostgreSQL RLS policies (`app.tenant_id`). Add RLS migrations and
   `get_tenant_session` enforcement to `db_reports`, `db_worklog`, `db_monitoring` and tenant-scoped
-  tables in `db_iam` (`IMP-T02`).
+  tables in `db_iam` (`IMP-T02`). **Done 2026-12-07**: `rptrls0001`, `wrkrls0001`, `monrls0001`,
+  `iamrls0001` and `corerls0001` enable and force tenant policies.
 - [ ] **IMP-DM-02 (Document additional implemented tables)**: Add the tables created during M1–M4
   that are missing from §2–§8:
   - `db_iam`: `notifications`, `password_reset_tokens`

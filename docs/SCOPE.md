@@ -159,7 +159,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | FR-PRJ-10 | Completing a sprint moves `DONE` items to history and offers carry-over of unfinished items. | M |
 | FR-PRJ-11 | Assignment typically happens at sprint planning but is permitted at any time; unassigned items may exist in the backlog. | M |
 | FR-PRJ-12 | Users see only projects they are entitled to (project membership, team membership, or tenant-wide permission). | M |
-| FR-PRJ-13 | Attachments (files ≤ 25 MB) are stored in object storage with type/size validation and virus scanning in Phase 2. | S |
+| FR-PRJ-13 | Attachments (files ≤ 25 MB) are stored in object storage with type/size validation and ClamAV `INSTREAM` virus scanning (fail-closed, 25 MB cap) — delivered in M5 (`M5-T05`). | S |
 | FR-PRJ-14 | Sub-tasks / checklists, dependencies, epics, custom fields. | C |
 
 ### 4.5 Teams
@@ -479,14 +479,17 @@ open questions remain for M0–M5.
 The following scope and requirement alignments were identified during the post-v1.0.2 review and
 must be addressed before closing the post-launch cycle or starting Phase 2:
 
-- [ ] **IMP-SCP-01 (Reconcile `FR-PRJ-13` virus scanning & size caps)**: `FR-PRJ-13` (§4.4) states
+- [x] **IMP-SCP-01 (Reconcile `FR-PRJ-13` virus scanning & size caps)**: `FR-PRJ-13` (§4.4) states
   "virus scanning in Phase 2", whereas ClamAV `INSTREAM` fail-closed scanning was delivered in M5
-  (`M5-T05`) for both Task attachments (25 MB cap) and Monitoring screenshots (10 MB cap). Update
-  `FR-PRJ-13` to reflect M5 delivery.
-- [ ] **IMP-SCP-02 (Desktop MVP waiver tracking — `FR-DSK-01..10`, §8 #4)**: `v1.0.0`–`v1.0.2`
+  (`M5-T05`) for both Task attachments (25 MB cap) and Monitoring screenshots (10 MB cap).
+  **Done 2026-12-07**: `FR-PRJ-13` now records M5 delivery.
+- [x] **IMP-SCP-02 (Desktop MVP waiver tracking — `FR-DSK-01..10`, §8 #4)**: `v1.0.0`–`v1.0.2`
   shipped for the web/backend surface with an explicit product-owner waiver for the desktop agent
   under ADR-019. Keep §8 #4 (4-hour offline desktop capture and sync) as a mandatory release gate
-  for the desktop milestone before claiming full three-client MVP completion.
+  for the desktop milestone before claiming full three-client MVP completion. **Done 2026-12-07**:
+  the gate passed on 2026-11-30 (4 h 10 s offline, 33 captures queued and drained, 0 duplicates,
+  0 lost) — see `docs/M3_GATE_EVIDENCE.md` §2; the rebuilt agent is running schema v4 and verified
+  connected on 2026-12-07.
 - [x] **IMP-SCP-03 (GDPR DSAR & erasure automation - `NFR-SEC-07`)**: While manual/admin profile
   edits, screenshot deletion, and report exports exist, dedicated self-service DSAR JSON export and
   asynchronous user/tenant erasure jobs (`SECURITY.md` §12) are not yet implemented as API
@@ -495,7 +498,8 @@ must be addressed before closing the post-launch cycle or starting Phase 2:
   the web privacy page; erasure anonymises IAM identity and purges Monitoring captures, heartbeats,
   sessions and devices (`IMP-T10`).
 - [ ] **IMP-SCP-04 (MFA for admin roles — `FR-IAM-10`)**: Marked `S` (should) for MVP, not yet
-  implemented. Schedule TOTP MFA for `OWNER`/`ADMIN` roles prior to public cloud launch.
+  implemented. Schedule TOTP MFA for `OWNER`/`ADMIN` roles prior to public cloud launch. **Scope
+  proposal (2026-12-07)**: `docs/MFA_PLAN.md`; task `IMP-T22` (`DEVELOPMENT_PLAN.md` §8.1).
 - [x] **IMP-SCP-05 (Idle semantics — `FR-WRK-04`)**: `FR-WRK-04` originally specified a pause +
   keep/discard prompt, which was never implemented; idle minutes were silently absorbed into
   work entries. Rewritten 2026-12-05 per ADR-022 (amended the same day): a continuous idle

@@ -315,8 +315,9 @@ Before a service is considered production-ready:
 - [ ] **IMP-OPS-03 (ClamAV volume & reload resilience)**: Persist `/var/lib/clamav` in a named
   volume so virus definitions survive container recreation, and add an auto-restart/watchdog hook if
   `clamd` stalls during its initial `freshclam` reload (`RUNBOOKS.md`).
-- [ ] **IMP-OPS-04 (Makefile completeness)**: Add `migrate`, `seed` and `staging` targets to the
-  root `Makefile` (`IMP-T09`).
+- [x] **IMP-OPS-04 (Makefile completeness)**: Add `migrate`, `seed` and `staging` targets to the
+  root `Makefile` (`IMP-T09`). **Done 2026-12-07**: all three targets exist (plus `test`, `lint`,
+  `e2e`).
 - [ ] **IMP-OPS-05 (Loki / Promtail & OpenTelemetry Collector profiles)**: Wire Loki + Promtail and
   an OTel Collector into the `observability` Compose profile (currently only Prometheus and Grafana
   are defined in `docker-compose.yml`).

@@ -27,8 +27,8 @@ Date: 2026-11-24 · Environment: local Docker Compose
 
 ## Required Improvements (Post-v1.0.2 Review)
 
-- [ ] **IMP-CHS-01**: Add a Traefik custom error middleware in `neatsprint-apigw` so upstream
+- [x] **IMP-CHS-01**: Add a Traefik custom error middleware in `neatsprint-apigw` so upstream
   `502`/`503` failures return RFC 7807 JSON (`503 dependency_unavailable`) instead of plain-text
-  `Bad Gateway` (`IMP-T06`).
+  `Bad Gateway` (`IMP-T06`). **Done 2026-12-07**: delivered by `IMP-T06`.
 - [ ] **IMP-CHS-02**: Add a synthetic probe that verifies a stopped service recovers and returns
   `200` on `/readyz` within 30 s.

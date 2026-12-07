@@ -545,9 +545,10 @@ aggregation and worker parallelism before adding a Rust build to CI.
   `neatsprint-task` and `neatsprint-monitoring` currently use per-process Python dictionaries with
   30–60 s TTLs. Migrate those caches to Redis so multi-replica deployments share invalidations and
   avoid cache stampedes (`IMP-T05`).
-- [ ] **IMP-ARC-03 (Gateway RFC 7807 error formatting)**: When an upstream service is down, Traefik
+- [x] **IMP-ARC-03 (Gateway RFC 7807 error formatting)**: When an upstream service is down, Traefik
   returns plain-text `502 Bad Gateway` (`CHAOS_TEST.md`). Add a Traefik custom error middleware so
-  all 502/503/504 edge responses conform to the RFC 7807 JSON contract (`IMP-T06`).
+  all 502/503/504 edge responses conform to the RFC 7807 JSON contract (`IMP-T06`). **Done
+  2026-12-07**: delivered by `IMP-T06`.
 - [ ] **IMP-ARC-04 (Dead-letter stream & consumer lag metrics)**: Outbox and Redis Streams consumers
   retry in place; add explicit dead-letter stream routing after max attempts and export
   `outbox_pending` / `stream_consumer_lag` Prometheus gauges (§10, `DEVOPS.md` §5.2).

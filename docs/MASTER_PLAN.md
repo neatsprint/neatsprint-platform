@@ -416,14 +416,18 @@ line in §5 is ticked only when its exit gate passes.
 
 ## 13. Next Actions (this planning cycle)
 
-1. Verify `v1.0.7` on staging (sprint selection, CSV `sprint_id`, timesheet hydration) and confirm
-   Google sign-in once the OAuth client carries the local origins and redirect URIs.
-2. Execute the UX remediation batches `IMP-T15…IMP-T20` (`docs/UX_REVIEW.md` §7, scoped by
-   ADR-022/023/024) before starting Phase 2.
-3. Deliver the desktop agent (`M3-T22..T36`) on the Windows Rust/Tauri toolchain (ADR-020; setup
-   in `docs/DESKTOP_AGENT_SETUP.md`).
-4. Complete external legal counsel review of the drafts in `legal/` before opening public cloud sign-ups.
-5. Kick off Phase 2 (Collaboration) once the post-v1.0.2 patch items are closed.
+Updated 2026-12-07: M0–M5 and `IMP-T01…T21` are complete, so the MVP backlog is closed. The
+remaining sequence is:
+
+1. **Pre-Phase-2 closeout** (`docs/PRE_PHASE2_CLOSEOUT.md`): `IMP-SCP-01` (FR-PRJ-13 reconciliation)
+   and `IMP-SCP-02` (desktop 4-hour offline gate) are closed; decide `IMP-SCP-04` (TOTP MFA) from
+   `docs/MFA_PLAN.md` (proposed task `IMP-T22`).
+2. **Documentation reconciliation**: clear the remaining "Required Improvements" checkboxes across
+   the service docs (docs-only audit; `DEVELOPMENT_PLAN.md` stays the authoritative backlog).
+3. **Release evidence**: confirm MVP `v1.0` UAT evidence in `docs/RELEASE_NOTES.md` and complete the
+   external legal-counsel review of `legal/`.
+4. **Start Phase 2 (Collaboration)** — `P2-T01…P2-T23` — after Laksiri approves scope and resourcing.
+   The smallest first slice is `P2-T23` (admin user-maintenance UI).
 
 ---
 

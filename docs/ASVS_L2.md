@@ -45,10 +45,13 @@ No unmitigated high/critical issue was found in the web/backend surface during t
 
 ## Post-v1.0.2 Required Improvements
 
-- [ ] **IMP-ASVS-01 (V4 Access Control)**: Fix `ReportSprintFact` tenant check in
+- [x] **IMP-ASVS-01 (V4 Access Control)**: Fix `ReportSprintFact` tenant check in
   `GET /reports/burndown` (`IMP-T01`) and extend PostgreSQL RLS to `db_reports`, `db_worklog`,
-  `db_monitoring` and `db_iam` (`IMP-T02`).
+  `db_monitoring` and `db_iam` (`IMP-T02`). **Done 2026-12-07**: delivered by `IMP-T01`/`IMP-T02`.
 - [ ] **IMP-ASVS-02 (V3/V14 Web CSP & CSRF)**: Update `next.config.ts` CSP for Google GIS and
   staging ports (`IMP-T04`), and add explicit `Origin` header validation on mutating BFF routes.
-- [ ] **IMP-ASVS-03 (V4 Automated Route Coverage)**: Add a route-registration test in every service
+  **Partial 2026-12-07**: CSP delivered by `IMP-T04`; BFF `Origin` validation remains open
+  (`IMP-SEC-04`).
+- [x] **IMP-ASVS-03 (V4 Automated Route Coverage)**: Add a route-registration test in every service
   verifying that 100% of endpoints declare a permission or public exemption (`IMP-T08`).
+  **Done 2026-12-07**: delivered by `IMP-T08` (`neatsprint_lib.authz.assert_authorised_routes`).

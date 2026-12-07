@@ -37,8 +37,9 @@ catches out-of-range rows until the next run.
 
 ## Follow-ups & Required Improvements (Post-v1.0.2 Review)
 
-- [ ] **IMP-DB-01**: Enable PostgreSQL Row-Level Security (RLS) on `db_reports`, `db_worklog`,
+- [x] **IMP-DB-01**: Enable PostgreSQL Row-Level Security (RLS) on `db_reports`, `db_worklog`,
   `db_monitoring` and tenant-scoped `db_iam` tables to match `db_task` and `db_team` (`IMP-T02`).
+  **Done 2026-12-07**: `rptrls0001`, `wrkrls0001`, `monrls0001`, `iamrls0001` (plus `corerls0001`).
 - [ ] **IMP-DB-02**: Add an alert if `time_entries_default` (or any default partition) receives rows.
 - [ ] **IMP-DB-03**: Schedule `scripts/maintenance/partitions.py` in the staging/production
   maintenance cronjob.
