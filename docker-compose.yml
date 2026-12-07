@@ -254,6 +254,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       TASK_INTERNAL_URL: http://neatsprint-task:8000
+      TEAM_INTERNAL_URL: http://neatsprint-team:8000
       OUTBOX_ENABLED: "true"
       RUN_MIGRATIONS: "true"
       S3_ENDPOINT: http://minio:9000
