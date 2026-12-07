@@ -40,6 +40,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: project archive, sprint completion and backlog bulk delete now use
+  the designed confirmation dialog, saving a backlog view uses an inline name field, the monitor
+  gallery gains a summary strip and pagination, and the agent confirms screenshot deletion and
+  update installs in-app (`IMP-T16` continuation).
 - 2026-12-07 - **Unreleased**: own-screenshot thumbnails start blurred and reveal on click, and
   screenshot/time-entry deletion now uses the designed confirmation dialog instead of a native
   confirm (`IMP-T16` first slice, web `382e2d7`).

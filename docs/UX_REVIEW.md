@@ -396,10 +396,11 @@ adjustments: Stop opens the window so the stop-comment dialog still runs, and th
 shows this device's session plus unsynced time because synced history lives on the server.
 Live tray interaction smoke is pending the next rebuilt agent run.
 
-**In progress (2026-12-07):** IMP-T16 first slice shipped (web `382e2d7`): UX-W-32 (blurred
-thumbnails) and UX-W-33 / the first UX-C-04 sites (ConfirmDialog for screenshots and time
-entries). Remaining: UX-W-13/-14 (accept invitation), UX-W-34 (monitor), the rest of UX-C-04,
-and the desktop confirms (UX-D-06).
+**In progress (2026-12-07):** IMP-T16 shipped the privacy and confirmation work (web `382e2d7`,
+`a5618cc`; desktop `41da2fd`): UX-W-32 (blurred thumbnails), UX-W-33 + the UX-C-04 sites (shared
+ConfirmDialog for screenshots, time entries, archive, sprint completion, bulk delete; inline view
+naming), UX-W-34 (monitor summary + pagination) and UX-D-06 (in-app agent confirms). Remaining:
+UX-W-13/-14 (accept-invitation context + BFF/CAPTCHA).
 
 ---
 
