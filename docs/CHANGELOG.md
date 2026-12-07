@@ -372,6 +372,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-07 - **Unreleased**: the Users header repeated “Sign out”, which already lives in the
+  account menu; the duplicate is removed and “Invite user” is the only, right-aligned header
+  action (`web 90c1359`).
 - 2026-12-07 - **Unreleased**: on the backlog screen the “New item” action sat between the search
   and filters; search/filters/saved views now form a left group and the item count plus
   “New item” sit right-aligned (`web f298df1`).
