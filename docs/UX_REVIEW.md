@@ -409,6 +409,11 @@ the agent logs qualifying idle in full with the `IDLE at HH:MM` marker, and stop
 carry the totals. Verified live through `/work/sync` (900 s entry, 720 s idle) and by 39 Rust
 tests.
 
+**Shipped (2026-12-07):** IMP-T17 delivered UX-W-42/-43/-45 (web `36ff23c`, IAM `add90bc` /
+PR #21): named audit actors with filters, diffs, filtered CSV and pagination; timezone presets,
+inline interval validation and module descriptions; multi-role/team invitations. User
+maintenance UI stays Phase 2 per ADR-024.
+
 ---
 
 ## 7. Recommended Execution Order

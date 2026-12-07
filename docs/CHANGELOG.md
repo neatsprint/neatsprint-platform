@@ -40,6 +40,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: the admin console is easier to audit (`IMP-T17`): the audit log
+  shows actor names and emails, filters by actor and target type, expands before/after diffs,
+  paginates with a total and exports a filtered CSV; tenant settings offer IANA timezone presets,
+  validate the screenshot interval inline and describe each module; invitations accept multiple
+  roles plus optional teams.
 - 2026-12-07 - **Unreleased**: idle accounting is live (`IMP-T20`, ADR-022): the desktop agent
   logs a continuous idle period in full once it passes the tenant threshold (default 5 minutes,
   set in Admin → Tenant settings); stops send the idle total and offline/queued entries carry it

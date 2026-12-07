@@ -800,12 +800,20 @@ severity before starting Phase 2:
   archive confirmation and the invalid-invitation state (screenshot deletion shares the same
   dialog component and needs a live capture to exercise). Monitoring captures carry no task
   label because that data model is content-minimal by design.
-- [ ] **IMP-T17 (S2 Admin usability — scoped by ADR-024)**: Audit log readability — names for
+- [x] **IMP-T17 (S2 Admin usability — scoped by ADR-024)**: Audit log readability — names for
   actors/targets, actor/target-type filters, before/after diff, pagination indicator (UX-W-43);
   tenant settings details — IANA timezone select, interval min<max validation, module
   plan/hidden copy (UX-W-45); invite form gains multiple roles + teams (UX-W-42). User
   maintenance UI (resend/revoke, disable, role editing) is **Phase 2** per ADR-024 (`P2-T23`).
   *AC*: audit rows show names; validation errors render inline; invitations carry roles + teams.
+  Done 2026-12-07: web `36ff23c`, IAM `add90bc` (PR #21). Audit rows carry actor names and
+  emails (also in the CSV), actor and target-type filters, expandable before/after diffs,
+  filtered export and total-aware pagination; settings use IANA timezone presets with an inline
+  interval check and show module descriptions; invitations take multiple roles plus optional
+  teams. Verified: web tsc/eslint/67 tests/build; IAM ruff/mypy/55 tests; live
+  `GET /iam/audit` returned `total: 247` with actor names/emails and `target_type=user`
+  returned 17 rows. Module plan-requirement copy was not added because the module payload has no
+  plan flag; the description is shown instead.
 - [x] **IMP-T18 (S2 Desktop daily loop — batch 4)**: Tray menu with the tracking line,
   Pause/Stop, review count and Settings (UX-D-01); "Today" card (UX-D-05); Keep (upload now) in
   the review tray (UX-D-06); update check on launch with a non-blocking banner (UX-D-07); capture
