@@ -811,10 +811,10 @@ The following UI/UX gaps and alignment items were identified during the post-v1.
   uses it to gate the **New item** button. Because `MEMBER` holds `task:item:create` but not
   `task:item:edit`, members cannot create backlog items in the UI. Pass a separate `canCreate` prop
   (`IMP-T03`).
-- [ ] **IMP-UX-03 (Project sub-navigation `Settings` tab — S2)**: The project sub-navigation on
+- [x] **IMP-UX-03 (Project sub-navigation `Settings` tab — S2)**: The project sub-navigation on
   `Board`, `Backlog` and `Planning` pages only shows `Board | Backlog | Planning`, omitting the
   `Settings` tab (`/projects/:id/settings`) which only appears when already on the Settings page
-  (`IMP-T03`).
+  (`IMP-T03`). Done in `IMP-T19` — Planning now carries the Settings tab.
 - [ ] **IMP-UX-04 (Live topbar timer pill — S2)**: The topbar timer indicator in `AppShell`
   (`app-shell.tsx:148`) is hardcoded to `"No timer running"`. Connect it to
   `/api/session/work/current` so it displays the active session (`● hh:mm:ss · KEY`) and allows
@@ -823,20 +823,21 @@ The following UI/UX gaps and alignment items were identified during the post-v1.
   the canonical implemented routes (`/projects/:id/planning` instead of `/sprints`, `/timesheet`
   instead of `/me/timesheet`, inline team member cards on `/teams`, and modules inside
   `/admin/settings`).
-- [ ] **IMP-UX-06 (Client-safe loading states & Next.js 16 streaming)**: Route-level `loading.tsx`
+- [x] **IMP-UX-06 (Client-safe loading states & Next.js 16 streaming)**: Route-level `loading.tsx`
   files were removed in `v1.0.2` because Next.js 16 standalone streaming left pages stuck on
   `"Loading…"`. Provide client-side transition skeletons or resolve the Next.js 16 RSC streaming
-  issue so §11 Loading state is met without hanging navigation.
+  issue so §11 Loading state is met without hanging navigation. Done in `IMP-T19`: a root
+  `loading.tsx` renders the shell plus `PageSkeleton`; Playwright navigation across projects,
+  admin and board completes normally.
 - [ ] **IMP-UX-07 (Externalise UI copy to `src/i18n/en.json` & link legal pages)**: Extract inline
   component strings into `services/neatsprint-web/src/i18n/en.json` (§14) and add footer links to
   Terms, Privacy Policy, DPA and Monitoring Disclosure (`IMP-T10`).
 
 > **2026-12-05 audit note** (full review in [`UX_REVIEW.md`](UX_REVIEW.md)): IMP-UX-01 and IMP-UX-02
-> are delivered and verified in code (`IMP-T03`, 2026-11-29). IMP-UX-03 is **partial** — the
-> Settings tab exists on Board/Backlog/Settings but is still missing on
-> `projects/[id]/planning/page.tsx` (`UX-W-28`). IMP-UX-04 is **partial** — the pill is live but
-> shows no task key, dot or stop action (`UX-W-04`). IMP-UX-05…07 remain open and are echoed in
-> `UX_REVIEW.md` §8.
+> are delivered and verified in code (`IMP-T03`, 2026-11-29). IMP-UX-03 and IMP-UX-06 closed in
+> `IMP-T19` on 2026-12-07 (Planning Settings tab; root loading skeleton). IMP-UX-04 is **partial** —
+> the pill is live but shows no task key, dot or stop action (`UX-W-04`). IMP-UX-05 and IMP-UX-07
+> remain open and are echoed in `UX_REVIEW.md` §8.
 
 ---
 
