@@ -40,6 +40,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-07 - **Unreleased**: web/desktop UX quick wins (`IMP-T15`): Inter + JetBrains Mono are
+  now bundled, status and priority colours follow the design spec in both themes (with status
+  icons), the timesheet and reports use friendly dates and durations, velocity shows sprint
+  names, the timer pill shows the task key with a live clock, dashboard items link to their
+  board and onboarding points at the agent, board cards are keyboard operable, drawer
+  upload/comment errors are visible, and the demo credentials are gated behind
+  `NEXT_PUBLIC_DEMO_CREDENTIALS` (local Compose only). The agent no longer prefills the demo
+  email and shows sync state in the header. IAM aligns the ADMIN role copy with owner-only
+  settings (ADR-023).
 - 2026-12-03 - **Unreleased**: starting a task that is In review or Done now asks first and warns
   that the timer will move it to In progress; Cancel starts nothing. Stopping offers an optional
   next-status chip under the comment (In progress → In review, In review → Done); the move is

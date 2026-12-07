@@ -755,7 +755,7 @@ severity before starting Phase 2:
   Verified live: DONE and IN_REVIEW start prompts, status moved to `IN_PROGRESS` on confirm, stop
   chip moved it to `IN_REVIEW`, notice confirmed the move, and cancel left both timer and status
   untouched (`096a33e`).
-- [ ] **IMP-T15 (S2 Web UX quick wins — `UX_REVIEW.md` §7 batch 1)**: Load Inter + JetBrains Mono
+- [x] **IMP-T15 (S2 Web UX quick wins — `UX_REVIEW.md` §7 batch 1)**: Load Inter + JetBrains Mono
   (UX-C-01); one status-colour source matching `UI_UX_DESIGN.md` §2.2 (UX-C-02); `lib/dates.ts`
   implementing §10.3 applied to the timesheet and monitoring report (UX-C-03, UX-W-30,
   UX-W-39); sprint names in velocity/burndown (UX-W-37); demo credential prefill gated behind env
@@ -765,6 +765,19 @@ severity before starting Phase 2:
   (UX-W-10); desktop header offline/queue indicator (UX-D-03); ADR-023 copy alignment — IAM
   `ADMIN` role description, `SCOPE.md` persona, `GLOSSARY.md`. *AC*: each finding ID verified
   live; lint/tsc and component tests pass.
+  Done 2026-12-07: web `4bf215d`, desktop `d028ce1`, IAM `7c6cf82` (PR #19). Fonts self-hosted
+  via `next/font`; status/priority tokens for both themes with badge icons and one source of
+  truth; `lib/dates.ts` applied to the timesheet (weekday headers, friendly week range, today
+  marker) and the monitoring report (h/min durations); velocity/burndown show sprint names; the
+  timer pill shows a running/paused dot, task key (BFF-enriched `/work/current`) and a one-second
+  tick; assigned items link to their board and onboarding links to install the agent; board
+  cards are focusable and movable with Ctrl/Cmd+arrows, and drawer attachment/comment failures
+  surface inline; demo credentials are gated by `NEXT_PUBLIC_DEMO_CREDENTIALS` (Compose default
+  1, production default 0); the agent never prefills the demo email and shows a persistent sync
+  badge. Deliberate scope notes: stopping/switching a timer stays in the desktop agent (a web
+  stop would desync the local timer), and assigned items deep-link to the board because item
+  drawers are not yet deep-linkable. Verified: web tsc + eslint (0 errors) + 66 vitest tests +
+  `next build`; desktop tsc + vite build + prettier; IAM pytest.
 - [ ] **IMP-T16 (S2 Trust & privacy polish — batch 2)**: Blurred screenshot thumbnails until
   hover/click (UX-W-32); designed ConfirmDialog for screenshot deletion and every other
   `window.confirm`/`prompt` site (UX-W-33, UX-C-04, UX-D-06); accept-invitation shows tenant,

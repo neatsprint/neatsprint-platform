@@ -384,6 +384,12 @@ suggestions only — nothing has been added to `DEVELOPMENT_PLAN.md` yet.**
 
 Effort: **S** ≤ half a day, **M** 1–3 days, decisions marked where Laksiri must choose.
 
+**Shipped (2026-12-07):** IMP-T15 delivered UX-W-04, UX-W-09, UX-W-10, UX-W-12, UX-W-18,
+UX-W-20, UX-W-30, UX-W-37, UX-W-39, UX-C-01…03 and UX-D-03/-04 (web `4bf215d`, desktop
+`d028ce1`, IAM PR #19). Two deliberate adjustments: the timer pill does not stop timers from
+the web (that would desync the agent's local timer), and assigned items link to the project
+board because item drawers are not deep-linkable yet.
+
 ---
 
 ## 7. Recommended Execution Order
