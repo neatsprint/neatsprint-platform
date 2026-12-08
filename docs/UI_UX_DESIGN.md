@@ -305,8 +305,11 @@ Each screen lists its purpose, primary action, key components, permissions and s
 
 ### S-06 Project settings
 
-- Tabs: General (name, key read-only after creation, description, dates, status), Teams, Danger
-  zone (archive).
+- Tabs: General (name, key read-only after creation, description, dates, status), Teams, GitHub,
+  Danger zone (archive).
+- **GitHub** (`ADR-028`): map a repository (`owner/repo`) and optionally move linked items to Done on
+  merge. Creating a mapping shows the webhook URL and secret **once** with copy; the list shows the
+  URL and the toggle, and Remove asks for confirmation. Controls require `task:project:edit`.
 - **Guard**: archive confirmation explains read-only behaviour.
 
 ### S-07 Backlog
@@ -346,7 +349,10 @@ Each screen lists its purpose, primary action, key components, permissions and s
 ### S-11 Item detail drawer
 
 - **Header**: key + type, title (inline edit), status select, priority, close.
-- **Body**: description (rich text), activity tabs (Comments / History / Attachments / Time).
+- **Body**: description (rich text), activity tabs (Comments / History / Attachments / Links / Time).
+- **Links tab**: commits and pull requests linked by the item key, with kind, title, author, state
+  chip (Open / Merged / Closed / Commit) and a GitHub link; empty state explains mentioning the key
+  in a commit, branch or PR title (`ADR-028`).
 - **Sidebar**: assignee, reporter, sprint, estimate, due date, labels, created/updated.
 - **Actions**: assign, transition, delete (confirm).
 - **Mobile**: full-screen sheet.

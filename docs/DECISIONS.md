@@ -584,6 +584,31 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   new repo, compose service or gateway route. `P2-T07` is delivered; the "extract notification
   service" line in `MASTER_PLAN.md` remains open as the deferred physical step.
 
+## ADR-028 - GitHub linking uses repository webhooks, not a GitHub App
+
+- **Status**: Accepted (2026-12-08, implementation decision for P2-T12)
+- **Date**: 2026-12-08
+- **Context**: `P2-T12` asks for commits/PRs linked to item keys with status sync. A GitHub App
+  needs an App registration (client ID, private key, installation flow, org approval) that is not
+  available in this environment, and it would also need installation-token storage. A repository
+  webhook delivers the same events with a per-repository HMAC secret and no GitHub credentials.
+- **Decision**:
+  - An admin maps a repository (`owner/repo`) to a project (`github_repositories`). The service
+    generates a 32-byte webhook secret, seals it with AES-256-GCM (`INTEGRATION_ENCRYPTION_KEY`) and
+    shows it once with the per-mapping webhook URL.
+  - GitHub posts `push` and `pull_request` events to the public
+    `/api/v1/tasks/github/webhook/{link_id}`; the service verifies `X-Hub-Signature-256` before
+    parsing. Item keys in commit messages, PR titles/bodies and branch names are linked
+    (`item_links`); PR state is kept in sync.
+  - `auto_done_on_merge` (default off) moves the item to `DONE` when its PR merges, using the
+    mapping creator as the history/event actor. Transition validity is respected.
+  - The GitHub App installation flow, auto-discovered repositories and installation tokens are
+    **deferred**; the repository/second service topology is unchanged.
+- **Consequences**: `github_repositories` and `item_links` + migration `taskgh0001` (RLS), the
+  project settings GitHub section, an item drawer **Links** tab, a public webhook route in the
+  gateway, and `INTEGRATION_ENCRYPTION_KEY`/`PUBLIC_API_BASE_URL` settings. Webhooks are the MVP
+  integration; an App can replace it later without changing the item-link API.
+
 ---
 
 ## Decision Log Summary
@@ -617,6 +642,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 025 | Idle review & approval with effective time | Accepted | Post-MVP |
 | 026 | TOTP MFA for privileged roles | Accepted | Pre-launch |
 | 027 | Notification delivery in IAM until a service is justified | Accepted | Phase 2 |
+| 028 | GitHub linking via repository webhooks | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -633,6 +659,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-07 | ADR-025 added and accepted: per-segment idle review, `work:idle:review`, effective time excludes PENDING/REJECTED idle, self-review forbidden, team-scoped review, approved note locked until reset to PENDING (`IMP-T21`) |
 | 2026-12-07 | ADR-026 added and accepted: account-level TOTP MFA for OWNER/ADMIN, RS256 MFA challenge, AES-GCM secrets, Argon2 recovery codes, step replay guard, enforcement off/grace/on, audited admin reset (`IMP-T22`) |
 | 2026-12-08 | ADR-027 added and accepted: notification delivery stays in IAM (in-app, email, push registry); physical service extraction deferred until mobile push/volume (`P2-T07`) |
+| 2026-12-08 | ADR-028 added and accepted: GitHub linking via per-project repository webhooks with HMAC secrets and sealed secrets; GitHub App deferred; opt-in auto-DONE on merge (`P2-T12`) |
 
 ---
 

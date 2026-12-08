@@ -237,7 +237,8 @@ upload, store-lock and monitoring-stop defects.)*
 - [x] Notification service: in-app, email, push tokens (delivered in IAM under ADR-027, `P2-T07`;
   physical service extraction deferred)
 - [ ] Mobile app: auth, assigned work, status updates, manual time, chat, push
-- [ ] GitHub integration: commit/PR linking
+- [x] GitHub integration: commit/PR linking (repository webhooks under ADR-028, `P2-T12`; the App
+  installation flow is deferred)
 
 **P2 kickoff checklist**
 

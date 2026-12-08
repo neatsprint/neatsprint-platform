@@ -440,6 +440,11 @@ digest-safe email. `push_tokens` holds mobile/web push destinations for the mobi
 sends (FCM/APNs) are deferred to `P2-T10`. In-app, email and the push registry stay in IAM until a
 separate service is justified by push volume.
 
+**GitHub integration (ADR-028).** The Task service owns repository mappings and item links. GitHub
+posts `push`/`pull_request` events to a public, per-mapping webhook URL; the service verifies the
+HMAC signature, links item keys inside the mapped project, tracks PR state and optionally moves the
+item to DONE on merge. No GitHub App installation token is stored in this slice.
+
 ---
 
 ## 11. Data Architecture

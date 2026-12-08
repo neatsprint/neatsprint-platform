@@ -88,10 +88,10 @@ Rules:
 | Status | When | Stable codes (examples) |
 | :--- | :--- | :--- |
 | 400 | Malformed request | `malformed_request` |
-| 401 | Missing/invalid/expired token | `unauthenticated`, `token_expired`, `token_revoked`, `invalid_mfa_code`, `mfa_token_expired` |
+| 401 | Missing/invalid/expired token | `unauthenticated`, `token_expired`, `token_revoked`, `invalid_mfa_code`, `mfa_token_expired`, `invalid_signature` |
 | 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible`, `self_review_forbidden`, `review_out_of_scope`, `invalid_password` |
 | 404 | Not found **or not visible to this tenant** | `not_found`, `idle_segment_not_found` |
-| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress`, `idle_note_locked`, `mfa_already_enrolled`, `mfa_not_enrolled` |
+| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress`, `idle_note_locked`, `mfa_already_enrolled`, `mfa_not_enrolled`, `repository_already_linked` |
 | 410 | Gone permanently | `invitation_expired` |
 | 413 | Payload too large | `payload_too_large` |
 | 415 | Unsupported media | `unsupported_media_type` |
@@ -313,6 +313,21 @@ arrive with the mobile clients; the registry is the address book they use.
 | POST | `/tasks/sprints/{id}/complete` | Complete + carry-over | `task:sprint:manage` |
 | POST | `/tasks/sprints/{id}/items` | Add items to sprint | `task:sprint:manage` |
 | DELETE | `/tasks/sprints/{id}/items/{itemId}` | Remove item | `task:sprint:manage` |
+| GET | `/tasks/projects/{id}/github` | List GitHub repository mappings | `task:project:view` |
+| POST | `/tasks/projects/{id}/github` | Map a repository (returns the secret once) | `task:project:edit` |
+| PATCH | `/tasks/projects/{id}/github/{linkId}` | Toggle auto-DONE on merge | `task:project:edit` |
+| DELETE | `/tasks/projects/{id}/github/{linkId}` | Remove a mapping | `task:project:edit` |
+| GET | `/tasks/backlog/{id}/links` | Commits and PRs linked to an item | `task:item:view` |
+| POST | `/tasks/github/webhook/{linkId}` | GitHub webhook receiver (HMAC) | public (signature) |
+
+**GitHub linking (ADR-028).** `POST /tasks/projects/{id}/github` body
+`{ "repository": "owner/repo", "auto_done_on_merge": false }` returns the mapping plus a one-time
+`secret` and `webhook_url`. Configure that URL in GitHub → Settings → Webhooks (content type
+`application/json`, secret as returned). `push` and `pull_request` events are verified with
+`X-Hub-Signature-256` before parsing; item keys in commit messages, PR titles/bodies and branch
+names are linked. PR state tracks `OPEN`/`CLOSED`/`MERGED`; when `auto_done_on_merge` is on and a
+linked PR merges, a valid transition moves the item to `DONE`. Unsupported events return `202`
+ignored.
 
 **Contract gaps.** Sprint editing and comment edit/soft-delete are implemented (2026-12-08). The
 remaining v1 gap is `GET /tasks/sync?since=` (desktop task delta); the agent pulls `/tasks/projects`

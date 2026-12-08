@@ -61,6 +61,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: GitHub integration (`P2-T12`, ADR-028; task `f1d6cc7`, gateway
+  `d2192cf`, web `aa4747e`). A project can map a repository; GitHub then posts signed `push` and
+  `pull_request` webhooks, item keys in commit messages/PRs/branches are linked, PR state is kept in
+  sync, and an opt-in setting moves the item to Done when its PR merges. The project settings page
+  shows the webhook URL and one-time secret; the item drawer has a **Links** tab. Webhook secrets are
+  sealed at rest and verified with HMAC-SHA256. Repository webhooks replace a GitHub App for now
+  (App installation and tokens deferred). Verified with 20 live assertions and two Playwright
+  journeys.
 - 2026-12-08 - **Unreleased**: notification delivery (`P2-T07`, ADR-027; IAM `1db369e`, task
   `208fb26`). Assignment events now create the in-app notification **and** send the digest-safe
   email (item key/title, project name, absolute link; no tracking pixels), and the new

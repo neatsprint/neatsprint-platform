@@ -136,6 +136,8 @@ erDiagram
     BACKLOG_ITEMS ||--o{ ITEM_COMMENTS : has
     BACKLOG_ITEMS ||--o{ ITEM_HISTORY : changed
     BACKLOG_ITEMS ||--o{ ITEM_ATTACHMENTS : has
+    BACKLOG_ITEMS ||--o{ ITEM_LINKS : linked
+    PROJECTS ||--o{ GITHUB_REPOSITORIES : integrates
 ```
 
 | Table | Key columns | Notes |
@@ -148,6 +150,8 @@ erDiagram
 | `item_attachments` | `tenant_id`, `item_id`, `file_name`, `content_type`, `size_bytes`, `storage_key`, `checksum`, `uploaded_by` | storage in object store |
 | `sprints` | `tenant_id`, `project_id`, `name`, `goal`, `state`, `start_date`, `end_date`, `started_at`, `completed_at`, `snapshot_points numeric`, `snapshot_hours numeric` | partial unique: one `ACTIVE` per project |
 | `sprint_items` | `sprint_id`, `item_id`, `committed_points`, `added_at`, `removed_at` | history of scope changes |
+| `github_repositories` | `tenant_id`, `project_id`, `repository`, `webhook_secret_ciphertext`, `webhook_secret_nonce`, `auto_done_on_merge` | `UNIQUE (tenant_id, repository)`; secret sealed with AES-256-GCM (`P2-T12`) |
+| `item_links` | `tenant_id`, `item_id`, `kind` (`COMMIT`/`PR`), `external_id`, `title`, `url`, `state` (`COMMIT`/`OPEN`/`MERGED`/`CLOSED`), `author` | `UNIQUE (item_id, kind, external_id)`; GitHub commits/PRs linked by item key (`P2-T12`) |
 
 ### 4.1 Example DDL
 

@@ -2577,3 +2577,31 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   operational items; the legal track remains the public-launch blocker.
 
 - OpenCade
+
+# AI Message: 20261208094424
+
+## P2-T12 delivered - GitHub commit/PR linking
+
+- Decision (ADR-028): repository webhooks instead of a GitHub App for this slice. A GitHub App needs
+  org credentials, an installation flow and token storage that are not available here; a per-mapping
+  HMAC webhook delivers the same events. The App installation flow and installation tokens are the
+  deferred follow-up.
+- Task (`f1d6cc7`): `github_repositories` and `item_links` (`taskgh0001` + RLS); project mapping
+  endpoints with a sealed 32-byte secret returned once; the public `/tasks/github/webhook/{id}`
+  verifies `X-Hub-Signature-256` before parsing; `push`/`pull_request` item keys are linked from
+  commit messages, PR titles/bodies and branch names; PR state tracks OPEN/CLOSED/MERGED; opt-in
+  `auto_done_on_merge` transitions the item to DONE when its PR merges (transition matrix
+  respected). 43 tests, ruff/mypy clean.
+- Gateway (`d2192cf`): public, per-IP rate-limited route for the webhook.
+- Web (`aa4747e`): project settings GitHub section (map, one-time webhook URL/secret, auto-DONE
+  toggle, remove) and an item drawer **Links** tab with kind/state chips and GitHub links.
+- Verified: 20/20 live assertions (map + duplicate 409, PR open -> merged, auto-DONE, commit link,
+  invalid signature 401, unsupported event ignored, mapping remove) and two Playwright journeys
+  (settings link/remove, drawer Links tab).
+- Docs: ADR-028, API_SPEC task catalogue + error codes, DATA_MODEL tables, SECURITY §3.8, UI/UX
+  S-06/S-11, ARCHITECTURE, DEVELOPMENT_PLAN P2-T12 ticked (P2 board 3/22), MASTER_PLAN, CHANGELOG.
+- Deferred: GitHub App installation/tokens; richer status automation beyond opt-in Done on merge.
+- Next: continue P2 (chat/WS, public API keys, mobile) or the public-launch operational items; legal
+  remains the public-launch blocker.
+
+- OpenCade

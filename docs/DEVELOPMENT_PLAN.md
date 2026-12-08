@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 2 | In progress (P2-T23, P2-T07) |
+| P2 Collaboration | 22 | 3 | In progress (P2-T23, P2-T07, P2-T12) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -915,7 +915,15 @@ Kept here so the design does not accidentally preclude it.
 - [ ] **P2-T09** Mobile: status update, manual time, offline queue.
 - [ ] **P2-T10** Mobile: chat, push notifications, deep links.
 - [ ] **P2-T11** Remote timer stop from mobile.
-- [ ] **P2-T12** GitHub App: link commits/PRs to item keys, status sync.
+- [x] **P2-T12** GitHub App: link commits/PRs to item keys, status sync.
+  **Done 2026-12-08** (ADR-028: repository webhooks instead of a GitHub App): task `f1d6cc7` adds
+  `github_repositories` + `item_links` (`taskgh0001` + RLS), repository mapping endpoints, the
+  HMAC-verified public webhook (`push`/`pull_request`), item-key extraction and opt-in
+  `auto_done_on_merge`; gateway `d2192cf` routes the webhook publicly; web `aa4747e` adds the project
+  settings GitHub section (one-time secret/webhook URL, toggle, remove) and the item drawer **Links**
+  tab. Verified with 20 live assertions (map/duplicate 409, PR open→merged, auto-DONE, commit link,
+  invalid signature 401, ignored event, remove) and two Playwright journeys. The GitHub App
+  installation flow and installation tokens remain the deferred follow-up.
 - [ ] **P2-T13** E2E + app store release pipelines.
 - [ ] **P2-T14** Public API keys + webhooks for tenants.
 - [ ] **P2-T15** Load test chat fan-out; tune connection limits.
