@@ -434,6 +434,12 @@ Events are facts in past tense, versioned, and carry `event_id`, `occurred_at`, 
 Delivery: transactional outbox → Redis Streams → consumer groups with idempotency keys and a dead
 letter stream. No service publishes to a stream without an outbox row in the same transaction.
 
+**Notification delivery (ADR-027).** IAM consumes `item.assigned` (its payload now carries
+`project_name` plus the item key/title/assignee) to create the in-app notification and send the
+digest-safe email. `push_tokens` holds mobile/web push destinations for the mobile clients; provider
+sends (FCM/APNs) are deferred to `P2-T10`. In-app, email and the push registry stay in IAM until a
+separate service is justified by push volume.
+
 ---
 
 ## 11. Data Architecture

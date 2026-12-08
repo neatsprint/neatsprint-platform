@@ -234,7 +234,8 @@ upload, store-lock and monitoring-stop defects.)*
 - [ ] Chat service: channels, messages, read state, WebSocket gateway
 - [ ] Presence from desktop heartbeat, client-type icons
 - [ ] Daily scrum flow
-- [ ] Notification service: in-app, email, push tokens
+- [x] Notification service: in-app, email, push tokens (delivered in IAM under ADR-027, `P2-T07`;
+  physical service extraction deferred)
 - [ ] Mobile app: auth, assigned work, status updates, manual time, chat, push
 - [ ] GitHub integration: commit/PR linking
 
@@ -242,7 +243,8 @@ upload, store-lock and monitoring-stop defects.)*
 
 - [ ] Finalize chat schema and channel/team binding ADR
 - [ ] Add chat/presence/notification event contracts
-- [ ] Extract notification service and push token registry
+- [ ] Extract notification service and push token registry — **deferred** per ADR-027 (the push
+  registry shipped in IAM with `P2-T07`; extraction waits for mobile push/volume)
 - [ ] Scaffold Expo mobile with auth, assigned work and offline queue
 - [ ] Add GitHub commit/PR linking with least-privilege tokens
 - [x] Carry desktop T22-T36 into P2 planning with a Rust/Tauri toolchain owner - toolchain

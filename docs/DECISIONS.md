@@ -560,6 +560,28 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   admins who have not enrolled, and KMS-wrapped key management, are follow-ups. Implementation task:
   **`IMP-T22`**.
 
+## ADR-027 - Notification delivery stays in IAM until push volume justifies a service
+
+- **Status**: Accepted (2026-12-08)
+- **Date**: 2026-12-08
+- **Context**: `P2-T07` calls for a notification service (in-app, email, push tokens). The repository
+  topology has no `neatsprint-notify`; `neatsprint-chat` is an empty P2 stub. IAM already owns the
+  notification table, the `item.assigned` consumer, the audit log and the mailer, and email is not
+  on any hot path. A new repo would add CI, compose, gateway, migrations and a second database for
+  little current benefit.
+- **Decision** (Laksiri, 2026-12-08, per the Phase 2 plan):
+  - Keep the notification domain **inside IAM** as a clean module: in-app table + endpoints, the
+    event consumer with digest-safe email, and a `push_tokens` registry.
+  - The repository topology and Compose stack are unchanged; no new service or database.
+  - Physical extraction to a `neatsprint-notify` service is **deferred** until there is a scale
+    trigger: mobile push delivery (FCM/APNs) or sustained notification volume that contends with
+    identity traffic. The module is written so the consumer and mailer can move without API changes.
+  - Actual push sends arrive with the mobile clients (`P2-T10`); `P2-T17` adds the preferences UI.
+- **Consequences**: `push_tokens` + migration `iampush0001` (RLS), `/iam/me/push-tokens`, assignment
+  digest email wired to the consumer, and `project_name` added to the `item.assigned` payload. No
+  new repo, compose service or gateway route. `P2-T07` is delivered; the "extract notification
+  service" line in `MASTER_PLAN.md` remains open as the deferred physical step.
+
 ---
 
 ## Decision Log Summary
@@ -592,6 +614,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 024 | Admin user-maintenance UI deferred to Phase 2 | Accepted | Phase 2 |
 | 025 | Idle review & approval with effective time | Accepted | Post-MVP |
 | 026 | TOTP MFA for privileged roles | Accepted | Pre-launch |
+| 027 | Notification delivery in IAM until a service is justified | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -607,6 +630,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-05 | ADR-022 amended the same day per Laksiri's clarification: idle under N is work; idle over N counts in full (M, not M − N); each recorded idle segment carries the comment `IDLE at <idle-started-time>` |
 | 2026-12-07 | ADR-025 added and accepted: per-segment idle review, `work:idle:review`, effective time excludes PENDING/REJECTED idle, self-review forbidden, team-scoped review, approved note locked until reset to PENDING (`IMP-T21`) |
 | 2026-12-07 | ADR-026 added and accepted: account-level TOTP MFA for OWNER/ADMIN, RS256 MFA challenge, AES-GCM secrets, Argon2 recovery codes, step replay guard, enforcement off/grace/on, audited admin reset (`IMP-T22`) |
+| 2026-12-08 | ADR-027 added and accepted: notification delivery stays in IAM (in-app, email, push registry); physical service extraction deferred until mobile push/volume (`P2-T07`) |
 
 ---
 

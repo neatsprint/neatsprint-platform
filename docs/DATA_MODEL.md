@@ -53,6 +53,7 @@ erDiagram
     USERS ||--o{ SOCIAL_ACCOUNTS : links
     USERS ||--o{ SESSIONS : opens
     USERS ||--o{ USER_ROLES : holds
+    USERS ||--o{ PUSH_TOKENS : registers
     ROLES ||--o{ USER_ROLES : granted
     ROLES ||--o{ ROLE_PERMISSIONS : contains
     PERMISSIONS ||--o{ ROLE_PERMISSIONS : in
@@ -73,6 +74,7 @@ erDiagram
 | `permissions` | `code`, `domain`, `resource`, `action`, `description` | global catalogue, not tenant-scoped |
 | `role_permissions` | `role_id`, `permission_code` | PK pair |
 | `user_roles` | `user_id`, `role_id`, `assigned_by`, `assigned_at` | PK pair |
+| `push_tokens` | `tenant_id`, `user_id`, `token`, `provider` (`FCM`/`APNS`/`WEB`), `platform`, `device_name`, `last_seen_at` | push destinations (`P2-T07`); `UNIQUE (user_id, token)`; the bearer token is never returned |
 | `api_keys` | `tenant_id`, `name`, `key_hash`, `prefix`, `scopes text[]`, `last_used_at`, `expires_at`, `revoked_at` | Phase 2 public API |
 | `audit_log` | `tenant_id`, `actor_id`, `actor_type`, `action`, `target_type`, `target_id`, `before jsonb`, `after jsonb`, `diff_hash`, `ip`, `user_agent`, `request_id` | append-only, partitioned monthly |
 | `erasure_requests` | `tenant_id`, `user_id`, `status` (`PENDING`/`RUNNING`/`COMPLETED`/`FAILED`), `requested_at`, `started_at`, `completed_at`, `detail` | self-service GDPR erasure job (`IMP-T10`) |

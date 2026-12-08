@@ -61,6 +61,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: notification delivery (`P2-T07`, ADR-027; IAM `1db369e`, task
+  `208fb26`). Assignment events now create the in-app notification **and** send the digest-safe
+  email (item key/title, project name, absolute link; no tracking pixels), and the new
+  `push_tokens` registry (`GET/POST/DELETE /iam/me/push-tokens`) holds mobile/web push destinations
+  without ever returning the bearer value. Delivery stays in IAM for now; the physical service is
+  deferred until mobile push/volume. Verified with 13 live assertions (including a Mailpit-delivered
+  assignment email) and 68 IAM / 38 task tests.
 - 2026-12-08 - **Unreleased**: admin user maintenance (`P2-T23`, ADR-024; web `4f591b6`). The Users
   page gains a pending-invitations panel (email, roles, teams, expiry, resend, revoke) and a per-user
   **Manage** drawer with role checkboxes, deactivate/reactivate (signed out of every session) and

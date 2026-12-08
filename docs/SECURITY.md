@@ -219,6 +219,14 @@ required by default (`MFA_REQUIRED_ROLES`); other roles may opt in.
 - **Device link**: approval requires a signed-in browser session, which already satisfies MFA when
   the account is enrolled; the desktop exchange then mints its bound tokens.
 
+### 3.7 Push notification tokens - *ADR-027*
+
+Provider tokens (FCM/APNs) are bearer secrets: possession allows a push to the device. They are
+stored in `push_tokens` per user, only the owner can register/refresh/delete them (`/iam/me/push-tokens`,
+RLS-scoped), the API never returns the bearer value, and the token is never logged or written to the
+audit payload. Re-registration refreshes `last_seen_at`; provider sends arrive with the mobile clients
+(`P2-T10`). Email notifications carry no tracking pixels or per-recipient tokens.
+
 ---
 
 ## 4. Authorisation

@@ -2549,3 +2549,31 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   public-launch operational items in the meantime.
 
 - OpenCade
+
+# AI Message: 20261208091826
+
+## P2-T07 delivered - notification delivery, email and push registry
+
+- Decision: notification delivery stays in IAM for now (ADR-027). The repository topology has no
+  `neatsprint-notify` and chat is an empty stub; a new service would add CI/compose/gateway/DB for
+  no current benefit. The module is separable and physical extraction is deferred to the mobile
+  push/volume trigger.
+- IAM (`1db369e`, PR #25 merged): the `item.assigned` consumer now sends the digest-safe assignment
+  email (item key/title, project name, absolute link; no tracking pixels) in addition to the in-app
+  notification; the mailer takes `Settings` so background consumers can send; `push_tokens` +
+  migration `iampush0001` (RLS) and `GET/POST/DELETE /iam/me/push-tokens` store mobile/web push
+  destinations without ever returning the bearer value. IAM 68 tests pass, ruff/mypy clean.
+- Task (`208fb26`): `item.assigned` carries `project_name`; the emitter is async. Task 38 tests
+  pass, ruff/mypy clean, CI green.
+- Live: 13/13 assertions pass - push token register/list/delete; assigning an item creates the
+  viewer's in-app notification and a Mailpit email whose subject is "1 item assigned to you" and
+  whose body names the item and Authentication project; the original assignee was restored.
+- Docs: ADR-027, API_SPEC §2.2.1 + push endpoints, DATA_MODEL `push_tokens`, SECURITY §3.7,
+  ARCHITECTURE notification delivery, DEVELOPMENT_PLAN P2-T07 ticked and P2 board 2/22,
+  MASTER_PLAN P2 checklist, CHANGELOG.
+- Deferred deliberately: FCM/APNs sends (P2-T10 mobile), notification preferences UI (P2-T17), and
+  the physical `neatsprint-notify` extraction (ADR-027).
+- Next: continue the P2 backlog (chat/WS, GitHub, public API, mobile) or the public-launch
+  operational items; the legal track remains the public-launch blocker.
+
+- OpenCade

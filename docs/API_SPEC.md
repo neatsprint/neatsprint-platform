@@ -225,6 +225,9 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | GET | `/iam/notifications` | My notifications and unread count | signed-in user |
 | POST | `/iam/notifications/{id}/read` | Mark one notification read | owner of the notification |
 | POST | `/iam/notifications/read-all` | Mark all my notifications read | signed-in user |
+| GET | `/iam/me/push-tokens` | My push destinations (no bearer value) | signed-in user |
+| POST | `/iam/me/push-tokens` | Register or refresh a push token | signed-in user |
+| DELETE | `/iam/me/push-tokens/{id}` | Remove one of my push tokens | signed-in user |
 | GET | `/iam/me/export` | Self-service GDPR JSON export (profile, sessions, entries, capture metadata) | signed-in user |
 | POST | `/iam/me/erasure` | Request erasure of my account and monitoring data | signed-in user |
 | GET | `/iam/me/erasure/{id}` | Erasure job status | signed-in user (own job) |
@@ -234,6 +237,19 @@ Legend: **P** = permission required. All endpoints require authentication unless
 > captures, heartbeats, sessions and devices. Anonymised work history is retained for tenant
 > reporting. The last active `OWNER` cannot erase themselves (`409 last_owner`); monitoring data
 > removal is fail-fast so the job reports `FAILED` rather than silently leaving blobs behind.
+
+#### 2.2.1 Notifications and push delivery — *ADR-027*
+
+In-app notifications are created from domain events by the IAM consumer. `item.assigned` also sends
+a digest-safe email (subject `"N items assigned to you"`) with the item key/title, the project name
+and an absolute link; there are no tracking pixels or per-recipient tokens. Email failures are
+logged and never fail the event consumer; duplicates are skipped by `source_event_id`.
+
+`POST /iam/me/push-tokens` body `{ "token": "…", "provider": "FCM" | "APNS" | "WEB",
+"platform": "ANDROID" | "IOS" | "WEB", "device_name": "…" }` registers or refreshes a destination
+(re-registration updates `last_seen_at`). `GET` lists provider/platform/device/last-seen but never
+returns the bearer token. `DELETE` removes one of the caller's tokens. Provider sends (FCM/APNs)
+arrive with the mobile clients; the registry is the address book they use.
 
 > **Tenancy note (ADR-012)**: a tenant has many users, and each user logs in independently. Email
 > addresses are globally unique, so an invitation for an email that already belongs to another

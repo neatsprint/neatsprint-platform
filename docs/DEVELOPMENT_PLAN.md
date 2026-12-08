@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 0 | Deferred |
+| P2 Collaboration | 22 | 2 | In progress (P2-T23, P2-T07) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -902,7 +902,15 @@ Kept here so the design does not accidentally preclude it.
 - [ ] **P2-T04** WebSocket gateway with JWT handshake, presence, typing, fan-out via Redis.
 - [ ] **P2-T05** Client-type icons from heartbeat/connection metadata.
 - [ ] **P2-T06** Daily scrum post template and reminder job.
-- [ ] **P2-T07** Notification service extraction; in-app, email, push token registry.
+- [x] **P2-T07** Notification service extraction; in-app, email, push token registry.
+  **Done 2026-12-08** (ADR-027: delivered in IAM, physical extraction deferred): IAM `1db369e`
+  (PR #25) wires the digest-safe assignment email into the event consumer, adds the `push_tokens`
+  registry (`iampush0001` + RLS, `GET/POST/DELETE /iam/me/push-tokens`) and refactors the mailer to
+  take `Settings` for background delivery. Task `208fb26` adds `project_name` to the
+  `item.assigned` payload. Verified with 13 live assertions (push register/list/delete; assignment
+  creates the in-app notification and the Mailpit email with the item key and project; original
+  assignee restored); IAM 68 tests, Task 38 tests, ruff/mypy clean. The preferences UI is `P2-T17`;
+  FCM/APNs sends arrive with `P2-T10`.
 - [ ] **P2-T08** Mobile: Expo project, auth + biometrics, assigned list, item detail.
 - [ ] **P2-T09** Mobile: status update, manual time, offline queue.
 - [ ] **P2-T10** Mobile: chat, push notifications, deep links.
