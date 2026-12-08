@@ -562,14 +562,16 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 
 ## ADR-027 - Notification delivery stays in IAM until push volume justifies a service
 
-- **Status**: Accepted (2026-12-08)
+- **Status**: Accepted (2026-12-08, implementation decision; the physical service is a deferred
+  option Laksiri can trigger)
 - **Date**: 2026-12-08
 - **Context**: `P2-T07` calls for a notification service (in-app, email, push tokens). The repository
   topology has no `neatsprint-notify`; `neatsprint-chat` is an empty P2 stub. IAM already owns the
   notification table, the `item.assigned` consumer, the audit log and the mailer, and email is not
   on any hot path. A new repo would add CI, compose, gateway, migrations and a second database for
   little current benefit.
-- **Decision** (Laksiri, 2026-12-08, per the Phase 2 plan):
+- **Decision** (OpenCade, 2026-12-08, for the P2-T07 slice; physical extraction remains a
+  Laksiri-triggered option):
   - Keep the notification domain **inside IAM** as a clean module: in-app table + endpoints, the
     event consumer with digest-safe email, and a `push_tokens` registry.
   - The repository topology and Compose stack are unchanged; no new service or database.
