@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 3 | In progress (P2-T23, P2-T07, P2-T12) |
+| P2 Collaboration | 22 | 4 | In progress (P2-T23, P2-T07, P2-T12, P2-T14) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -925,7 +925,17 @@ Kept here so the design does not accidentally preclude it.
   invalid signature 401, ignored event, remove) and two Playwright journeys. The GitHub App
   installation flow and installation tokens remain the deferred follow-up.
 - [ ] **P2-T13** E2E + app store release pipelines.
-- [ ] **P2-T14** Public API keys + webhooks for tenants.
+- [x] **P2-T14** Public API keys + webhooks for tenants.
+  **Done 2026-12-08** (ADR-029): IAM `api_keys` (SHA-256 hash only) with `GET`/`POST`/revoke under
+  `core:apikey:manage`, and the public `POST /auth/api-key/exchange` returning a 15-minute token
+  whose scopes are permission codes limited to the creator's own permissions. Outbound webhooks:
+  `webhook_endpoints` + `webhook_deliveries` (`iaminteg0001` + RLS), `GET/POST/PATCH/DELETE
+  /iam/webhooks`, test and delivery-log endpoints; the event consumer fans events out and a worker
+  signs each POST with HMAC-SHA256, retries 5 times with backoff and enforces an SSRF guard. Web
+  adds Admin → Integrations (key create/revoke, webhook create/test/log/pause/remove). Verified with
+  32 live assertions (exchange/scope denial/revoke, test + real `item.assigned` delivery with a valid
+  signature) and two Playwright journeys; IAM 79 tests, web typecheck/lint/build green.
+  Deferred: OAuth client credentials, per-key IP allow lists, secret rotation, developer portal.
 - [ ] **P2-T15** Load test chat fan-out; tune connection limits.
 - [ ] **P2-T16** Chat moderation/reporting controls.
 - [ ] **P2-T17** Notification preferences UI.

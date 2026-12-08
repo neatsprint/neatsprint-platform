@@ -169,6 +169,7 @@ NeatSprint (web)
     ├── Users                 /admin/users
     ├── Roles                 /admin/roles
     ├── Settings              /admin/settings   (includes modules)
+    ├── Integrations          /admin/integrations
     └── Audit log             /admin/audit
 ```
 
@@ -481,6 +482,17 @@ Each screen lists its purpose, primary action, key components, permissions and s
 ### S-28 Design page (internal)
 
 - Token swatches, typography scale, component gallery, states. Not linked in production nav.
+
+### S-29 Integrations (admin) - *ADR-029*
+
+- **API keys**: table (name, prefix, scope count, status, last used) with **New API key**; the create
+  drawer picks scopes from the caller's own permissions and shows the plaintext **once** with copy.
+  Revoke asks for confirmation and notes the 15-minute token window.
+- **Webhooks**: list (name, URL, events, last delivery) with **New webhook**, **Test**, **Log**,
+  **Pause/Resume**, **Remove**. The create drawer picks events and shows the signing secret once.
+  The delivery log drawer lists event, status, attempts, response and last error.
+- Controls require `core:apikey:manage` / `core:webhook:manage`; both sections are hidden otherwise
+  with a plain explanation.
 
 ### S-29 Error pages
 

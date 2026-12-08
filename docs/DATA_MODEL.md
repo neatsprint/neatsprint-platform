@@ -59,6 +59,7 @@ erDiagram
     PERMISSIONS ||--o{ ROLE_PERMISSIONS : in
     USERS ||--o{ INVITATIONS : sends
     USERS ||--o{ API_KEYS : owns
+    WEBHOOK_ENDPOINTS ||--o{ WEBHOOK_DELIVERIES : delivers
     USERS ||--o{ AUDIT_LOG : acts
 ```
 
@@ -75,7 +76,9 @@ erDiagram
 | `role_permissions` | `role_id`, `permission_code` | PK pair |
 | `user_roles` | `user_id`, `role_id`, `assigned_by`, `assigned_at` | PK pair |
 | `push_tokens` | `tenant_id`, `user_id`, `token`, `provider` (`FCM`/`APNS`/`WEB`), `platform`, `device_name`, `last_seen_at` | push destinations (`P2-T07`); `UNIQUE (user_id, token)`; the bearer token is never returned |
-| `api_keys` | `tenant_id`, `name`, `key_hash`, `prefix`, `scopes text[]`, `last_used_at`, `expires_at`, `revoked_at` | Phase 2 public API |
+| `api_keys` | `tenant_id`, `owner_id`, `name`, `key_hash`, `prefix`, `scopes text[]`, `last_used_at`, `expires_at`, `revoked_at` | public API keys (`P2-T14`); SHA-256 hash only, `UNIQUE (key_hash)`, plaintext shown once |
+| `webhook_endpoints` | `tenant_id`, `name`, `url`, `description`, `event_types text[]`, `secret_ciphertext bytea`, `secret_nonce bytea`, `active` | outbound webhooks (`P2-T14`); HMAC secret sealed with AES-256-GCM and shown once |
+| `webhook_deliveries` | `tenant_id`, `endpoint_id`, `event_id`, `event_type`, `payload jsonb`, `status`, `attempts`, `next_attempt_at`, `response_status`, `last_error`, `delivered_at` | `UNIQUE (endpoint_id, event_id)`; retry log for outbound delivery |
 | `audit_log` | `tenant_id`, `actor_id`, `actor_type`, `action`, `target_type`, `target_id`, `before jsonb`, `after jsonb`, `diff_hash`, `ip`, `user_agent`, `request_id` | append-only, partitioned monthly |
 | `erasure_requests` | `tenant_id`, `user_id`, `status` (`PENDING`/`RUNNING`/`COMPLETED`/`FAILED`), `requested_at`, `started_at`, `completed_at`, `detail` | self-service GDPR erasure job (`IMP-T10`) |
 
@@ -452,7 +455,8 @@ migrations must be reconciled:
   `iamrls0001` and `corerls0001` enable and force tenant policies.
 - [ ] **IMP-DM-02 (Document additional implemented tables)**: Add the tables created during M1–M4
   that are missing from §2–§8:
-  - `db_iam`: `notifications`, `password_reset_tokens`
+  - `db_iam`: `notifications`, `password_reset_tokens`, `api_keys`, `webhook_endpoints`,
+  `webhook_deliveries`
   - `db_task`: `saved_views`
   - `db_worklog`: `time_entry_audit`
   - `db_monitoring`: `screenshot_views`, `device_commands`

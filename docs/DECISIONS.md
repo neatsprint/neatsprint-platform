@@ -609,6 +609,42 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   gateway, and `INTEGRATION_ENCRYPTION_KEY`/`PUBLIC_API_BASE_URL` settings. Webhooks are the MVP
   integration; an App can replace it later without changing the item-link API.
 
+## ADR-029 - Public API keys exchange for short-lived tokens; webhooks deliver from IAM
+
+- **Status**: Accepted (2026-12-08)
+- **Date**: 2026-12-08
+- **Context**: `P2-T14` (FR-INT-03) needs tenant-scoped API keys and outbound webhooks. Every
+  service already trusts RS256 access tokens from IAM (ADR-007) and derives tenant identity from
+  the token, never a header. Teaching each service a second credential type would duplicate
+  verification and risk scope drift. The event stream already carries the domain events a webhook
+  needs, and IAM already consumes it for notifications.
+- **Decision**:
+  - **API keys live in IAM.** `api_keys` stores only the SHA-256 hash and a display prefix. Key
+    format is `ns_live_<prefix>_<secret>`; the plaintext is returned once.
+  - **Key exchange, not per-request key auth.** `POST /api/v1/auth/api-key/exchange` accepts
+    `X-API-Key` (or `Authorization: Bearer ns_live_…`) and returns a 15-minute RS256 token whose
+    `scope` is the key's scopes, `roles` is `["API_KEY"]`, and `tid` is the key's tenant. Clients
+    cache the token until expiry. Revocation blocks new exchanges immediately; already-issued
+    tokens expire within the token TTL. The gateway bypasses ForwardAuth for that single path.
+  - **Scopes are permission codes** and must be a subset of the creator's effective permissions.
+    `core:apikey:manage` and `core:webhook:manage` cannot be granted to a key, so a leaked key
+    cannot mint more keys or reconfigure delivery. New permissions:
+    `core:apikey:manage`, `core:webhook:manage` (OWNER/ADMIN).
+  - **Webhooks live in IAM as a tenant module.** `webhook_endpoints` holds the URL, subscribed
+    events and an AES-256-GCM sealed HMAC secret (shown once). The event consumer fans out one
+    `webhook_deliveries` row per matching endpoint; a worker POSTs JSON with
+    `X-NeatSprint-Signature: sha256=…`, `X-NeatSprint-Event` and `X-NeatSprint-Delivery`, retrying
+    **5 attempts** with 30 s / 2 m / 10 m / 1 h / 6 h backoff. The delivery log is exposed in the
+    admin UI.
+  - **SSRF guard**: delivery resolves the host and rejects private/loopback/link-local addresses
+    unless `WEBHOOK_ALLOW_PRIVATE_HOSTS` is explicitly enabled (dev defaults true; production must
+    set false).
+- **Consequences**: `api_keys`, `webhook_endpoints`, `webhook_deliveries` + migration
+  `iaminteg0001` with RLS; management endpoints under `/iam/api-keys` and `/iam/webhooks`; the
+  public exchange route and its gateway allow-list entry; the Admin → **Integrations** screen.
+  No new repository or compose service. Deferred: OAuth client-credentials, per-key IP allow
+  lists, webhook secret rotation, and a customer-facing developer portal.
+
 ---
 
 ## Decision Log Summary
@@ -643,6 +679,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 026 | TOTP MFA for privileged roles | Accepted | Pre-launch |
 | 027 | Notification delivery in IAM until a service is justified | Accepted | Phase 2 |
 | 028 | GitHub linking via repository webhooks | Accepted | Phase 2 |
+| 029 | API keys exchange for tokens; webhooks delivered from IAM | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -659,7 +696,8 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-07 | ADR-025 added and accepted: per-segment idle review, `work:idle:review`, effective time excludes PENDING/REJECTED idle, self-review forbidden, team-scoped review, approved note locked until reset to PENDING (`IMP-T21`) |
 | 2026-12-07 | ADR-026 added and accepted: account-level TOTP MFA for OWNER/ADMIN, RS256 MFA challenge, AES-GCM secrets, Argon2 recovery codes, step replay guard, enforcement off/grace/on, audited admin reset (`IMP-T22`) |
 | 2026-12-08 | ADR-027 added and accepted: notification delivery stays in IAM (in-app, email, push registry); physical service extraction deferred until mobile push/volume (`P2-T07`) |
-| 2026-12-08 | ADR-028 added and accepted: GitHub linking via per-project repository webhooks with HMAC secrets and sealed secrets; GitHub App deferred; opt-in auto-DONE on merge (`P2-T12`) |
+| 2026-12-08 | ADR-028 added and accepted: GitHub linking via per-project repository webhooks with HMAC secrets and sealed secrets; GitHub App deferred; opt-in auto-DONE on merge (P2-T12) |
+| 2026-12-08 | ADR-029 added and accepted: tenant API keys hash-only in IAM, exchanged for 15-minute scoped tokens; outbound webhooks with HMAC-SHA256, 5 retries and an SSRF guard, delivered from the IAM event consumer (P2-T14) |
 
 ---
 

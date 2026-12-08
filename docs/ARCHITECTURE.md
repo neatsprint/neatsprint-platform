@@ -445,6 +445,13 @@ posts `push`/`pull_request` events to a public, per-mapping webhook URL; the ser
 HMAC signature, links item keys inside the mapped project, tracks PR state and optionally moves the
 item to DONE on merge. No GitHub App installation token is stored in this slice.
 
+**Public API and webhooks (ADR-029).** Tenant API keys live in IAM as hashes and are exchanged at
+the gateway edge for 15-minute scoped access tokens, so every service keeps a single RS256
+verification path. The IAM event consumer also fans each domain event out to subscribed tenant
+endpoints; a worker signs the payload with the endpoint's sealed HMAC secret, retries with backoff
+and records the delivery log. Outbound delivery is the only place tenant data leaves the platform,
+guarded by an SSRF check and explicit endpoint permissions.
+
 ---
 
 ## 11. Data Architecture

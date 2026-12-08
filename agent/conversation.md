@@ -2605,3 +2605,37 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   remains the public-launch blocker.
 
 - OpenCade
+
+# AI Message: 20261208104145
+
+## P2-T14 delivered - public API keys and outbound webhooks
+
+- Decision (ADR-029): IAM owns both integrations. API keys are stored as SHA-256 hashes and are
+  **exchanged** at `POST /api/v1/auth/api-key/exchange` (header `X-API-Key`) for a 15-minute RS256
+  token whose `scope` is the key's permission-code scopes and whose tenant comes from the key. Every
+  service keeps its single token-verification path; revocation blocks new exchanges, issued tokens
+  expire within 15 minutes. Scopes must be a subset of the creator's permissions; a key cannot hold
+  `core:apikey:manage`/`core:webhook:manage`. Outbound webhooks are tenant endpoints with a sealed
+  HMAC secret; the IAM event consumer fans events out, and a worker signs each POST
+  (`X-NeatSprint-Signature: sha256=…`), retries 5 times with 30s/2m/10m/1h/6h backoff and refuses
+  private/loopback destinations unless `WEBHOOK_ALLOW_PRIVATE_HOSTS` is set (local only).
+- IAM (`5e21a75`, PR #26): `api_keys`, `webhook_endpoints`, `webhook_deliveries` + migration
+  `iaminteg0001` with RLS; `/iam/api-keys` (list/create/revoke), `/iam/webhooks` (list/create/update/
+  delete/event-types/test/deliveries); new permissions `core:apikey:manage`, `core:webhook:manage`;
+  exchange route; consumer fan-out + delivery worker. 79 tests pass, ruff/mypy clean.
+- Gateway (`f010b7d`): public exchange path and `X-API-Key` in CORS.
+- Web (`32b8c66`): Admin -> Integrations (API key create with scope picker + one-time key + revoke;
+  webhook create with one-time secret, test, delivery log, pause/resume, remove), BFF routes, nav.
+- Verified: 32/32 live assertions pass - key create/list/revoke, exchange, permitted route 200,
+  missing-scope 403, revoked key 401 invalid_api_key, unchanged scopes on the token; webhook test
+  delivery and a **real `item.assigned`** delivery both reached a local receiver with a valid
+  HMAC-SHA256 signature and the item key in the payload; delivery log shows DELIVERED; pause/remove
+  work. Two Playwright journeys pass (key create/revoke, webhook create/test/log/remove).
+- Docs: ADR-029, API_SPEC §2.2.2 + §5, DATA_MODEL, SECURITY §3.9, UI/UX S-29 and the IA route,
+  ARCHITECTURE, DEVELOPMENT_PLAN P2-T14 ticked (P2 board 4/22), MASTER_PLAN, CHANGELOG, CONTEXT.
+- Deferred deliberately: OAuth client credentials, per-key IP allow lists, webhook secret rotation,
+  and a customer-facing developer portal.
+- Next: continue Phase 2 (chat/WS, mobile, notification preferences) or the public-launch
+  operational items; public sign-ups remain blocked on the legal track.
+
+- OpenCade

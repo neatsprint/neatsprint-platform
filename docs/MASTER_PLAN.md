@@ -239,6 +239,8 @@ upload, store-lock and monitoring-stop defects.)*
 - [ ] Mobile app: auth, assigned work, status updates, manual time, chat, push
 - [x] GitHub integration: commit/PR linking (repository webhooks under ADR-028, `P2-T12`; the App
   installation flow is deferred)
+- [x] Public API keys and tenant webhooks (token exchange + signed delivery under ADR-029,
+  `P2-T14`; OAuth clients and a developer portal deferred)
 
 **P2 kickoff checklist**
 
@@ -248,6 +250,7 @@ upload, store-lock and monitoring-stop defects.)*
   registry shipped in IAM with `P2-T07`; extraction waits for mobile push/volume)
 - [ ] Scaffold Expo mobile with auth, assigned work and offline queue
 - [ ] Add GitHub commit/PR linking with least-privilege tokens
+- [x] Add public API keys and outbound webhooks (`P2-T14`, ADR-029)
 - [x] Carry desktop T22-T36 into P2 planning with a Rust/Tauri toolchain owner - toolchain
   provisioned and desktop work resumed inside M3 (ADR-020)
 - [ ] Close M5 open items before v1.0.0 (UAT, legal review, target-scale load, staging)

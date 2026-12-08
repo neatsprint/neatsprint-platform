@@ -228,6 +228,17 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | GET | `/iam/me/push-tokens` | My push destinations (no bearer value) | signed-in user |
 | POST | `/iam/me/push-tokens` | Register or refresh a push token | signed-in user |
 | DELETE | `/iam/me/push-tokens/{id}` | Remove one of my push tokens | signed-in user |
+| GET | `/iam/api-keys` | List tenant API keys (hash/prefix only) | `core:apikey:manage` |
+| POST | `/iam/api-keys` | Create a key (returns the plaintext once) | `core:apikey:manage` |
+| POST | `/iam/api-keys/{id}/revoke` | Revoke a key | `core:apikey:manage` |
+| POST | `/auth/api-key/exchange` | Exchange `X-API-Key` for a 15-minute token | public (key) |
+| GET | `/iam/webhooks` | List webhook endpoints with last delivery | `core:webhook:manage` |
+| POST | `/iam/webhooks` | Create an endpoint (returns the secret once) | `core:webhook:manage` |
+| PATCH | `/iam/webhooks/{id}` | Update name/URL/events/active | `core:webhook:manage` |
+| DELETE | `/iam/webhooks/{id}` | Delete an endpoint and its log | `core:webhook:manage` |
+| GET | `/iam/webhooks/event-types` | Subscribable event catalogue | `core:webhook:manage` |
+| POST | `/iam/webhooks/{id}/test` | Queue a test delivery (202) | `core:webhook:manage` |
+| GET | `/iam/webhooks/{id}/deliveries` | Recent delivery log | `core:webhook:manage` |
 | GET | `/iam/me/export` | Self-service GDPR JSON export (profile, sessions, entries, capture metadata) | signed-in user |
 | POST | `/iam/me/erasure` | Request erasure of my account and monitoring data | signed-in user |
 | GET | `/iam/me/erasure/{id}` | Erasure job status | signed-in user (own job) |
@@ -250,6 +261,52 @@ logged and never fail the event consumer; duplicates are skipped by `source_even
 (re-registration updates `last_seen_at`). `GET` lists provider/platform/device/last-seen but never
 returns the bearer token. `DELETE` removes one of the caller's tokens. Provider sends (FCM/APNs)
 arrive with the mobile clients; the registry is the address book they use.
+
+#### 2.2.2 Public API keys and outbound webhooks — *ADR-029*
+
+**API keys.** `POST /iam/api-keys` body `{ "name": "Reporting", "scopes": ["task:item:view"],
+"expires_in_days": 365 }` returns the key **once**:
+
+```json
+{ "data": { "id": "018f…", "name": "Reporting", "prefix": "ns_live_ab12cd34ef56",
+  "scopes": ["task:item:view"], "status": "ACTIVE", "key": "ns_live_ab12cd34ef56_…" } }
+```
+
+Scopes are permission codes and must be a subset of the creator's permissions; integration
+management (`core:apikey:manage`, `core:webhook:manage`) cannot be granted to a key. `GET` lists
+keys without the plaintext and derives `ACTIVE`/`EXPIRED`/`REVOKED`; `POST …/revoke` is idempotent
+(204).
+
+Exchange the key for a normal access token:
+
+```http
+POST /api/v1/auth/api-key/exchange
+X-API-Key: ns_live_…
+```
+
+```json
+{ "data": { "access_token": "eyJ…", "token_type": "bearer", "expires_in": 900,
+  "scopes": ["task:item:view"], "tenant_id": "018f…" } }
+```
+
+The token carries the key's tenant and scopes, `roles=["API_KEY"]`, and works on every existing
+gateway/service route. Cache it until expiry (15 minutes) and exchange again. A revoked or expired
+key returns `401 invalid_api_key`; tokens already issued live until they expire. The token cannot
+manage integrations.
+
+**Webhooks.** `POST /iam/webhooks` body
+`{ "name": "Warehouse", "url": "https://example.com/hook", "event_types": ["item.created",
+"item.assigned"], "description": "…", "active": true }` returns the endpoint plus a one-time
+`secret`. `PATCH`/`DELETE` manage it; `POST …/test` queues a `webhook.test` delivery (202);
+`GET …/deliveries` returns the recent log (`PENDING`/`DELIVERED`/`FAILED`, attempts, response
+status, last error).
+
+Each delivery is a POST with JSON `{ id, type, occurred_at, tenant_id, aggregate_id, actor_id,
+version, data }` and headers `X-NeatSprint-Signature: sha256=<hmac>`, `X-NeatSprint-Event`,
+`X-NeatSprint-Delivery`. Signature is HMAC-SHA256 over the raw body using the endpoint secret.
+Five attempts with 30 s / 2 m / 10 m / 1 h / 6 h backoff; a non-2xx, timeout or blocked destination
+counts as a failure. Destinations that resolve to private/loopback addresses are refused unless
+`WEBHOOK_ALLOW_PRIVATE_HOSTS` is enabled (local only).
 
 > **Tenancy note (ADR-012)**: a tenant has many users, and each user logs in independently. Email
 > addresses are globally unique, so an invitation for an email that already belongs to another
@@ -921,16 +978,23 @@ are versioned with the service.
 
 ---
 
-## 5. Webhooks (Phase 2)
+## 5. Webhooks (Phase 2) - *ADR-029*
 
-| Event | Payload | Signature |
-| :--- | :--- | :--- |
-| `item.created`, `item.transitioned` | item + project summary | `X-NeatSprint-Signature: sha256=...` |
-| `sprint.started`, `sprint.completed` | sprint snapshot | same |
-| `time.entry_recorded` | anonymised entry | same |
-| `screenshot.deleted` | tombstone metadata only | same |
+Tenants register endpoints under `POST /api/v1/iam/webhooks` (see §2.2.2). Delivery is a POST of
+JSON `{ id, type, occurred_at, tenant_id, aggregate_id, actor_id, version, data }` with:
 
-Retries: 5 attempts with exponential backoff; delivery log exposed in the admin UI (P2).
+| Header | Value |
+| :--- | :--- |
+| `X-NeatSprint-Signature` | `sha256=<HMAC-SHA256(raw body, endpoint secret)>` |
+| `X-NeatSprint-Event` | Event type, e.g. `item.created` |
+| `X-NeatSprint-Delivery` | Delivery id (use for idempotency) |
+
+Subscribable events: `item.created`, `item.updated`, `item.transitioned`, `item.assigned`,
+`item.deleted`, `sprint.started`, `sprint.completed`, `time_entry.recorded`,
+`work.session_started`, `work.session_stopped`, `screenshot.deleted`, plus the `webhook.test`
+probe. Retries: 5 attempts with 30 s / 2 m / 10 m / 1 h / 6 h backoff; the delivery log is exposed
+in the admin UI (`GET /iam/webhooks/{id}/deliveries`). Private/loopback destinations are refused
+unless `WEBHOOK_ALLOW_PRIVATE_HOSTS` is enabled for local development.
 
 ---
 

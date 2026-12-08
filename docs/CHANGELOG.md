@@ -61,6 +61,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: public API keys and outbound webhooks (`P2-T14`, ADR-029). Tenants can
+  create scoped API keys (hashed at rest, shown once) and exchange them at
+  `POST /auth/api-key/exchange` for 15-minute access tokens; scopes are permission codes limited to
+  the creator's own permissions. Tenants can also register webhook endpoints that receive signed
+  (`X-NeatSprint-Signature: sha256=…`) domain events, with a delivery log, a test button, 5 retries
+  and exponential backoff, and an SSRF guard. Admin → **Integrations** manages both. Verified with 32
+  live assertions (including a real `item.assigned` delivery with a valid signature) and two
+  Playwright journeys.
 - 2026-12-08 - **Unreleased**: GitHub integration (`P2-T12`, ADR-028; task `f1d6cc7`, gateway
   `d2192cf`, web `aa4747e`). A project can map a repository; GitHub then posts signed `push` and
   `pull_request` webhooks, item keys in commit messages/PRs/branches are linked, PR state is kept in

@@ -238,6 +238,27 @@ item keys are resolved only inside the mapped project and tenant, and an auto-DO
 normal transition matrix. No GitHub App/installation token is stored in this slice, and webhook
 secrets are never logged.
 
+### 3.9 Public API keys and outbound webhooks - *ADR-029*
+
+**API keys** are tenant-scoped bearer credentials. Only the SHA-256 hash and a display prefix are
+stored (`api_keys`), the plaintext is shown once, and a key is exchanged for a 15-minute RS256 token
+at the public `POST /auth/api-key/exchange` (header `X-API-Key` or `Authorization: Bearer
+ns_live_…`). The token carries the key's tenant, its permission-code scopes and `roles=["API_KEY"]`;
+services need no second auth path. Scopes must be a subset of the creator's permissions and cannot
+include `core:apikey:manage`/`core:webhook:manage`, so a leaked key cannot mint keys or reconfigure
+delivery. Revocation blocks new exchanges immediately and is audited (`api_key.created/revoked`);
+already-issued tokens expire within 15 minutes, which is the documented revocation window.
+
+**Outbound webhooks** send tenant data to a tenant-controlled URL, so they are egress: URLs must be
+absolute http(s) without embedded credentials; the per-endpoint HMAC secret is sealed with
+AES-256-GCM and shown once; every delivery is signed with HMAC-SHA256 over the raw body and carries
+the delivery id for receiver-side idempotency. Delivery resolves the host and refuses
+private/loopback/link-local/multicast addresses unless `WEBHOOK_ALLOW_PRIVATE_HOSTS` is explicitly
+enabled (local development only; production must leave it false). Payloads contain the same
+tenant-scoped event data as the internal stream, never secrets or screenshot pixels. Endpoint and
+delivery management requires `core:webhook:manage`, and every change is audited. Delivery is
+at-least-once: 5 attempts with exponential backoff, then `FAILED` in the log.
+
 ---
 
 ## 4. Authorisation
