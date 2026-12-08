@@ -15,7 +15,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `060bff8` | P2-T14 pointers, compose/env, docs |
+| platform | `c38c65f` | chat pointers, compose/env, docs |
 | iam | `2e0fd58` | API keys + webhooks; chat permissions |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
