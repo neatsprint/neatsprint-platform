@@ -217,6 +217,9 @@ services:
       S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-neatsprint-dev-secret}
       CLAMAV_HOST: ${CLAMAV_HOST:-}
       CLAMAV_PORT: ${CLAMAV_PORT:-3310}
+      # GitHub webhook linking (P2-T12).
+      INTEGRATION_ENCRYPTION_KEY: ${INTEGRATION_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef}
+      PUBLIC_API_BASE_URL: http://localhost:${GATEWAY_HTTP_PORT:-8000}
     ports:
       - "${TASK_PORT:-8003}:8000"
     healthcheck: *healthcheck
