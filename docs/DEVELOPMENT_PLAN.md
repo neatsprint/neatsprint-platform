@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 4 | In progress (P2-T23, P2-T07, P2-T12, P2-T14) |
+| P2 Collaboration | 22 | 8 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T04) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -896,10 +896,22 @@ severity before starting Phase 2:
 
 Kept here so the design does not accidentally preclude it.
 
-- [ ] **P2-T01** Chat schema (`chat_channels`, `chat_messages`, `chat_reads`) + migration.
-- [ ] **P2-T02** Channel CRUD bound to project teams; membership from Team service.
-- [ ] **P2-T03** Message send/history/edit/delete with mention parsing and rate limits.
-- [ ] **P2-T04** WebSocket gateway with JWT handshake, presence, typing, fan-out via Redis.
+- [x] **P2-T01** Chat schema (`chat_channels`, `chat_messages`, `chat_reads`) + migration.
+  **Done 2026-12-08** (ADR-030): migration `chat0001` with tenant RLS, `client_id` idempotency and
+  soft-delete columns; chat service gains Alembic and a database.
+- [x] **P2-T02** Channel CRUD bound to project teams; membership from Team service.
+  **Done 2026-12-08**: team-scoped channels, Team internal membership with a 30 s cache and
+  fail-closed lookup; `GET/POST/PATCH/DELETE /chat/channels`.
+- [x] **P2-T03** Message send/history/edit/delete with mention parsing and rate limits.
+  **Done 2026-12-08**: cursor history, `@[Name](uuid)` + explicit mentions, per-channel
+  `client_id` idempotency, Redis per-user rate limit (429 + Retry-After), edit window, moderator
+  soft delete.
+- [x] **P2-T04** WebSocket gateway with JWT handshake, presence, typing, fan-out via Redis.
+  **Done 2026-12-08**: single-use Redis ticket (`POST /chat/tickets`, `GET /chat/ws`), presence
+  hash, typing and message fan-out over Redis Pub/Sub; the gateway allow-lists only the WS path.
+  Verified with 29 live assertions (membership, unread/read, edit/moderate, idempotency, two live
+  sockets receiving a message and typing, invalid ticket, rate limit, archive) and a Playwright
+  journey (owner creates a channel; member receives the message live). Chat 13 tests.
 - [ ] **P2-T05** Client-type icons from heartbeat/connection metadata.
 - [ ] **P2-T06** Daily scrum post template and reminder job.
 - [x] **P2-T07** Notification service extraction; in-app, email, push token registry.

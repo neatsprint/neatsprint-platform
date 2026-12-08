@@ -259,6 +259,22 @@ tenant-scoped event data as the internal stream, never secrets or screenshot pix
 delivery management requires `core:webhook:manage`, and every change is audited. Delivery is
 at-least-once: 5 attempts with exponential backoff, then `FAILED` in the log.
 
+### 3.10 Chat - *ADR-030*
+
+Channels are team-scoped and chat never trusts a client-supplied tenant or membership claim: every
+channel read/send resolves the channel by id, compares `tenant_id`, then asks the Team service for
+the member list (30 s cache, fail closed on error). Holders of `chat:channel:manage` may read for
+moderation but must be a team member to post; `chat:message:moderate` allows deleting another
+user's message. Message bodies are untrusted text rendered as text in the UI (no HTML/Markdown
+execution), mention ids are validated as UUIDs and capped, and soft delete leaves a tombstone with
+no body. Sends are rate-limited per user in Redis; the limiter fails open if Redis is unavailable
+because losing a message is worse than a short burst. WebSocket access uses a **single-use opaque
+ticket** stored as `sha256(ticket)` in Redis for 60 s (consumed with `GETDEL`), so long-lived tokens
+never appear in URLs or proxy logs; the ticket carries tenant, roles and permissions from the
+authenticated `POST /chat/tickets` call. The gateway strips ForwardAuth for only `/api/v1/chat/ws`
+and rate-limits it per IP. Presence stores connection ids per tenant, and a dropped socket removes
+only its own entry.
+
 ---
 
 ## 4. Authorisation

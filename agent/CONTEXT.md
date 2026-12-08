@@ -7,7 +7,7 @@
 
 - MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is in progress: 3/22.**
 - Delivered in Phase 2: `P2-T23` admin user maintenance, `P2-T07` notifications, `P2-T12` GitHub,
-  `P2-T14` public API keys and webhooks (**4/22**).
+  `P2-T14` public API keys and webhooks, `P2-T01…T04` chat (**8/22**).
 - Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 
@@ -16,12 +16,13 @@
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
 | platform | `060bff8` | P2-T14 pointers, compose/env, docs |
-| iam | `5e21a75` | API keys + webhooks (PR #26) |
+| iam | `2e0fd58` | API keys + webhooks; chat permissions |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
+| chat | `c1c9f89` | channels, messages, live WS (P2-T01-T04) |
 | desktop | `06aa9bd` | idle segments schema v4 |
-| web | `32b8c66` | admin Integrations (keys, webhooks) |
-| apigw | `f010b7d` | API key exchange + X-API-Key CORS |
+| web | `26ae63c` | Integrations + Chat screen |
+| apigw | `6ade2e9` | API key exchange; chat WS route |
 
 ## Decisions to respect
 
@@ -29,6 +30,7 @@
 - ADR-026 TOTP MFA: `user_mfa`, `/auth/login/mfa`, `/me/security`, `MFA_ENFORCEMENT`.
 - ADR-027 notifications stay in IAM (in-app + email + `push_tokens`); physical service deferred.
 - ADR-028 GitHub via repository webhooks + HMAC; GitHub App installation deferred.
+- ADR-030 chat is team-scoped, membership via Team (fail-closed), ticket WebSocket, Redis fan-out.
 - ADR-029 API keys are hash-only in IAM and exchanged for 15-minute scoped tokens; webhooks are
   signed HMAC deliveries from the IAM event consumer (5 retries, SSRF guard).
 
@@ -46,12 +48,14 @@
   `agent/conversation.md`, commit and push the service(s), then bump the platform submodule pin.
 - Ask before scope/cost/vendor changes (new repos, paid services, credentials).
 
-## Next: continue Phase 2 (4/22 delivered)
+## Next: continue Phase 2 (8/22 delivered)
 
-Delivered: `P2-T23`, `P2-T07`, `P2-T12`, `P2-T14`. Remaining candidates:
-- Chat (`P2-T01…T04`, `P2-T15/T16`): schema, channels, messages, WebSocket gateway.
-- Mobile (`P2-T08…T10`): Expo scaffold, assigned work, offline queue, push sends.
+Delivered: `P2-T23`, `P2-T07`, `P2-T12`, `P2-T14`, `P2-T01…T04` (chat). Remaining candidates:
+- Chat follow-ups: client-type icons (`P2-T05`), daily scrum (`P2-T06`), fan-out load test
+  (`P2-T15`), moderation/reporting controls (`P2-T16`).
 - Notification preferences UI (`P2-T17`).
+- Mobile (`P2-T08…T10`): Expo scaffold, assigned work, offline queue, push sends.
+- Docs for chat/mobile/integrations (`P2-T18`) and the WebSocket/mobile security review (`P2-T19`).
 - Public-launch operational items (see `RELEASE_READINESS_REVIEW.md` §4).
 
 Public cloud sign-ups remain blocked on the legal track; Phase 2 product work continues in parallel.

@@ -645,6 +645,38 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   No new repository or compose service. Deferred: OAuth client-credentials, per-key IP allow
   lists, webhook secret rotation, and a customer-facing developer portal.
 
+## ADR-030 - Chat is team-scoped, ticket-authenticated and Redis-fanned
+
+- **Status**: Accepted (2026-12-08)
+- **Date**: 2026-12-08
+- **Context**: `P2-T01…T04` introduce the chat service. The architecture doc leaves DM scope
+  ambiguous; SCOPE says "one channel per team", and membership already lives in the Team service.
+  Browsers cannot set `Authorization` on a WebSocket, and the gateway's ForwardAuth middleware
+  would reject a header-less upgrade.
+- **Decision**:
+  - **Channels belong to a team** (`chat_channels.team_id`), optionally naming a project
+    (`project_id`, type `PROJECT`). DMs are out of scope for Phase 2; the schema can add a
+    `DIRECT` type later without changing message storage.
+  - **Membership is checked against Team on access.** Chat calls
+    `GET /internal/teams/{team_id}/members` with the service token and caches the result for 30 s;
+    a lookup failure fails closed (`503 dependency_unavailable`), never open. Holders of
+    `chat:channel:manage` may read tenant channels for moderation but must still be a member to
+    post. Permissions: `chat:channel:view` (all roles), `chat:channel:manage` (manager/lead/admin),
+    `chat:message:send` (member and above), `chat:message:moderate` (manager/lead/admin).
+  - **Messages** are tenant-scoped rows with soft delete, `@[Name](uuid)` mention parsing plus
+    explicit mention ids, and `client_id` idempotency per channel. Sends are rate-limited per user
+    per minute in Redis (fail-open if Redis is down). History is cursor-based (`before` + limit).
+  - **WebSocket handshake uses a single-use ticket**, not a JWT in the URL: authenticated
+    `POST /chat/tickets` stores `sha256(ticket)` in Redis for 60 s; `GET /chat/ws?ticket=` consumes
+    it with `GETDEL`. The gateway exposes only `/api/v1/chat/ws` without ForwardAuth; every other
+    chat route stays behind it. Presence is a tenant-scoped Redis hash refreshed by socket activity;
+    fan-out, typing and presence use Redis Pub/Sub so instances share one stream. Message writes
+    stay on HTTP; the socket carries live updates, typing and presence.
+- **Consequences**: `chat_channels`, `chat_messages`, `chat_reads` + migration `chat0001` with RLS;
+  chat service gains Alembic, JWKS auth, Redis and a Team client; the gateway gains the WS
+  allow-list route. Deferred: DMs, message attachments, read receipts beyond last-read, mention
+  notifications/email, message search, and WebSocket fan-out load testing (`P2-T15`).
+
 ---
 
 ## Decision Log Summary
@@ -680,6 +712,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 027 | Notification delivery in IAM until a service is justified | Accepted | Phase 2 |
 | 028 | GitHub linking via repository webhooks | Accepted | Phase 2 |
 | 029 | API keys exchange for tokens; webhooks delivered from IAM | Accepted | Phase 2 |
+| 030 | Team-scoped chat with ticket-authenticated WebSocket | Accepted | Phase 2 |
 
 ## Change Log
 

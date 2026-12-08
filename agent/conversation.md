@@ -2639,3 +2639,40 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   operational items; public sign-ups remain blocked on the legal track.
 
 - OpenCade
+
+# AI Message: 20261208114104
+
+## Chat delivered - P2-T01…T04
+
+- Decision (ADR-030): chat is **team-scoped**. `chat_channels` carries `team_id` (optional
+  `project_id`); membership is resolved from the Team internal API with a 30 s cache and a
+  fail-closed lookup (503 if it cannot be checked), never from a client claim. `chat:channel:manage`
+  holders may read tenant channels for moderation but must be a member to post. DMs are deferred.
+- Chat service (`c1c9f89`, PR #3): initial `chat0001` migration with tenant RLS for
+  `chat_channels`, `chat_messages`, `chat_reads`; channel CRUD; cursor history; sends with
+  `@[Name](uuid)` mention parsing plus explicit ids and per-channel `client_id` idempotency; author
+  edits inside a 15-minute window; moderator soft delete (tombstone, no body); per-user Redis rate
+  limit (429 + Retry-After, fail-open); read state and unread counts. Live chat uses a single-use
+  Redis ticket (`POST /chat/tickets`, `GET /chat/ws?ticket=`) with presence, typing and message
+  fan-out over Redis Pub/Sub and a tenant-scoped presence hash. 13 tests, ruff/mypy clean.
+- IAM (`2e0fd58`, PR #27): `chat:channel:view/manage`, `chat:message:send/moderate` in the
+  catalogue and system roles (VIEWER read; MEMBER send; LEAD/MANAGER manage + moderate).
+- Gateway (`6ade2e9`): only `/api/v1/chat/ws` bypasses ForwardAuth (per-IP rate-limited); all other
+  chat routes stay authenticated.
+- Web (`26ae63c`): `/chat` screen with a channel rail, unread badges, presence/typing, cursor
+  history, composer and inline channel creation; BFF routes; nav entry. Fixed the CSP
+  `connect-src` to allow `ws://localhost:8000` so the browser socket connects.
+- Verified: 29/29 live assertions pass - team metadata chain, channel creation/permissions,
+  non-member 404s, send/idempotency, unread/read, history, edit rules, moderator delete tombstone,
+  two live sockets receiving a message and typing, invalid ticket refusal, rate limit, archive
+  rejection. A Playwright journey signs in as owner and member in two contexts: the member receives
+  the owner's message live. Web typecheck/lint/build green; task/team untouched.
+- Docs: ADR-030, API_SPEC §2.9 (routes, WS protocol, chat error codes), DATA_MODEL §9, SECURITY
+  §3.10, UI/UX S-34 + IA, ARCHITECTURE, DEVELOPMENT_PLAN P2-T01…T04 ticked (P2 board 8/22),
+  MASTER_PLAN, CHANGELOG, CONTEXT.
+- Deferred: DMs, attachments, mention notifications, message search, and the `P2-T15` fan-out load
+  test (`P2-T05/T06` remain open).
+- Next: chat follow-ups, mobile (`P2-T08…T10`), notification preferences, or the public-launch
+  operational items; public sign-ups remain blocked on the legal track.
+
+- OpenCade

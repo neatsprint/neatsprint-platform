@@ -231,7 +231,7 @@ upload, store-lock and monitoring-stop defects.)*
 
 ### P2 — Collaboration (post-MVP)
 
-- [ ] Chat service: channels, messages, read state, WebSocket gateway
+- [x] Chat service: channels, messages, read state, WebSocket gateway (`P2-T01…T04`, ADR-030)
 - [ ] Presence from desktop heartbeat, client-type icons
 - [ ] Daily scrum flow
 - [x] Notification service: in-app, email, push tokens (delivered in IAM under ADR-027, `P2-T07`;
@@ -244,8 +244,9 @@ upload, store-lock and monitoring-stop defects.)*
 
 **P2 kickoff checklist**
 
-- [ ] Finalize chat schema and channel/team binding ADR
-- [ ] Add chat/presence/notification event contracts
+- [x] Finalize chat schema and channel/team binding ADR (ADR-030)
+- [ ] Add chat/presence/notification event contracts - chat live fan-out uses Redis Pub/Sub in
+  `P2-T01…T04`; durable chat event contracts remain open
 - [ ] Extract notification service and push token registry — **deferred** per ADR-027 (the push
   registry shipped in IAM with `P2-T07`; extraction waits for mobile push/volume)
 - [ ] Scaffold Expo mobile with auth, assigned work and offline queue

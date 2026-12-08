@@ -326,6 +326,10 @@ services:
       JWKS_URL: http://neatsprint-iam:8000/api/v1/auth/.well-known/jwks.json
       JWT_ISSUER: ${JWT_ISSUER:-neatsprint-iam}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
+      BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
+      SERVICE_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
+      TEAM_INTERNAL_URL: http://neatsprint-team:8000
+      RUN_MIGRATIONS: "true"
     ports:
       - "${CHAT_PORT:-8007}:8000"
     healthcheck: *healthcheck

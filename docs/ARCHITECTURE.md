@@ -452,6 +452,12 @@ endpoints; a worker signs the payload with the endpoint's sealed HMAC secret, re
 and records the delivery log. Outbound delivery is the only place tenant data leaves the platform,
 guarded by an SSRF check and explicit endpoint permissions.
 
+**Chat (ADR-030).** The chat service owns channels, messages and read state in `db_chat`; team
+membership is resolved from the Team service and cached briefly. Message writes stay on HTTP for
+idempotency and rate limits, while a ticket-authenticated WebSocket carries live messages, typing
+and presence. Redis Pub/Sub fans out per channel and a tenant-scoped presence hash is refreshed by
+socket activity, so any chat instance serves any subscriber.
+
 ---
 
 ## 11. Data Architecture

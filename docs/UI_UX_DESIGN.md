@@ -150,6 +150,7 @@ NeatSprint (web)
 │   ├── Project → Board       /projects/:id/board
 │   ├── Project → Planning    /projects/:id/planning
 │   ├── Project → Settings    /projects/:id/settings
+│   ├── Chat                  /chat
 │   └── Item drawer           (overlay, deep-linkable)
 ├── My work
 │   ├── Timesheet             /timesheet
@@ -483,8 +484,7 @@ Each screen lists its purpose, primary action, key components, permissions and s
 
 - Token swatches, typography scale, component gallery, states. Not linked in production nav.
 
-### S-29 Integrations (admin) - *ADR-029*
-
+### S-33 Integrations (admin) - *ADR-029*
 - **API keys**: table (name, prefix, scope count, status, last used) with **New API key**; the create
   drawer picks scopes from the caller's own permissions and shows the plaintext **once** with copy.
   Revoke asks for confirmation and notes the 15-minute token window.
@@ -504,8 +504,7 @@ Each screen lists its purpose, primary action, key components, permissions and s
 - `Ctrl/⌘ K`: navigate, create item, start/stop timer, open my screenshots.
 - Fuzzy search, grouped results, keyboard-only operation.
 
-### S-31 Desktop device link (`/device`) — *ADR-021*
-
+### S-31 Desktop device link (`/device`) - *ADR-021*
 - **Purpose**: let a user signed in on the web (including Google-only accounts) approve a desktop
   agent sign-in request.
 - **Unauthenticated entry**: visiting `/device?code=K7NP-4Q9M` while signed out redirects to
@@ -555,6 +554,20 @@ Each screen lists its purpose, primary action, key components, permissions and s
   working immediately.
 - **Copy**: heading "Security"; sub "Protect your account with an authenticator app…". No secret is
   ever shown again after confirmation.
+
+### S-34 Chat (`/chat`) - *ADR-030*
+
+- **Layout**: channel rail (name, unread badge, online count) and a message pane with header,
+  scrollable history, typing line and composer.
+- **Channels**: team-scoped; the rail lists only channels the user's teams own, plus all tenant
+  channels for `chat:channel:manage` holders. Managers get an inline **New channel** form (name +
+  team select).
+- **Messages**: author name, time, edited marker; own messages are tinted. Deleted messages show
+  "Message deleted". History loads older pages with **Load earlier messages**.
+- **Live**: messages, edits, deletions and typing arrive over the ticket WebSocket; a "N online"
+  indicator reflects presence. Failed sends show an inline error and keep the draft.
+- **States**: no channels; empty channel ("No messages yet. Say hello."); offline pill when the
+  socket cannot connect; permission-limited composer for users without `chat:message:send`.
 
 ---
 

@@ -61,6 +61,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: chat service (`P2-T01…T04`, ADR-030). Team-scoped channels with
+  unread counts, cursor message history, sends with `@[Name](uuid)` mentions and `client_id`
+  idempotency, author edits inside a window, moderator soft delete, per-user Redis rate limits and
+  read state. Live chat uses a single-use ticket (`POST /chat/tickets`) and a WebSocket at
+  `/api/v1/chat/ws` with presence and typing over Redis Pub/Sub; message writes stay on HTTP.
+  Adds `/chat` to the web app with a channel rail, live updates and channel creation. Verified with
+  29 live assertions (including two live sockets) and a two-user Playwright journey; chat 13 tests.
 - 2026-12-08 - **Unreleased**: public API keys and outbound webhooks (`P2-T14`, ADR-029). Tenants can
   create scoped API keys (hashed at rest, shown once) and exchange them at
   `POST /auth/api-key/exchange` for 15-minute access tokens; scopes are permission codes limited to
