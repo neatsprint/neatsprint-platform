@@ -225,6 +225,8 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | GET | `/iam/notifications` | My notifications and unread count | signed-in user |
 | POST | `/iam/notifications/{id}/read` | Mark one notification read | owner of the notification |
 | POST | `/iam/notifications/read-all` | Mark all my notifications read | signed-in user |
+| GET | `/iam/me/notification-preferences` | My per-type channel preferences | signed-in user |
+| PUT | `/iam/me/notification-preferences/{type}` | Update in-app/email for one type | signed-in user |
 | GET | `/iam/me/push-tokens` | My push destinations (no bearer value) | signed-in user |
 | POST | `/iam/me/push-tokens` | Register or refresh a push token | signed-in user |
 | DELETE | `/iam/me/push-tokens/{id}` | Remove one of my push tokens | signed-in user |
@@ -255,6 +257,13 @@ In-app notifications are created from domain events by the IAM consumer. `item.a
 a digest-safe email (subject `"N items assigned to you"`) with the item key/title, the project name
 and an absolute link; there are no tracking pixels or per-recipient tokens. Email failures are
 logged and never fail the event consumer; duplicates are skipped by `source_event_id`.
+
+**Preferences (ADR-032).** `GET /iam/me/notification-preferences` returns every catalogue type with
+its effective `in_app`/`email` values; `PUT /iam/me/notification-preferences/{type}` body
+`{ "in_app": true, "email": false }` stores an override. A missing row means the type defaults.
+The consumer checks both channels independently before creating the in-app row or sending email.
+Security email (password reset, invitations, device-link approval) bypasses these preferences, and
+push is governed by mobile device enrollment.
 
 `POST /iam/me/push-tokens` body `{ "token": "…", "provider": "FCM" | "APNS" | "WEB",
 "platform": "ANDROID" | "IOS" | "WEB", "device_name": "…" }` registers or refreshes a destination

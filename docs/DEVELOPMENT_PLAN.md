@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 9 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T04, P2-T16) |
+| P2 Collaboration | 22 | 10 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T04, P2-T16, P2-T17) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -957,7 +957,13 @@ Kept here so the design does not accidentally preclude it.
   others' messages and a **Reports (n)** queue for `chat:message:moderate` holders with Delete /
   Dismiss. Verified with 27 live assertions and a two-user Playwright journey (member reports,
   moderator deletes, member sees the tombstone live); chat 14 tests.
-- [ ] **P2-T17** Notification preferences UI.
+- [x] **P2-T17** Notification preferences UI.
+  **Done 2026-12-08** (ADR-032): IAM stores per-user, per-type `in_app`/`email` overrides
+  (`iamnotifpref0001` + RLS) with catalogue defaults and `GET/PUT
+  /iam/me/notification-preferences`; the assignment consumer honours both channels independently
+  and security email bypasses preferences. `/me/notifications` adds immediate-save toggles. Verified
+  with 18 live assertions (email off keeps in-app, both off stores/sends nothing, restore brings both
+  back, unknown type 422) and a Playwright save/reload journey; IAM 85 tests.
 - [ ] **P2-T18** Docs: chat, mobile, integrations.
 - [ ] **P2-T19** Security review of WebSocket auth and mobile storage.
 - [ ] **P2-T20** App Store / Play Store submissions.

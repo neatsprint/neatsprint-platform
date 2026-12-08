@@ -76,6 +76,7 @@ erDiagram
 | `role_permissions` | `role_id`, `permission_code` | PK pair |
 | `user_roles` | `user_id`, `role_id`, `assigned_by`, `assigned_at` | PK pair |
 | `push_tokens` | `tenant_id`, `user_id`, `token`, `provider` (`FCM`/`APNS`/`WEB`), `platform`, `device_name`, `last_seen_at` | push destinations (`P2-T07`); `UNIQUE (user_id, token)`; the bearer token is never returned |
+| `notification_preferences` | `tenant_id`, `user_id`, `type`, `in_app`, `email`, `updated_at`; PK `(user_id, type)` | per-user overrides (`P2-T17`); missing rows use catalogue defaults; RLS |
 | `api_keys` | `tenant_id`, `owner_id`, `name`, `key_hash`, `prefix`, `scopes text[]`, `last_used_at`, `expires_at`, `revoked_at` | public API keys (`P2-T14`); SHA-256 hash only, `UNIQUE (key_hash)`, plaintext shown once |
 | `webhook_endpoints` | `tenant_id`, `name`, `url`, `description`, `event_types text[]`, `secret_ciphertext bytea`, `secret_nonce bytea`, `active` | outbound webhooks (`P2-T14`); HMAC secret sealed with AES-256-GCM and shown once |
 | `webhook_deliveries` | `tenant_id`, `endpoint_id`, `event_id`, `event_type`, `payload jsonb`, `status`, `attempts`, `next_attempt_at`, `response_status`, `last_error`, `delivered_at` | `UNIQUE (endpoint_id, event_id)`; retry log for outbound delivery |

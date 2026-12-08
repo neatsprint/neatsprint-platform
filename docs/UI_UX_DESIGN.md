@@ -157,6 +157,7 @@ NeatSprint (web)
 │   ├── My screenshots        /me/screenshots
 │   ├── Transparency log      /me/transparency
 │   ├── Privacy & data        /me/privacy
+│   ├── Notifications         /me/notifications
 │   └── Security & MFA        /me/security
 ├── Team
 │   ├── Teams                 /teams            (member cards inline)
@@ -556,7 +557,6 @@ Each screen lists its purpose, primary action, key components, permissions and s
   ever shown again after confirmation.
 
 ### S-34 Chat (`/chat`) - *ADR-030*
-
 - **Layout**: channel rail (name, unread badge, online count) and a message pane with header,
   scrollable history, typing line and composer.
 - **Channels**: team-scoped; the rail lists only channels the user's teams own, plus all tenant
@@ -570,6 +570,16 @@ Each screen lists its purpose, primary action, key components, permissions and s
   **Reports (n)** button opening the queue, with **Delete message** and **Dismiss** actions.
 - **States**: no channels; empty channel ("No messages yet. Say hello."); offline pill when the
   socket cannot connect; permission-limited composer for users without `chat:message:send`.
+
+### S-35 Notification preferences (`/me/notifications`) - *ADR-032*
+
+- **Layout**: one card listing each configurable notification type with a label, description and
+  **In-app** / **Email** checkboxes. Each toggle saves immediately with a spinner; failures revert
+  the checkbox and show an inline error.
+- **Copy guard**: "Security email (password resets, invitations and new device approvals) is always
+  sent and cannot be turned off here." and "Push notifications arrive when you sign in to the
+  mobile app."
+- **States**: no configurable types yet; saved toast names the type.
 
 ---
 

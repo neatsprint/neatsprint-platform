@@ -704,6 +704,32 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   auto-flagging thresholds, appeals, reporter anonymity, notification to the author, report export,
   and a retention/erasure policy for report detail.
 
+## ADR-032 - Notification preferences are per-user overrides, not a delivery engine
+
+- **Status**: Accepted (2026-12-08)
+- **Date**: 2026-12-08
+- **Context**: `P2-T07` delivers in-app notifications and assignment email. Users need control over
+  those channels (`P2-T17`), but security mail (password reset, invitations, device-link approval)
+  must never be silenceable, and push sending does not exist until the mobile clients land.
+- **Decision**:
+  - `notification_preferences` stores **explicit per-user, per-type overrides** for `in_app` and
+    `email`; a missing row means the type's catalogue defaults. New types can ship without a data
+    migration.
+  - The catalogue currently lists only implemented types (`ITEM_ASSIGNED`); reserved types are added
+    when their producer ships.
+  - `GET/PUT /iam/me/notification-preferences` is self-service (authenticated, no extra
+    permission); unknown types are rejected.
+  - The `item.assigned` consumer checks the assignee's preferences before creating the in-app row
+    and before sending email, independently. When both are off, nothing is stored or sent. The
+    in-app row remains the idempotency ledger for duplicate events; with in-app off, email is
+    at-least-once (the usual stream contract).
+  - Security mail bypasses preferences; push delivery is governed by device enrollment (`P2-T10`)
+    and is not exposed here.
+- **Consequences**: `notification_preferences` + migration `iamnotifpref0001` with RLS; preference
+  endpoints; `/me/notifications` UI. No new permission and no changes to gateway or other services.
+  Deferred: per-project muting, quiet hours/digest scheduling, push preferences and a preferences
+  audit trail.
+
 ---
 
 ## Decision Log Summary
@@ -741,6 +767,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 029 | API keys exchange for tokens; webhooks delivered from IAM | Accepted | Phase 2 |
 | 030 | Team-scoped chat with ticket-authenticated WebSocket | Accepted | Phase 2 |
 | 031 | Chat moderation uses a moderator-only report queue | Accepted | Phase 2 |
+| 032 | Notification preferences are per-user overrides | Accepted | Phase 2 |
 
 ## Change Log
 

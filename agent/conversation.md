@@ -2709,3 +2709,31 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   (`P2-T08…T10`), or the public-launch operational items; public sign-ups remain blocked on legal.
 
 - OpenCade
+
+# AI Message: 20261208124128
+
+## P2-T17 delivered - notification preferences
+
+- Decision (ADR-032): preferences are **per-user overrides**, not a delivery engine.
+  `notification_preferences` stores `in_app`/`email` per type; a missing row uses catalogue defaults,
+  so new types need no data migration. Only implemented types are listed (`ITEM_ASSIGNED`).
+  Security email — password reset, invitations, device-link approval — bypasses preferences and
+  cannot be silenced. Push remains governed by mobile device enrollment.
+- IAM (`d145292`, PR #28): migration `iamnotifpref0001` with RLS; `GET
+  /iam/me/notification-preferences` and `PUT /iam/me/notification-preferences/{type}` (self-service,
+  unknown type 422); catalogue + `resolve`/`effective` helpers; the `item.assigned` consumer checks
+  in-app and email independently and stores nothing when both are off. 85 tests.
+- Web (`c415d06`): `/me/notifications` with immediate-save In-app/Email toggles, revert on failure,
+  and copy guards for security mail/push; nav entry.
+- Verified: 18/18 live assertions - defaults, email-off keeps in-app and sends no email, both off
+  stores and sends nothing, restoring brings both back, unknown type 422. Playwright toggles email
+  off, reloads, confirms persistence and restores it. Web typecheck/lint/build green; test
+  notifications/preferences cleaned up.
+- Docs: ADR-032, API_SPEC §2.2.1 + IAM table, DATA_MODEL, SECURITY §3.11, UI/UX S-35 + IA,
+  DEVELOPMENT_PLAN P2-T17 ticked (P2 board 10/22), CHANGELOG, CONTEXT.
+- Deferred: per-project muting, quiet hours/digests, push preferences, and a preferences audit trail.
+  `P2-T15` fan-out load test and `P2-T05/T06` remain open.
+- Next: chat follow-ups, mobile (`P2-T08…T10`), or the public-launch operational items; public
+  sign-ups remain blocked on legal.
+
+- OpenCade

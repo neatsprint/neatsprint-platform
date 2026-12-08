@@ -284,6 +284,16 @@ auto-resolves sibling reports; `DISMISS` retains the message. Report rows are ke
 accountability, never exposed in message history, and the author is not automatically told who
 reported them.
 
+### 3.11 Notification preferences - *ADR-032*
+
+Preferences control only work notifications, stored as explicit per-user overrides and readable only
+by their owner (`GET/PUT /iam/me/notification-preferences`, RLS-scoped). Security email — password
+resets, invitations and device-link approvals — bypasses preferences and cannot be disabled, so an
+attacker with a session cannot silence account-recovery mail. The consumer checks `in_app` and
+`email` independently and stores nothing when both are off. Preferences are not push permission:
+push delivery requires a registered mobile device (`P2-T10`). The API rejects unknown types instead
+of silently accepting typos.
+
 ---
 
 ## 4. Authorisation

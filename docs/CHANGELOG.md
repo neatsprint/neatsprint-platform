@@ -61,6 +61,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: notification preferences (`P2-T17`, ADR-032). Users choose in-app and
+  email per notification type at `/me/notifications`; IAM stores explicit overrides with catalogue
+  defaults (`notification_preferences`, `iamnotifpref0001` + RLS) and the assignment consumer honours
+  each channel independently. Security email (resets, invitations, device approvals) cannot be
+  disabled. Verified with 18 live assertions and a Playwright save/reload journey; IAM 85 tests.
 - 2026-12-08 - **Unreleased**: chat moderation (`P2-T16`, ADR-031). Members can report another
   member's message (reason + optional detail, one report per reporter); moderators get a
   tenant-wide queue and open count, then delete the message (soft delete, live tombstone, sibling
