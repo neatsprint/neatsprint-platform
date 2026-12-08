@@ -283,23 +283,25 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | GET | `/tasks/backlog/{id}/history` | Change history | `task:item:view` |
 | GET | `/tasks/backlog/{id}/comments` | Comments | `task:item:view` |
 | POST | `/tasks/backlog/{id}/comments` | Add comment | `task:item:comment` |
+| PATCH | `/tasks/comments/{commentId}` | Edit a comment | author or `task:item:moderate` |
+| DELETE | `/tasks/comments/{commentId}` | Soft-delete a comment | author or `task:item:moderate` |
 | GET | `/tasks/backlog/{id}/attachments` | List attachments | `task:item:view` |
 | POST | `/tasks/backlog/{id}/attachments/presign` | Presign upload | `task:item:edit` |
 | POST | `/tasks/backlog/{id}/attachments` | Confirm the uploaded attachment | `task:item:edit` |
 | GET | `/tasks/attachments/{attachmentId}/url` | Download link | `task:item:view` |
 | GET | `/tasks/sprints?project_id=` | List sprints | `task:sprint:view` |
 | POST | `/tasks/sprints` | Create sprint | `task:sprint:manage` |
+| PATCH | `/tasks/sprints/{id}` | Update name, goal or dates | `task:sprint:manage` |
 | GET | `/tasks/sprints/{id}/items` | Items committed to a sprint | `task:sprint:view` |
 | POST | `/tasks/sprints/{id}/start` | Start | `task:sprint:manage` |
 | POST | `/tasks/sprints/{id}/complete` | Complete + carry-over | `task:sprint:manage` |
 | POST | `/tasks/sprints/{id}/items` | Add items to sprint | `task:sprint:manage` |
 | DELETE | `/tasks/sprints/{id}/items/{itemId}` | Remove item | `task:sprint:manage` |
 
-**Not yet implemented (contract gaps).** The v1 catalogue listed `PATCH /tasks/sprints/{id}` (rename/
-goal/date edits), `PATCH` and `DELETE /tasks/comments/{id}` (comment edit/soft delete), and
-`GET /tasks/sync?since=` (desktop task delta). None are routed in the service; the desktop pulls via
-`/tasks/projects` and the project backlog. They are tracked in `PRE_PHASE2_CLOSEOUT.md` rather than
-silently removed from the backlog.
+**Contract gaps.** Sprint editing and comment edit/soft-delete are implemented (2026-12-08). The
+remaining v1 gap is `GET /tasks/sync?since=` (desktop task delta); the agent pulls `/tasks/projects`
+and each project backlog instead. It is tracked in `PRE_PHASE2_CLOSEOUT.md` §6. Comment edits set
+`edited_at`; the list payload now returns it.
 
 **Project visibility.** A project with no linked teams is visible to every tenant member. When
 teams are linked, only members of a linked team may list or open it; holders of
@@ -925,9 +927,10 @@ Retries: 5 attempts with exponential backoff; delivery log exposed in the admin 
   - **Payload examples (§3.4, §3.5)**: §3.4 now lists the actual multipart fields (`session_id`,
     `device_id`, `captured_at`, `width`, `height`, `display_index`, `file`); §3.5 shows
     `total_seconds` and `rows: [{ key, seconds }]`.
-  - **Gaps surfaced**: the v1 catalogue listed `PATCH /tasks/sprints/{id}`, comment edit/delete and
-    `GET /tasks/sync?since=`; none are routed. They are recorded as follow-ups in
-    `PRE_PHASE2_CLOSEOUT.md` rather than left in the catalogue. **Done 2026-12-07**.
+  - **Gaps surfaced**: the v1 catalogue listed sprint edit, comment edit/delete and
+    `GET /tasks/sync?since=`. Sprint edit and comment edit/delete were implemented on 2026-12-08
+    (this follow-up); the task delta remains open in `PRE_PHASE2_CLOSEOUT.md` §6.
+    **Done 2026-12-07; gaps closed 2026-12-08.**
 - [x] **IMP-API-02 (Idempotency-Key enforcement — §1.5)**: Implement server-side `Idempotency-Key`
   storage in Redis (24 h TTL) for `POST /tasks/backlog`, `PATCH /tasks/backlog/{id}`,
   `POST /work/start`, `POST /work/stop`, and `POST /reports/exports`, returning

@@ -92,15 +92,15 @@ known ADR-024 gap and exercises the full stack before the larger chat/mobile wor
 ## 6. API contract gaps (from `IMP-API-01`)
 
 The endpoint-catalogue reconciliation (2026-12-07) found these routes in the v1 specification or M2
-acceptance text but **not routed** in the services. The catalogue now matches reality; decide
-whether to implement or formally defer each before claiming M2 is fully closed at API level:
+acceptance text but **not routed** in the services. Sprint editing and comment edit/delete were
+implemented on 2026-12-08; the remaining two have working workarounds.
 
-| Gap | Acceptance reference | Current workaround |
+| Gap | Acceptance reference | Status |
 | :--- | :--- | :--- |
-| `PATCH /tasks/sprints/{id}` (rename, goal, dates) | `M2-T10` sprint CRUD | Sprints are created with their details; edits are not exposed |
-| `PATCH` / `DELETE /tasks/comments/{id}` | `M2-T08` comment edit/delete | Comments can be added and read only |
-| `GET /tasks/sync?since=` (task delta) | desktop task cache | The agent pulls `/tasks/projects` and each project backlog |
-| `GET /reports/exports/{id}` (single job status) | export centre | Clients poll `GET /reports/exports` |
+| `PATCH /tasks/sprints/{id}` (rename, goal, dates) | `M2-T10` sprint CRUD | **Closed 2026-12-08** — task `a3fa699`, web `05a8a3d` |
+| `PATCH` / `DELETE /tasks/comments/{id}` | `M2-T08` comment edit/delete | **Closed 2026-12-08** — task `a3fa699`, web `05a8a3d`; edits set `edited_at` |
+| `GET /tasks/sync?since=` (task delta) | desktop task cache | Open — the agent pulls `/tasks/projects` and each project backlog |
+| `GET /reports/exports/{id}` (single job status) | export centre | Open — clients poll `GET /reports/exports` |
 
-These are small, contained follow-ups; the first two are the only ones that affect a stated M2
-acceptance criterion.
+The two closed gaps are verified by 18 live API assertions (author/moderator permissions, edited_at,
+soft delete, sprint edit/restore, invalid date range) and a Playwright drawer journey.

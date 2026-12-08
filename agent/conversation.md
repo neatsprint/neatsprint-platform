@@ -2473,3 +2473,29 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   the comment edit/delete and sprint edit gaps closed first.
 
 - OpenCade
+
+# AI Message: 20261208082228
+
+## M2 contract gaps closed - sprint edit and comment edit/delete
+
+- Task (`a3fa699`): added `PATCH /tasks/sprints/{id}` (name, goal, dates; `task:sprint:manage`,
+  validates the date range) and `PATCH`/`DELETE /tasks/comments/{id}` (author or
+  `task:item:moderate`, soft delete, `edited_at`), and the comment list payload now includes
+  `edited_at`/`item_id`.
+- Web (`05a8a3d`): Planning has an **Edit sprint** form wired to the new endpoint; the board item
+  drawer lets the author or a moderator edit a comment inline and delete it behind the standard
+  confirm dialog; new BFF routes `PATCH /api/session/sprints/[id]` and
+  `PATCH|DELETE /api/session/items/[id]/comments/[commentId]`.
+- Verified: task 38 tests pass (ruff/mypy clean), web typecheck/lint (0 errors)/69 tests/build pass,
+  18 live API assertions pass (author/moderator permissions, edited_at, soft delete, sprint
+  edit/restore, invalid date range) and a Playwright drawer journey passes (post → edit → delete).
+  The seeded sprint was restored; the test comment was deleted.
+- Docs: API_SPEC §2.4 now lists the routes and only the task-delta gap remains; IMP-API-01 records
+  the closure; PRE_PHASE2_CLOSEOUT §6 marks the two M2 gaps closed and keeps the task-delta and
+  export-status gaps (both have workarounds); CHANGELOG updated.
+- Remaining open gaps: `GET /tasks/sync?since=` (desktop task delta) and
+  `GET /reports/exports/{id}` (single export status).
+- Next: confirm v1.0 UAT/legal evidence, then Phase 2 (`P2-T23`), or close the two remaining gaps
+  if you prefer.
+
+- OpenCade

@@ -55,6 +55,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: closed the two M2 API gaps surfaced by `IMP-API-01` (task `a3fa699`,
+  web `05a8a3d`). Planning now has an **Edit sprint** form for name, goal and dates
+  (`PATCH /tasks/sprints/{id}`, `task:sprint:manage`), and the board drawer lets the author — or a
+  holder of `task:item:moderate` — edit or soft-delete a comment
+  (`PATCH`/`DELETE /tasks/comments/{id}`); edits record `edited_at` and the comment list returns it.
+  Verified with 18 live API assertions and a Playwright drawer journey.
 - 2026-12-07 - **Unreleased**: account-level TOTP multi-factor authentication (`IMP-T22`, ADR-026).
   `OWNER`/`ADMIN` are required by default (`MFA_REQUIRED_ROLES`); any user may opt in from the new
   `/me/security` page with a QR code and manual key. Password and Google sign-in return a 5-minute
