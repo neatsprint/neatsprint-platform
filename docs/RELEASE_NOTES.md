@@ -1,5 +1,34 @@
 # Release Notes
 
+## Unreleased — post-v1.0.8 hardening
+
+> Status: merged on `main`, not yet tagged. Suggested next tag: `v1.0.9` (or `v1.1.0`).
+
+### Added
+
+- Idle time accounting (ADR-022) and per-segment idle review/approval with effective time
+  (ADR-025): `work:idle:review`, owner notes, approve/reject/reset, tracked-vs-effective totals.
+- Account-level TOTP MFA for `OWNER`/`ADMIN` with single-use recovery codes and an audited admin
+  reset (ADR-026); two-step web login and `/me/security`.
+- Sprint detail editing (name, goal, dates) and comment edit/soft-delete (author or
+  `task:item:moderate`).
+- Web feedback/flow batches (`IMP-T15`/`IMP-T19`), trust/privacy polish (`IMP-T16`), admin usability
+  (`IMP-T17`) and the desktop daily loop (`IMP-T18`).
+
+### Changed
+
+- Approved idle segments lock their owner note until a supervisor resets them to pending.
+- The manager idle-review permission and the earlier MANAGER `monitor:*` regression are reconciled.
+- The API catalogue and IA route map are reconciled with the implementation.
+
+### Verification
+
+- IAM 66, Task 38, Worklog 26 and Web 69 tests pass; ruff, mypy, typecheck and the production build
+  are green; service CI is green.
+- Live: 28 idle-review assertions, 21 MFA assertions and 18 M2-gap assertions; Playwright covers
+  login, idle approval/lock, and comment edit/delete.
+- This section supersedes the v1.0.0 "desktop deferred" and "72-hour window pending" limitations.
+
 ## v1.0.8 - 2026-11-28
 
 > Google sign-in now reports the real reason a sign-in fails.

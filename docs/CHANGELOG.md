@@ -18,6 +18,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-08 - **Unreleased**: release-readiness review (`docs/RELEASE_READINESS_REVIEW.md`). UAT is
+  confirmed 10/10 PASS (the desktop waiver is resolved and the 72-hour window closed); the
+  post-v1.0.8 hardening is still untagged and now has an Unreleased release-note section. Public
+  cloud sign-ups remain **blocked on legal**: all `legal/` documents are counsel-review drafts with
+  entity/region/subprocessor placeholders, an EULA is missing, and the monitoring disclosure needs
+  local-law adaptation. Phase 2 can start in parallel; public launch waits for counsel.
 - 2026-12-07 - **Unreleased**: documentation reconciliation (`IMP-API-01`, `IMP-UX-05`). The API
   catalogue now matches the routed task/report endpoints (search, saved views, attachment
   presign/confirm/url, sprint items, projection/immediate export/download; completion requires

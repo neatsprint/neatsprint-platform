@@ -79,13 +79,17 @@ Explicitly out of the IMP-T21 slice; none are required for MVP:
 Before `P2-T01` starts:
 
 - [x] Decide `IMP-SCP-04`: TOTP MFA is implemented per ADR-026 (`IMP-T22`).
-- [ ] Confirm the MVP `v1.0` release/UAT evidence in `docs/RELEASE_NOTES.md`.
-- [ ] Complete the external legal-counsel review of `legal/`.
+- [x] Confirm the MVP `v1.0` release/UAT evidence: `docs/RELEASE_READINESS_REVIEW.md` — UAT 10/10
+  PASS (desktop waiver resolved), 72-hour window closed. Release hygiene action: tag/note the
+  post-v1.0.8 hardening.
+- [ ] Complete the external legal-counsel review of `legal/` — **blocked on Laksiri + counsel**
+  (`RELEASE_READINESS_REVIEW.md` §3: placeholders, subprocessors, EULA, monitoring disclosure).
 - [ ] Agree the Phase 2 scope and resourcing (chat, notifications, mobile, GitHub, public API).
-- [ ] Optionally clear `IMP-API-01` and `IMP-UX-05` first.
+- [x] Clear `IMP-API-01` and `IMP-UX-05` (done; the two M2-affecting gaps closed 2026-12-08).
 
 The recommended first Phase 2 slice is **`P2-T23`** (admin user-maintenance UI) because it closes a
-known ADR-024 gap and exercises the full stack before the larger chat/mobile work.
+known ADR-024 gap and exercises the full stack before the larger chat/mobile work. Phase 2 can start
+in parallel with the legal track; public cloud sign-ups stay closed until the legal review lands.
 
 ---
 

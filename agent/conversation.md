@@ -2499,3 +2499,28 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   if you prefer.
 
 - OpenCade
+
+# AI Message: 20261208083141
+
+## Release readiness reviewed - UAT passes, public launch blocked on legal
+
+- `docs/RELEASE_READINESS_REVIEW.md` records the audit.
+- UAT (SCOPE §8): all ten items PASS. `UAT.md` is signed off; item 4 (4-hour offline desktop)
+  passed on 2026-11-30 and the ADR-019 waiver no longer applies; the 72-hour window closed cleanly
+  (`HEALTH_WINDOW.md`, `M5-T26`). Engineering is ready for internal/beta.
+- Release state: latest tag is `v1.0.8` (2026-11-28); everything since (`IMP-T15…T22`, idle review,
+  MFA, M2 gap closures) is untagged. Added an **Unreleased** section to `RELEASE_NOTES.md`
+  summarising it; the next tag should be `v1.0.9` or `v1.1.0`.
+- Legal: **not ready for public cloud sign-ups.** All `legal/` documents are drafts marked
+  "counsel review required" and contain `[legal entity]`/`[region]` placeholders; the EULA is
+  missing; subprocessors are unnamed/unverified; the monitoring disclosure needs local employment
+  law adaptation. The web legal pages duplicate the drafts from `src/content/legal.ts`.
+- Other public-launch items (not beta blockers): base-image digest pinning, automated backups/PITR,
+  BFF CSRF Origin validation, audit-immutability/LC P tests, Loki/OTel and dead-letter metrics.
+- Verdict: Phase 2 can start in parallel, but public sign-ups stay closed until counsel sign-off.
+  Updated `PRE_PHASE2_CLOSEOUT.md` §5, `MASTER_PLAN.md` §13, `RELEASE_NOTES.md` and CHANGELOG.
+- Blocked: external legal review (Laksiri + counsel). No product code changed.
+- Next: start Phase 2 with `P2-T23`, or wait for the legal track and work the public-launch
+  operational items.
+
+- OpenCade

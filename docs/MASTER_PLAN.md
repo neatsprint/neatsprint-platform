@@ -423,8 +423,10 @@ remaining sequence is:
    `IMP-SCP-04` (TOTP MFA, ADR-026 / `IMP-T22`) are closed.
 2. **Documentation reconciliation**: clear the remaining "Required Improvements" checkboxes across
    the service docs (docs-only audit; `DEVELOPMENT_PLAN.md` stays the authoritative backlog).
-3. **Release evidence**: confirm MVP `v1.0` UAT evidence in `docs/RELEASE_NOTES.md` and complete the
-   external legal-counsel review of `legal/`.
+3. **Release evidence**: UAT confirmed in `docs/RELEASE_READINESS_REVIEW.md` (10/10 PASS, desktop
+   waiver resolved, 72-hour window closed); tag/note the post-v1.0.8 hardening. **Public launch is
+   blocked** on the external legal-counsel review of `legal/` (EULA, entity/region/subprocessor
+   placeholders, monitoring disclosure).
 4. **Start Phase 2 (Collaboration)** — `P2-T01…P2-T23` — after Laksiri approves scope and resourcing.
    The smallest first slice is `P2-T23` (admin user-maintenance UI).
 
