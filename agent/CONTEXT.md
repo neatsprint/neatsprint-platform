@@ -16,7 +16,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `cadc379` | brand mark, docs |
+| platform | `069a05e` | NS tile brand, docs |
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
