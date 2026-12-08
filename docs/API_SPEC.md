@@ -261,36 +261,45 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | :--- | :--- | :--- | :--- |
 | GET | `/tasks/projects` | List projects | `task:project:view` |
 | POST | `/tasks/projects` | Create project | `task:project:create` |
+| GET | `/tasks/search?q=` | Search visible projects and items | `task:item:view` |
 | GET | `/tasks/my-day` | Dashboard aggregate (projects, active sprints, assigned items, completions) | `task:item:view` |
 | GET | `/tasks/projects/{id}` | Project detail | `task:project:view` |
 | PATCH | `/tasks/projects/{id}` | Update | `task:project:edit` |
 | POST | `/tasks/projects/{id}/archive` | Archive | `task:project:archive` |
 | GET | `/tasks/projects/{id}/teams` | Project teams | `task:project:view` |
 | PUT | `/tasks/projects/{id}/teams` | Set teams | `task:project:edit` |
+| GET | `/tasks/projects/{id}/views` | My saved views (optional `view_type`) | `task:item:view` |
+| POST | `/tasks/projects/{id}/views` | Save a view | `task:item:view` |
+| DELETE | `/tasks/projects/{id}/views/{viewId}` | Delete my saved view | `task:item:view` |
 | GET | `/tasks/projects/{id}/backlog` | Backlog list | `task:item:view` |
 | GET | `/tasks/projects/{id}/board` | Board payload | `task:item:view` |
 | POST | `/tasks/backlog` | Create item | `task:item:create` |
 | GET | `/tasks/backlog/{id}` | Item detail | `task:item:view` |
 | PATCH | `/tasks/backlog/{id}` | Update item | `task:item:edit` |
+| DELETE | `/tasks/backlog/{id}` | Soft delete | `task:item:delete` |
 | POST | `/tasks/backlog/{id}/transition` | Status change | `task:item:transition` |
 | POST | `/tasks/backlog/{id}/assign` | Assign/unassign | `task:item:assign` |
 | POST | `/tasks/backlog/{id}/rank` | Reorder | `task:item:edit` |
-| DELETE | `/tasks/backlog/{id}` | Soft delete | `task:item:delete` |
 | GET | `/tasks/backlog/{id}/history` | Change history | `task:item:view` |
 | GET | `/tasks/backlog/{id}/comments` | Comments | `task:item:view` |
 | POST | `/tasks/backlog/{id}/comments` | Add comment | `task:item:comment` |
-| PATCH | `/tasks/comments/{id}` | Edit comment | own or `task:item:moderate` |
-| DELETE | `/tasks/comments/{id}` | Delete comment | own or `task:item:moderate` |
-| POST | `/tasks/attachments` | Presign upload | `task:item:edit` |
-| GET | `/tasks/attachments/{id}` | Download link | `task:item:view` |
-| GET | `/tasks/sprints` | List sprints | `task:sprint:view` |
+| GET | `/tasks/backlog/{id}/attachments` | List attachments | `task:item:view` |
+| POST | `/tasks/backlog/{id}/attachments/presign` | Presign upload | `task:item:edit` |
+| POST | `/tasks/backlog/{id}/attachments` | Confirm the uploaded attachment | `task:item:edit` |
+| GET | `/tasks/attachments/{attachmentId}/url` | Download link | `task:item:view` |
+| GET | `/tasks/sprints?project_id=` | List sprints | `task:sprint:view` |
 | POST | `/tasks/sprints` | Create sprint | `task:sprint:manage` |
-| PATCH | `/tasks/sprints/{id}` | Update | `task:sprint:manage` |
+| GET | `/tasks/sprints/{id}/items` | Items committed to a sprint | `task:sprint:view` |
 | POST | `/tasks/sprints/{id}/start` | Start | `task:sprint:manage` |
 | POST | `/tasks/sprints/{id}/complete` | Complete + carry-over | `task:sprint:manage` |
 | POST | `/tasks/sprints/{id}/items` | Add items to sprint | `task:sprint:manage` |
 | DELETE | `/tasks/sprints/{id}/items/{itemId}` | Remove item | `task:sprint:manage` |
-| GET | `/tasks/sync?since=` | Delta for desktop | `task:item:view` |
+
+**Not yet implemented (contract gaps).** The v1 catalogue listed `PATCH /tasks/sprints/{id}` (rename/
+goal/date edits), `PATCH` and `DELETE /tasks/comments/{id}` (comment edit/soft delete), and
+`GET /tasks/sync?since=` (desktop task delta). None are routed in the service; the desktop pulls via
+`/tasks/projects` and the project backlog. They are tracked in `PRE_PHASE2_CLOSEOUT.md` rather than
+silently removed from the backlog.
 
 **Project visibility.** A project with no linked teams is visible to every tenant member. When
 teams are linked, only members of a linked team may list or open it; holders of
@@ -417,14 +426,19 @@ DELETE /api/v1/monitor/screenshots/{id}
 | Method | Path | Purpose | P |
 | :--- | :--- | :--- | :--- |
 | GET | `/reports/time` | Time by project/user/team | `report:productivity:view` |
-| GET | `/reports/completion` | Created vs completed | `report:productivity:view` |
+| GET | `/reports/completion` | Created vs completed (agile permission) | `report:agile:view` |
 | GET | `/reports/velocity` | Velocity, last N sprints | `report:agile:view` |
 | GET | `/reports/burndown` | Sprint burndown | `report:agile:view` |
 | GET | `/reports/monitoring` | Activity + deletion summary | `report:monitoring:view` |
 | GET | `/reports/transparency` | Personal transparency | self |
-| POST | `/reports/exports` | Queue export | `report:export` |
-| GET | `/reports/exports/{id}` | Export status | `report:export` |
+| GET | `/reports/projection` | Projection health and lag | `report:audit:view` |
+| GET | `/reports/export` | Immediate CSV export | `report:export` |
+| POST | `/reports/exports` | Queue an export job (202) | `report:export` |
 | GET | `/reports/exports` | My export jobs | `report:export` |
+| GET | `/reports/exports/{id}/download` | Download a completed export | `report:export` |
+
+The v1 catalogue's `GET /reports/exports/{id}` (single-job status) is not routed; clients poll
+`GET /reports/exports` for the job list. Backfill is internal: `POST /internal/backfill` (§4).
 
 ### 2.9 Chat (P2) — `/api/v1/chat`
 
@@ -571,10 +585,18 @@ Idempotency-Key: 018f4a...
 POST /api/v1/monitor/screenshots
 Content-Type: multipart/form-data; boundary=...
 
+session_id=018f5a...
+device_id=018f5b...
+captured_at=2026-11-21T10:00:00Z
+width=2560
+height=1440
+display_index=0
 file=<binary>
-metadata={"session_id":"018f5a...","captured_at":"2026-11-21T10:00:00Z",
-          "display_index":0,"width":2560,"height":1440,"content_hash":"sha256:..."}
 ```
+
+`session_id`, `device_id`, `captured_at`, `width`, `height` and `file` are required; `display_index`
+defaults to 0. The server checks that the device belongs to the caller and that the monitoring
+session is `ACTIVE` or `STOPPED` (offline captures remain valid shortly after the stop).
 
 ```json
 {
@@ -590,20 +612,21 @@ metadata={"session_id":"018f5a...","captured_at":"2026-11-21T10:00:00Z",
 ### 3.5 Report query
 
 ```http
-GET /api/v1/reports/time?from=2026-11-01&to=2026-11-21&group_by=project&team_id=...
+GET /api/v1/reports/time?from=2026-11-01&to=2026-11-21&group_by=project&project_id=...
 ```
 
 ```json
 {
   "data": {
-    "totals": { "seconds": 184320, "entries": 412 },
-    "series": [
-      { "key": "AUTH", "label": "Authentication", "seconds": 64800 },
-      { "key": "BILL", "label": "Billing", "seconds": 40320 }
-    ],
-    "scope": "team"
-  },
-  "meta": { "generated_at": "2026-11-21T11:10:00Z", "cached": true }
+    "from": "2026-11-01",
+    "to": "2026-11-21",
+    "group_by": "project",
+    "total_seconds": 184320,
+    "rows": [
+      { "key": "018f...", "seconds": 64800 },
+      { "key": "018f...", "seconds": 40320 }
+    ]
+  }
 }
 ```
 
@@ -857,6 +880,7 @@ Service-to-service calls are authenticated with a service token (`aud=service:<n
 | Reports | Task | `GET /internal/projects/{id}` | Project names in exports |
 | Reports | Task | `GET /internal/items/{id}` | Item key/title in exports |
 | Reports | all | event stream only | Projections |
+| Operator / Reports | Reports | `POST /internal/backfill` | Rebuild projections from the event stream (service token) |
 | AI | all | public APIs with user token | On-behalf-of |
 
 Internal endpoints live under `/internal/*`, require service auth, are not exposed by Traefik, and
@@ -890,17 +914,20 @@ Retries: 5 attempts with exponential backoff; delivery log exposed in the admin 
 
 ## 7. Required Improvements (Post-v1.0.2 Review)
 
-- [ ] **IMP-API-01 (Reconcile endpoint catalogue with implemented routes)**:
-  - **Task (§2.4)**: Update attachment routes to `POST /tasks/backlog/{item_id}/attachments/presign`,
-    `POST /tasks/backlog/{item_id}/attachments`, and `GET /tasks/attachments/{attachment_id}/url`.
-    Add implemented routes `GET /tasks/search`, `GET /tasks/projects/{id}/views`,
-    `POST /tasks/projects/{id}/views`, `DELETE /tasks/projects/{id}/views/{view_id}`, and
-    `GET /tasks/sprints/{id}/items`.
-  - **Reports (§2.8)**: Add implemented routes `GET /reports/exports/{id}/download` and
-    `POST /reports/backfill`; note that `GET /reports/completion` requires `report:agile:view`.
-  - **Payload examples (§3.4, §3.5)**: Update §3.4 to show multipart form fields (`session_id`,
-    `device_id`, `captured_at`, `width`, `height`, `display_index`, `file`) and §3.5 to show
+- [x] **IMP-API-01 (Reconcile endpoint catalogue with implemented routes)**:
+  - **Task (§2.4)**: Updated attachment routes to `POST /tasks/backlog/{item_id}/attachments/presign`,
+    `POST /tasks/backlog/{item_id}/attachments`, and `GET /tasks/attachments/{attachment_id}/url`;
+    added `GET /tasks/search`, saved views (`GET`/`POST /tasks/projects/{id}/views`,
+    `DELETE .../views/{view_id}`), `GET /tasks/sprints/{id}/items`, and `GET /tasks/backlog/{id}/attachments`.
+  - **Reports (§2.8)**: Added `GET /reports/projection`, `GET /reports/export`,
+    `GET /reports/exports/{id}/download`; `GET /reports/completion` now records
+    `report:agile:view`; backfill is documented as `POST /internal/backfill` (§4).
+  - **Payload examples (§3.4, §3.5)**: §3.4 now lists the actual multipart fields (`session_id`,
+    `device_id`, `captured_at`, `width`, `height`, `display_index`, `file`); §3.5 shows
     `total_seconds` and `rows: [{ key, seconds }]`.
+  - **Gaps surfaced**: the v1 catalogue listed `PATCH /tasks/sprints/{id}`, comment edit/delete and
+    `GET /tasks/sync?since=`; none are routed. They are recorded as follow-ups in
+    `PRE_PHASE2_CLOSEOUT.md` rather than left in the catalogue. **Done 2026-12-07**.
 - [x] **IMP-API-02 (Idempotency-Key enforcement — §1.5)**: Implement server-side `Idempotency-Key`
   storage in Redis (24 h TTL) for `POST /tasks/backlog`, `PATCH /tasks/backlog/{id}`,
   `POST /work/start`, `POST /work/stop`, and `POST /reports/exports`, returning

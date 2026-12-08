@@ -148,23 +148,27 @@ NeatSprint (web)
 │   ├── Projects              /projects
 │   ├── Project → Backlog     /projects/:id/backlog
 │   ├── Project → Board       /projects/:id/board
-│   ├── Project → Sprints     /projects/:id/sprints
+│   ├── Project → Planning    /projects/:id/planning
+│   ├── Project → Settings    /projects/:id/settings
 │   └── Item drawer           (overlay, deep-linkable)
 ├── My work
-│   ├── Timesheet             /me/timesheet
+│   ├── Timesheet             /timesheet
 │   ├── My screenshots        /me/screenshots
-│   └── Transparency log      /me/transparency
+│   ├── Transparency log      /me/transparency
+│   ├── Privacy & data        /me/privacy
+│   └── Security & MFA        /me/security
 ├── Team
-│   ├── Teams                 /teams
-│   └── Members               /teams/:id
+│   ├── Teams                 /teams            (member cards inline)
+│   └── Monitoring            /monitor
 ├── Insights
 │   ├── Reports               /reports
-│   └── Monitoring            /reports/monitoring
+│   ├── Time report           /reports/time
+│   ├── Velocity              /reports/velocity
+│   └── Monitoring report     /reports/monitoring
 └── Admin
     ├── Users                 /admin/users
     ├── Roles                 /admin/roles
-    ├── Tenant settings       /admin/settings
-    ├── Modules               /admin/modules
+    ├── Settings              /admin/settings   (includes modules)
     └── Audit log             /admin/audit
 ```
 
@@ -858,10 +862,11 @@ The following UI/UX gaps and alignment items were identified during the post-v1.
   (`app-shell.tsx:148`) is hardcoded to `"No timer running"`. Connect it to
   `/api/session/work/current` so it displays the active session (`● hh:mm:ss · KEY`) and allows
   stopping the timer per §4 (`IMP-T03`).
-- [ ] **IMP-UX-05 (Reconcile IA route paths in §3)**: Update §3 Information Architecture to reflect
+- [x] **IMP-UX-05 (Reconcile IA route paths in §3)**: Update §3 Information Architecture to reflect
   the canonical implemented routes (`/projects/:id/planning` instead of `/sprints`, `/timesheet`
   instead of `/me/timesheet`, inline team member cards on `/teams`, and modules inside
-  `/admin/settings`).
+  `/admin/settings`). **Done 2026-12-07**: §3 now matches the app, including `/me/privacy`,
+  `/me/security`, `/monitor` and the report screens.
 - [x] **IMP-UX-06 (Client-safe loading states & Next.js 16 streaming)**: Route-level `loading.tsx`
   files were removed in `v1.0.2` because Next.js 16 standalone streaming left pages stuck on
   `"Loading…"`. Provide client-side transition skeletons or resolve the Next.js 16 RSC streaming
@@ -875,8 +880,8 @@ The following UI/UX gaps and alignment items were identified during the post-v1.
 > **2026-12-05 audit note** (full review in [`UX_REVIEW.md`](UX_REVIEW.md)): IMP-UX-01 and IMP-UX-02
 > are delivered and verified in code (`IMP-T03`, 2026-11-29). IMP-UX-03 and IMP-UX-06 closed in
 > `IMP-T19` on 2026-12-07 (Planning Settings tab; root loading skeleton). IMP-UX-04 is **partial** —
-> the pill is live but shows no task key, dot or stop action (`UX-W-04`). IMP-UX-05 and IMP-UX-07
-> remain open and are echoed in `UX_REVIEW.md` §8.
+> the pill is live but shows no task key, dot or stop action (`UX-W-04`). IMP-UX-07
+> remains open and is echoed in `UX_REVIEW.md` §8.
 
 ---
 

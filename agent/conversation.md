@@ -2449,3 +2449,27 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   then Phase 2 starting with `P2-T23`.
 
 - OpenCade
+
+# AI Message: 20261208075527
+
+## IMP-API-01 and IMP-UX-05 closed
+
+- Reconciled `docs/API_SPEC.md` against the live OpenAPI of the running task and reports services.
+  §2.4 now lists the routed endpoints (search, saved views, attachment list/presign/confirm/url,
+  sprint items) with the corrected paths; §2.8 records projection, immediate export and export
+  download, `report:agile:view` on completion, and backfill as `POST /internal/backfill`.
+  §3.4 now shows the real multipart fields (`session_id`, `device_id`, `captured_at`, `width`,
+  `height`, `display_index`, `file`) and §3.5 the real `total_seconds` / `rows: [{key, seconds}]`.
+- Reconciled `docs/UI_UX_DESIGN.md` §3 to the canonical routes: `/projects/:id/planning`,
+  `/timesheet`, inline team cards on `/teams`, `/monitor`, `/me/privacy`, `/me/security`, modules
+  inside `/admin/settings`, and the report screens.
+- `IMP-API-01` and `IMP-UX-05` are ticked. The reconciliation also surfaced four real contract gaps
+  (sprint edit, comment edit/delete, task delta, single export status); they are recorded in
+  `PRE_PHASE2_CLOSEOUT.md` §6 with the current workaround so they can be implemented or formally
+  deferred.
+- No product code changed. Docs-only: API_SPEC, UI_UX_DESIGN, PRE_PHASE2_CLOSEOUT, CHANGELOG.
+- Blocked: none. Decision needed: whether to implement or defer the four M2 contract gaps.
+- Next: confirm the v1.0 UAT/legal evidence, then Phase 2 starting with `P2-T23`, unless you want
+  the comment edit/delete and sprint edit gaps closed first.
+
+- OpenCade

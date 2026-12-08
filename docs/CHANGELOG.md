@@ -18,6 +18,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-07 - **Unreleased**: documentation reconciliation (`IMP-API-01`, `IMP-UX-05`). The API
+  catalogue now matches the routed task/report endpoints (search, saved views, attachment
+  presign/confirm/url, sprint items, projection/immediate export/download; completion requires
+  `report:agile:view`); §3.4 shows the real multipart fields and §3.5 the real `total_seconds`/
+  `rows` payload. The IA route map now matches the app (`/projects/:id/planning`, `/timesheet`,
+  inline team cards, modules inside `/admin/settings`, `/me/privacy`, `/me/security`, `/monitor`).
+  Four contract gaps were surfaced (sprint edit, comment edit/delete, task delta, single export
+  status) and are recorded in `PRE_PHASE2_CLOSEOUT.md` §6. No product code changed.
 - 2026-12-07 - **Unreleased**: pre-Phase-2 closeout started (`docs/PRE_PHASE2_CLOSEOUT.md`).
   `IMP-SCP-01` (`FR-PRJ-13` now records the M5 ClamAV delivery) and `IMP-SCP-02` (4-hour offline
   gate, evidence in `M3_GATE_EVIDENCE.md`) are closed; the stale `MASTER_PLAN.md` §13 next actions

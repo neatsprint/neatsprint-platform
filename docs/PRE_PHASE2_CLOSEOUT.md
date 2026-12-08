@@ -86,3 +86,21 @@ Before `P2-T01` starts:
 
 The recommended first Phase 2 slice is **`P2-T23`** (admin user-maintenance UI) because it closes a
 known ADR-024 gap and exercises the full stack before the larger chat/mobile work.
+
+---
+
+## 6. API contract gaps (from `IMP-API-01`)
+
+The endpoint-catalogue reconciliation (2026-12-07) found these routes in the v1 specification or M2
+acceptance text but **not routed** in the services. The catalogue now matches reality; decide
+whether to implement or formally defer each before claiming M2 is fully closed at API level:
+
+| Gap | Acceptance reference | Current workaround |
+| :--- | :--- | :--- |
+| `PATCH /tasks/sprints/{id}` (rename, goal, dates) | `M2-T10` sprint CRUD | Sprints are created with their details; edits are not exposed |
+| `PATCH` / `DELETE /tasks/comments/{id}` | `M2-T08` comment edit/delete | Comments can be added and read only |
+| `GET /tasks/sync?since=` (task delta) | desktop task cache | The agent pulls `/tasks/projects` and each project backlog |
+| `GET /reports/exports/{id}` (single job status) | export centre | Clients poll `GET /reports/exports` |
+
+These are small, contained follow-ups; the first two are the only ones that affect a stated M2
+acceptance criterion.
