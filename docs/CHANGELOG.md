@@ -61,6 +61,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: chat moderation (`P2-T16`, ADR-031). Members can report another
+  member's message (reason + optional detail, one report per reporter); moderators get a
+  tenant-wide queue and open count, then delete the message (soft delete, live tombstone, sibling
+  reports auto-resolved) or dismiss. Reports are moderator-only and retained for accountability;
+  the `/chat` UI adds Report and a **Reports (n)** queue. Verified with 27 live assertions and a
+  two-user Playwright journey; chat 14 tests.
 - 2026-12-08 - **Unreleased**: chat service (`P2-T01…T04`, ADR-030). Team-scoped channels with
   unread counts, cursor message history, sends with `@[Name](uuid)` mentions and `client_id`
   idempotency, author edits inside a window, moderator soft delete, per-user Redis rate limits and

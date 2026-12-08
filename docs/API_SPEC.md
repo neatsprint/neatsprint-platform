@@ -89,9 +89,9 @@ Rules:
 | :--- | :--- | :--- |
 | 400 | Malformed request | `malformed_request` |
 | 401 | Missing/invalid/expired token | `unauthenticated`, `token_expired`, `token_revoked`, `invalid_mfa_code`, `mfa_token_expired`, `invalid_signature`, `invalid_api_key` |
-| 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible`, `self_review_forbidden`, `review_out_of_scope`, `invalid_password` |
+| 403 | Authenticated but not allowed | `permission_denied`, `tenant_mismatch`, `module_disabled`, `window_closed`, `not_yet_visible`, `self_review_forbidden`, `review_out_of_scope`, `invalid_password`, `self_report_forbidden` |
 | 404 | Not found **or not visible to this tenant** | `not_found`, `idle_segment_not_found` |
-| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress`, `idle_note_locked`, `mfa_already_enrolled`, `mfa_not_enrolled`, `repository_already_linked`, `channel_exists`, `channel_archived`, `edit_window_closed`, `duplicate_message` |
+| 409 | State conflict | `duplicate_key`, `active_sprint_exists`, `timer_already_running`, `version_conflict`, `email_unavailable`, `idempotency_key_reused`, `idempotency_in_progress`, `idle_note_locked`, `mfa_already_enrolled`, `mfa_not_enrolled`, `repository_already_linked`, `channel_exists`, `channel_archived`, `edit_window_closed`, `duplicate_message`, `report_resolved` |
 | 410 | Gone permanently | `invitation_expired` |
 | 413 | Payload too large | `payload_too_large` |
 | 415 | Unsupported media | `unsupported_media_type` |
@@ -542,6 +542,10 @@ The v1 catalogue's `GET /reports/exports/{id}` (single-job status) is not routed
 | POST | `/chat/channels/{id}/messages` | Send (`body`, optional `client_id`, `mentions`) | `chat:message:send` + membership |
 | PATCH | `/chat/messages/{id}` | Edit own within the edit window | `chat:message:send` |
 | DELETE | `/chat/messages/{id}` | Soft delete own, or any with moderate | `chat:message:send` / `chat:message:moderate` |
+| POST | `/chat/messages/{id}/report` | Report another member's message | `chat:channel:view` + membership |
+| GET | `/chat/reports` | Moderator queue (`status=OPEN/RESOLVED/DISMISSED/ALL`) | `chat:message:moderate` |
+| GET | `/chat/reports/count` | Open report count | `chat:message:moderate` |
+| POST | `/chat/reports/{id}/resolve` | Delete the message or dismiss (`action`, `note`) | `chat:message:moderate` |
 | POST | `/chat/channels/{id}/read` | Mark read up to a message | `chat:channel:view` |
 | POST | `/chat/tickets` | Mint a single-use WebSocket ticket | signed-in user |
 | GET | `/chat/ws?ticket=` | WebSocket upgrade | ticket |
@@ -573,6 +577,16 @@ Client messages: `{"type":"subscribe","channel_id":…}`, `{"type":"unsubscribe"
 `{"type":"typing","channel_id":…}` and `{"type":"ping"}`. The socket carries live updates only;
 sending stays on HTTP so idempotency and rate limits apply uniformly. Fan-out, typing and presence
 use Redis Pub/Sub; presence is a tenant-scoped hash refreshed by socket activity.
+
+**Reporting.** `POST /chat/messages/{id}/report` body
+`{ "reason": "SPAM" | "ABUSE" | "OFF_TOPIC" | "OTHER", "detail": "…" }` stores one report per
+`(message, reporter)`; repeats return the original (200). Self-reports return
+`403 self_report_forbidden`, deleted messages `404`, and reporting requires channel membership.
+Moderators read `GET /chat/reports?status=OPEN` (message snapshot, channel name, reporter id),
+`GET /chat/reports/count`, then `POST /chat/reports/{id}/resolve` with
+`{ "action": "DELETE_MESSAGE" | "DISMISS", "note": "…" }`. Deleting soft-deletes the message, emits
+`message_deleted` live and auto-resolves sibling open reports; a second resolve returns
+`409 report_resolved`.
 
 ### 2.10 AI (P3) — `/api/v1/ai`
 

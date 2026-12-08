@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 8 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T04) |
+| P2 Collaboration | 22 | 9 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T04, P2-T16) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -949,7 +949,14 @@ Kept here so the design does not accidentally preclude it.
   signature) and two Playwright journeys; IAM 79 tests, web typecheck/lint/build green.
   Deferred: OAuth client credentials, per-key IP allow lists, secret rotation, developer portal.
 - [ ] **P2-T15** Load test chat fan-out; tune connection limits.
-- [ ] **P2-T16** Chat moderation/reporting controls.
+- [x] **P2-T16** Chat moderation/reporting controls.
+  **Done 2026-12-08** (ADR-031): `chat_message_reports` (`chat0002` + RLS) with a member report
+  endpoint (one per message/reporter, idempotent, self-reports and deleted messages rejected), a
+  moderator-only queue and open count, and resolve-by-delete (soft delete, live
+  `message_deleted`, sibling reports auto-resolved) or dismiss. The `/chat` UI adds Report on
+  others' messages and a **Reports (n)** queue for `chat:message:moderate` holders with Delete /
+  Dismiss. Verified with 27 live assertions and a two-user Playwright journey (member reports,
+  moderator deletes, member sees the tombstone live); chat 14 tests.
 - [ ] **P2-T17** Notification preferences UI.
 - [ ] **P2-T18** Docs: chat, mobile, integrations.
 - [ ] **P2-T19** Security review of WebSocket auth and mobile storage.

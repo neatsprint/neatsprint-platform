@@ -566,6 +566,8 @@ Each screen lists its purpose, primary action, key components, permissions and s
   "Message deleted". History loads older pages with **Load earlier messages**.
 - **Live**: messages, edits, deletions and typing arrive over the ticket WebSocket; a "N online"
   indicator reflects presence. Failed sends show an inline error and keep the draft.
+- **Reporting**: others' messages carry **Report** (reason + optional detail); moderators see a
+  **Reports (n)** button opening the queue, with **Delete message** and **Dismiss** actions.
 - **States**: no channels; empty channel ("No messages yet. Say hello."); offline pill when the
   socket cannot connect; permission-limited composer for users without `chat:message:send`.
 

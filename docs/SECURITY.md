@@ -275,6 +275,15 @@ authenticated `POST /chat/tickets` call. The gateway strips ForwardAuth for only
 and rate-limits it per IP. Presence stores connection ids per tenant, and a dropped socket removes
 only its own entry.
 
+**Reporting.** A report exposes the reporter's identity and free-text detail, so `GET /chat/reports*`
+requires `chat:message:moderate` and is tenant-scoped; ordinary members cannot read the queue. A
+report is allowed only for another member's non-deleted message in a channel the reporter belongs to,
+one row per `(message, reporter)` (repeat submissions are idempotent and do not leak whether another
+report exists). Resolution is explicit: `DELETE_MESSAGE` soft-deletes with a tombstone and
+auto-resolves sibling reports; `DISMISS` retains the message. Report rows are kept for
+accountability, never exposed in message history, and the author is not automatically told who
+reported them.
+
 ---
 
 ## 4. Authorisation

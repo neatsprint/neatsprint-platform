@@ -677,6 +677,33 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   allow-list route. Deferred: DMs, message attachments, read receipts beyond last-read, mention
   notifications/email, message search, and WebSocket fan-out load testing (`P2-T15`).
 
+## ADR-031 - Chat moderation uses a moderator-only report queue
+
+- **Status**: Accepted (2026-12-08)
+- **Date**: 2026-12-08
+- **Context**: `P2-T16` adds moderation/reporting. Deleting a message already exists behind
+  `chat:message:moderate`, but moderators need a way to receive and triage complaints without
+  watching every channel. Reports contain personal data (reporter identity, free-text detail), so
+  they must not be visible to ordinary members.
+- **Decision**:
+  - A member who participates in a channel can report another member's message with a reason
+    (`SPAM`, `ABUSE`, `OFF_TOPIC`, `OTHER`) and optional detail. Self-reports and reports on deleted
+    messages are rejected; one report per `(message, reporter)` is stored and repeat submissions
+    return the original (idempotent).
+  - Reports live in `chat_message_reports` as `OPEN`, `RESOLVED` or `DISMISSED`. The queue is
+    tenant-wide and readable only with `chat:message:moderate`; each row carries a message snapshot,
+    the channel name and the reporter id. Regular members cannot read reports.
+  - Resolving chooses **delete the message** (soft delete, publishes `message_deleted` on the live
+    channel, and auto-resolves any sibling open reports for that message) or **dismiss** with an
+    optional note. A resolved report cannot be resolved again.
+  - There is **no automatic hiding** and no automatic author notification in this slice; moderators
+    act explicitly. Reports are retained with the message tombstone for accountability.
+- **Consequences**: `chat_message_reports` + migration `chat0002` with RLS; `POST
+  /chat/messages/{id}/report`, `GET /chat/reports`, `GET /chat/reports/count`,
+  `POST /chat/reports/{id}/resolve`; report/dismiss controls in the `/chat` UI. Deferred:
+  auto-flagging thresholds, appeals, reporter anonymity, notification to the author, report export,
+  and a retention/erasure policy for report detail.
+
 ---
 
 ## Decision Log Summary
@@ -713,6 +740,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 028 | GitHub linking via repository webhooks | Accepted | Phase 2 |
 | 029 | API keys exchange for tokens; webhooks delivered from IAM | Accepted | Phase 2 |
 | 030 | Team-scoped chat with ticket-authenticated WebSocket | Accepted | Phase 2 |
+| 031 | Chat moderation uses a moderator-only report queue | Accepted | Phase 2 |
 
 ## Change Log
 

@@ -2676,3 +2676,36 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   operational items; public sign-ups remain blocked on the legal track.
 
 - OpenCade
+
+# AI Message: 20261208122349
+
+## P2-T16 delivered - chat moderation/reporting
+
+- Decision (ADR-031): reports are a **moderator-only queue**, not auto-hiding. A channel participant
+  reports another member's non-deleted message (reason `SPAM`/`ABUSE`/`OFF_TOPIC`/`OTHER` + detail),
+  one row per `(message, reporter)` so repeats are idempotent and do not leak other reports.
+  Self-reports are `403 self_report_forbidden`; deleted targets are `404`. The queue
+  (`GET /chat/reports`, `/count`) requires `chat:message:moderate` and shows the message snapshot,
+  channel and reporter. Resolution is explicit: `DELETE_MESSAGE` soft-deletes, publishes
+  `message_deleted` live and auto-resolves sibling reports; `DISMISS` leaves the message. A second
+  resolve returns `409 report_resolved`. No auto-hide or author notification in this slice.
+- Chat service: `chat_message_reports` + migration `chat0002` with RLS; report/list/count/resolve
+  endpoints; 14 tests. Also fixed the container entrypoint to LF and added
+  `.gitattributes` (`docker/*.sh text eol=lf`) — the CRLF file made the container fail to exec on
+  rebuild.
+- Web: **Report** on others' messages with a reason/detail drawer, and a **Reports (n)** queue for
+  moderators with **Delete message** / **Dismiss**; deleted messages update live for other users and
+  the composer is disabled for users without `chat:message:send`.
+- Verified: 27/27 live assertions (idempotent report, self-report denial, moderator-only queue,
+  dismiss keeps the message, delete makes a tombstone, sibling auto-resolve, open count returns to 0,
+  deleted target rejected). Playwright: member reports the owner's message, the moderator deletes it,
+  and the member sees **Message deleted** live in a second browser context. Web
+  typecheck/lint/build green; test channels cleaned up.
+- Docs: ADR-031, API_SPEC §2.9 (+ `self_report_forbidden`, `report_resolved`), DATA_MODEL, SECURITY,
+  UI/UX S-34, DEVELOPMENT_PLAN P2-T16 ticked (P2 board 9/22), CHANGELOG, CONTEXT.
+- Deferred: auto-flag thresholds, appeals, reporter anonymity, author notification, report export and
+  a report-detail retention/erasure policy. `P2-T15` fan-out load test and `P2-T05/T06` remain open.
+- Next: chat follow-ups (`P2-T05/T06/T15`), notification preferences (`P2-T17`), mobile
+  (`P2-T08…T10`), or the public-launch operational items; public sign-ups remain blocked on legal.
+
+- OpenCade
