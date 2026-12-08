@@ -16,7 +16,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `bc32737` | preferences pointers, docs |
+| platform | `4232a13` | client presence, docs |
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
