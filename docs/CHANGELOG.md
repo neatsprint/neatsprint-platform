@@ -61,6 +61,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: admin user maintenance (`P2-T23`, ADR-024; web `4f591b6`). The Users
+  page gains a pending-invitations panel (email, roles, teams, expiry, resend, revoke) and a per-user
+  **Manage** drawer with role checkboxes, deactivate/reactivate (signed out of every session) and
+  Reset MFA. Controls are permission-gated (`core:user:invite`, `core:role:manage`,
+  `core:user:update`), self-deactivation is blocked, and every action is audited by IAM. Verified
+  with 15 live API assertions and two Playwright journeys.
 - 2026-12-08 - **Unreleased**: closed the two M2 API gaps surfaced by `IMP-API-01` (task `a3fa699`,
   web `05a8a3d`). Planning now has an **Edit sprint** form for name, goal and dates
   (`PATCH /tasks/sprints/{id}`, `task:sprint:manage`), and the board drawer lets the author — or a

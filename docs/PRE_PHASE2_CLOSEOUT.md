@@ -90,6 +90,8 @@ Before `P2-T01` starts:
 The recommended first Phase 2 slice is **`P2-T23`** (admin user-maintenance UI) because it closes a
 known ADR-024 gap and exercises the full stack before the larger chat/mobile work. Phase 2 can start
 in parallel with the legal track; public cloud sign-ups stay closed until the legal review lands.
+**Phase 2 started 2026-12-08**: `P2-T23` is delivered (`web 4f591b6`) — pending invitations
+(resend/revoke), per-user role editing, deactivate/reactivate and Reset MFA.
 
 ---
 

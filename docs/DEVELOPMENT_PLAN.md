@@ -918,9 +918,15 @@ Kept here so the design does not accidentally preclude it.
 - [ ] **P2-T20** App Store / Play Store submissions.
 - [ ] **P2-T21** P2 acceptance test pass.
 - [ ] **P2-T22** P2 retrospective + P3 kickoff.
-- [ ] **P2-T23** Admin user-maintenance UI (ADR-024): invitations list with resend/revoke,
+- [x] **P2-T23** Admin user-maintenance UI (ADR-024): invitations list with resend/revoke,
   enable/disable users with session revocation, and a role-assignment editor on
   Admin → Users (`UI_UX_DESIGN.md` S-22). The IAM APIs already exist; this task is UI only.
+  **Done 2026-12-08**: web `4f591b6` — a Pending invitations panel (email, roles, teams, expiry,
+  resend, revoke), a per-user Manage drawer (role checkboxes, deactivate/reactivate with the
+  session-revocation warning, Reset MFA), and the invite form refreshes the list on send. Verified
+  with 15 live API assertions (invite → list → resend → revoke; role replace/restore; disable blocks
+  sign-in; reactivate restores it; self-deactivation 422) and two Playwright journeys (invitation
+  resend/revoke, manage drawer). The users page hides each control without its permission.
 
 ---
 

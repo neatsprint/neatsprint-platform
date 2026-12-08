@@ -2524,3 +2524,28 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   operational items.
 
 - OpenCade
+
+# AI Message: 20261208084318
+
+## Phase 2 started - P2-T23 admin user maintenance delivered
+
+- Web (`4f591b6`): the Admin -> Users page now ships the ADR-024 maintenance UI (UI/UX S-22):
+  - a **Pending invitations** panel (email, roles, teams, expiry) with Resend and Revoke;
+  - a per-user **Manage** drawer with role checkboxes (Save roles), Deactivate/Reactivate (the
+    confirm dialog states that sessions are revoked immediately), and Reset MFA;
+  - permission gating (`core:user:invite`, `core:role:manage`, `core:user:update`), self-deactivation
+    disabled, and the invite form refreshes the pending list on send.
+  - BFF routes added for user PATCH, user roles, invitation revoke and invitation resend.
+- No IAM changes were needed; the APIs already existed and are audited.
+- Verified: web typecheck/lint (0 errors)/69 tests/build pass; 15 live API assertions pass (invite ->
+  list -> resend -> revoke; role replace/restore; disable blocks sign-in; reactivate restores it;
+  self-deactivation 422); two Playwright journeys pass (invitation resend/revoke and the Manage
+  drawer). The seeded viewer was restored to VIEWER/ACTIVE.
+- Docs: `P2-T23` ticked with evidence, ADR-024 marked delivered, UI/UX S-22 updated, closeout §5 and
+  CHANGELOG updated.
+- Phase 2 is now underway. Public cloud sign-ups remain blocked on the legal track from
+  `RELEASE_READINESS_REVIEW.md`.
+- Next: the remaining P2 backlog (chat, notifications, mobile, GitHub, public API), or the
+  public-launch operational items in the meantime.
+
+- OpenCade

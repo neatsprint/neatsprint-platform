@@ -435,10 +435,13 @@ Each screen lists its purpose, primary action, key components, permissions and s
 
 ### S-22 Users (admin)
 
-- Table: name, email, roles, teams, status, last active.
-- Actions: invite (dialog), edit roles, deactivate, resend invite.
-- **Phase note (ADR-024, 2026-12-05)**: MVP ships the invite dialog and a read-only table; edit
-  roles, deactivate and resend/revoke arrive in Phase 2 (`P2-T23`). The IAM APIs exist today.
+- Table: name, email, roles, status, last active, actions.
+- **Pending invitations** panel: email, roles, teams, expiry, **Resend**, **Revoke**.
+- **Actions** per user open a **Manage** drawer: role checkboxes (Save roles), **Deactivate** /
+  **Reactivate** (with "signed out of every session immediately"), and **Reset MFA**. Each control
+  is hidden when the viewer lacks `core:role:manage` or `core:user:update`; self-deactivation is
+  disabled.
+- The invite dialog refreshes the pending list on send.
 - Bulk invite via CSV (P2).
 
 ### S-23 Roles (admin)

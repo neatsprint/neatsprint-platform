@@ -486,7 +486,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 
 ## ADR-024 - Admin user-maintenance UI is Phase 2
 
-- **Status**: Accepted (2026-12-05)
+- **Status**: Accepted (2026-12-05); delivered 2026-12-08 (`P2-T23`, web `4f591b6`)
 - **Date**: 2026-12-05
 - **Context**: UX review UX-W-41 — the IAM APIs exist (`POST /iam/users/{id}/roles`,
   `PATCH /iam/users/{id}`, invitation resend/revoke) but the web Users page ships only the invite
@@ -496,7 +496,9 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   **`P2-T23`**. The APIs remain available and audited in the interim.
 - **Consequences**: `DEVELOPMENT_PLAN.md` §9 gains `P2-T23`; `UI_UX_DESIGN.md` S-22 gains a phase
   note; `FR-IAM-05`/`FR-IAM-08` remain satisfied at API level (no scope change); `UX_REVIEW.md`
-  UX-W-41 re-pointed to Phase 2.
+  UX-W-41 re-pointed to Phase 2. **Delivered 2026-12-08** (`P2-T23`): the Users page now has a
+  pending-invitations panel (resend/revoke), a per-user role editor, deactivate/reactivate with the
+  session-revocation warning, and Reset MFA in one Manage drawer (`web 4f591b6`).
 
 ## ADR-025 - Idle review and approval with effective time
 
