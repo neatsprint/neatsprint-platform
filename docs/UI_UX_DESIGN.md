@@ -39,14 +39,18 @@ no gradients on data surfaces, no glassmorphism, no emoji in navigation.
 
 ### 2.1 Logo & mark
 
-- Wordmark: **NeatSprint** in Inter SemiBold, tightened tracking (-1%).
-- Mark (final, 2026-11-28): a neon neural-brain on a deep-blue gradient plate, with a cyan orbit
-  ring and circuit traces. App icon: 505×505, 22% corner radius, no text
-  (`reference/neatsprint-brain-app-icon.png`).
-- Banner lockup: mark + wordmark + "AI POWERED ENTERPRISE AGILE" on a 1536×495 plate
-  (`reference/neatsprint-website-logo-brain.png`). Used on the sign-in brand panel.
-- Usage: app shell and favicon use the square mark; never place the banner on a light surface
-  without the plate, and never stretch or recolour either asset.
+- Mark (final, 2026-12-08): a white **NS monogram** on a flat indigo (`#4F46E5`) rounded square
+  (22.5% corner radius); the N is drawn as a forward play/arrow, so the mark reads at 16 px.
+  App icon: 1024×1024, no text (`reference/neatsprint-app-icon-1024.png`). The web copies are
+  derived by `scripts/brand_assets.py`.
+- Sign-in tile: the dimensional version of the same monogram on a deep-navy circuit plate
+  (`reference/neatsprint-logo.jpg`), shown at 220 px above the wordmark on the sign-in brand panel.
+- Wordmark: **NeatSprint** in Inter SemiBold, tightened tracking (-1%), with
+  "AI-POWERED ENTERPRISE AGILE" letterspaced beneath it. Always live text, never baked into the mark.
+- Usage: app shell, favicon and desktop tray use the square mark; never place either asset on a
+  mid-tone surface without its plate, and never stretch or recolour it. The tray "paused" variant
+  adds an amber pause badge to the same mark.
+- The 2026-11-28 neon brain mark is retired.
 
 ### 2.2 Colour tokens
 

@@ -21,8 +21,8 @@
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
 | chat | `78520cb` | channels, messages, live WS, reports, client presence |
-| desktop | `06aa9bd` | idle segments schema v4 |
-| web | `94dbfb0` | Integrations, Chat + presence, prefs |
+| desktop | `d5c8e15` | idle segments schema v4; NS app/tray icons |
+| web | `1b17a03` | Chat + presence, prefs, NS brand mark |
 | apigw | `6ade2e9` | API key exchange; chat WS route |
 
 ## Decisions to respect

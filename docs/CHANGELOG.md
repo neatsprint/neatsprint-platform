@@ -564,6 +564,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-08 - **Unreleased**: new brand mark. The neon brain is replaced by a white **NS monogram**
+  (the N is a forward play/arrow) on a flat indigo tile, legible down to 16 px. The web app uses it
+  for the favicon (`src/app/icon.png`), the app-shell mark and the sign-in panel; the desktop tray,
+  window icons and the paused badge are regenerated from the same master. The sign-in panel now
+  shows the dimensional tile with the wordmark and tagline as live text. Masters live in
+  `reference/` and derived files come from `scripts/brand_assets.py` (`UI_UX_DESIGN.md` §2.1).
 - 2026-12-07 - **Unreleased**: an **approved** idle segment now locks its owner note (`IMP-T21`,
   ADR-025; worklog `167e2da`, web `a877401`). `PATCH /work/idle/{id}` returns
   `409 idle_note_locked` for every caller, including `work:log:edit_any`; the timesheet shows the

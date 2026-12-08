@@ -2763,3 +2763,33 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   and `P2-T19` WebSocket/mobile storage review. Mobile and public-launch items stay last.
 
 - OpenCade
+
+# AI Message: 20261208164241
+
+## Brand refresh - NS monogram app icon and sign-in tile
+
+- App icon: adopted `reference/neatsprint-app-icon-1024.png` (flat indigo `#4F46E5` tile, white NS
+  monogram where the N is a forward play/arrow). Corners are re-masked to 22.5% transparency so the
+  mark sits cleanly on light, dark and dock backgrounds.
+- Sign-in panel: adopted the dimensional tile from `reference/neatsprint-logo.jpg` (the file on disk
+  is `.jpg`, not `.png`). Because it is square, the panel now shows the tile at 220 px with
+  "NeatSprint" and "AI-POWERED ENTERPRISE AGILE" as live Inter text beneath it instead of the old
+  wide banner. The legal header uses the square mark + wordmark, matching the app shell.
+- Web (`1b17a03`): favicon (`src/app/icon.png`), `apple-icon.png`, `public/brand` icon set
+  (512/192), square sign-in tile (640), app-shell mark; brand README documents the pipeline.
+- Desktop (`d5c8e15`): window/app icons for Windows/macOS/store regenerated with
+  `npx tauri icon` from the masked master, and the tray "paused" badge rebuilt from the same mark
+  (amber pause badge) so the tray no longer shows the retired brain.
+- Reproducible: `scripts/brand_assets.py` derives every web asset plus the paused badge and the
+  masked master; `npx tauri icon reference/neatsprint-app-icon-alpha.png` regenerates the desktop
+  set. No hand-edited binaries.
+- Verified: `/icon.png` and `/apple-icon.png` serve 200; sign-in, legal and dashboard screenshots
+  reviewed (tile, wordmark, 28 px shell mark); desktop icon PNGs have transparent corners;
+  typecheck/lint clean (same 20 pre-existing warnings) and the owner sign-in E2E journey passes.
+- Docs: `UI_UX_DESIGN.md` §2.1 rewritten (mark, sign-in tile, live-text wordmark, tray variant,
+  brain retired), CHANGELOG entry, CONTEXT pins.
+- Note: the new sign-in tile is intentionally dimensional while the app icon is flat; if that
+  mismatch bothers you, the tile can be swapped for the flat mark in one line. A wide transparent
+  banner would still be the better long-term asset for the login panel.
+
+- OpenCade
