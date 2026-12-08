@@ -4,8 +4,8 @@
     uv run --with pillow python scripts/brand_assets.py
 
 Inputs (masters, kept in `reference/`):
-    reference/neatsprint-app-icon-1024.png  flat square app icon
-    reference/neatsprint-logo.jpg           square brand tile for the sign-in panel
+    reference/neatsprint-logo-new.jpg       square NS tile used for the app icon and the sign-in panel
+    reference/neatsprint-app-icon-1024.png  flat NS tile, kept as the high-legibility alternative
 
 Outputs (committed, served by the web app):
     services/neatsprint-web/public/brand/neatsprint-icon.png     512px, rounded corners
@@ -20,9 +20,9 @@ the tray "paused" badge from the same master so the two never drift:
     services/neatsprint-desktop/src-tauri/icons/paused-32.png
     services/neatsprint-desktop/src-tauri/icons/paused.ico
 
-The composites are not pixel-identical to the masters: the flat icon and the logo tile are
-both drawn on a white canvas, so the corners are re-masked to transparency at the same 22.5%
-radius the artwork uses. Re-run this after replacing either master.
+The composites are not pixel-identical to the masters: the tile is drawn on a white canvas, so the
+corners are re-masked to transparency at the same 22.5% radius the artwork uses, and the white
+margin around the tile is trimmed first. Re-run this after replacing the master.
 """
 
 from __future__ import annotations
@@ -89,8 +89,8 @@ def paused(master: Image.Image, size: int) -> Image.Image:
 
 
 def main() -> None:
-    icon_master = Image.open(REFERENCE / "neatsprint-app-icon-1024.png")
-    logo_master = Image.open(REFERENCE / "neatsprint-logo.jpg")
+    icon_master = crop_tile(Image.open(REFERENCE / "neatsprint-logo-new.jpg"))
+    logo_master = Image.open(REFERENCE / "neatsprint-logo-new.jpg")
 
     BRAND.mkdir(parents=True, exist_ok=True)
 

@@ -2793,3 +2793,27 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   banner would still be the better long-term asset for the login panel.
 
 - OpenCade
+
+# AI Message: 20261208230919
+
+## Brand mark finalised - NS tile icon, web icons and sign-in lockup
+
+- Master: `reference/neatsprint-logo-new.jpg` (deep-navy circuit tile with the white NS monogram)
+  now drives the app icon, the web icons and the sign-in panel. The less glowy version reads better
+  at 32 px than the previous 3D tile; the flat `reference/neatsprint-app-icon-1024.png` stays in the
+  repo as the high-legibility alternative if 16 px ever matters more than consistency.
+- Web (`97b29de`): favicon (`src/app/icon.png`), `apple-icon.png`, `public/brand` icon set
+  (512/192), square sign-in tile (640), app-shell mark. Sign-in panel is now a horizontal lockup:
+  88 px tile on the left with "NeatSprint" and "AI-POWERED ENTERPRISE AGILE" to its right, with the
+  wordmark at 46 px so its rendered width (227.3 px) matches the tagline (227.4 px).
+- Desktop (`47fbba9`): window/app/store icons and the tray paused badge regenerated from the same
+  masked master, so web and desktop no longer drift.
+- Reproducible: `scripts/brand_assets.py` trims the tile margin, re-masks corners at 22.5%, and
+  writes every web asset plus the paused badge; `npx tauri icon` consumes the masked master.
+  No hand-edited binaries.
+- Verified: typecheck/lint clean (same 20 pre-existing warnings), owner sign-in E2E passes,
+  favicon 200, dashboard/login screenshots reviewed, widths measured in the live page.
+- Docs: `UI_UX_DESIGN.md` §2.1 (mark, lockup rule, wordmark-to-tagline width match, retired brain),
+  CHANGELOG, brand README, CONTEXT pins.
+
+- OpenCade
