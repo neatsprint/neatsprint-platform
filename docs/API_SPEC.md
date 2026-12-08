@@ -556,7 +556,7 @@ The v1 catalogue's `GET /reports/exports/{id}` (single-job status) is not routed
 | GET | `/chat/reports/count` | Open report count | `chat:message:moderate` |
 | POST | `/chat/reports/{id}/resolve` | Delete the message or dismiss (`action`, `note`) | `chat:message:moderate` |
 | POST | `/chat/channels/{id}/read` | Mark read up to a message | `chat:channel:view` |
-| POST | `/chat/tickets` | Mint a single-use WebSocket ticket | signed-in user |
+| POST | `/chat/tickets` | Mint a single-use WebSocket ticket (`client` = `WEB`/`DESKTOP`/`MOBILE`) | signed-in user |
 | GET | `/chat/ws?ticket=` | WebSocket upgrade | ticket |
 
 Channels belong to a team; membership is checked against the Team service and a failed lookup
@@ -567,13 +567,15 @@ channels for moderation but must be a member to post. Message bodies accept
 rate-limited per user per minute (`429 rate_limited` with `Retry-After`), and archived channels
 reject new messages (`409 channel_archived`).
 
-**WebSocket protocol.** `POST /chat/tickets` returns
+**WebSocket protocol.** `POST /chat/tickets` accepts an optional
+`{ "client": "WEB" | "DESKTOP" | "MOBILE" }` (default `WEB`; an unknown value is `422`) and returns
 `{ ticket, expires_in, ws_path }`. Connect to `/api/v1/chat/ws?ticket=…`; the ticket is single-use
-and valid for 60 seconds. Server messages:
+and valid for 60 seconds. Presence is per user with the clients they hold connections from, so one
+person on the web and the desktop app appears once with both. Server messages:
 
 ```json
-{ "type": "ready", "user_id": "…", "user_ids": ["…"] }
-{ "type": "presence", "user_ids": ["…"] }
+{ "type": "ready", "user_id": "…", "client": "WEB", "user_ids": ["…"], "users": [{ "user_id": "…", "clients": ["WEB"] }] }
+{ "type": "presence", "user_ids": ["…"], "users": [{ "user_id": "…", "clients": ["DESKTOP", "WEB"] }] }
 { "type": "subscribed", "channel_id": "…" }
 { "type": "message", "channel_id": "…", "message": { … } }
 { "type": "message_updated", "channel_id": "…", "message": { … } }

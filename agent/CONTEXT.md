@@ -5,10 +5,10 @@
 
 ## Where we are
 
-- MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is in progress: 3/22.**
+- MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 11/22.**
 - Delivered in Phase 2: `P2-T23` admin user maintenance, `P2-T07` notifications, `P2-T12` GitHub,
   `P2-T14` public API keys and webhooks, `P2-T01…T04` chat, `P2-T16` moderation, `P2-T17`
-  notification preferences (**10/22**).
+  notification preferences (**11/22**).
 - Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 
@@ -20,9 +20,9 @@
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
-| chat | `bbff472` | channels, messages, live WS, reports |
+| chat | `78520cb` | channels, messages, live WS, reports, client presence |
 | desktop | `06aa9bd` | idle segments schema v4 |
-| web | `c415d06` | Integrations, Chat + moderation, prefs |
+| web | `94dbfb0` | Integrations, Chat + presence, prefs |
 | apigw | `6ade2e9` | API key exchange; chat WS route |
 
 ## Decisions to respect
@@ -49,12 +49,11 @@
   `agent/conversation.md`, commit and push the service(s), then bump the platform submodule pin.
 - Ask before scope/cost/vendor changes (new repos, paid services, credentials).
 
-## Next: continue Phase 2 (10/22 delivered)
+## Next: continue Phase 2 (11/22 delivered)
 
 Delivered: `P2-T23`, `P2-T07`, `P2-T12`, `P2-T14`, `P2-T01…T04` (chat), `P2-T16` (moderation),
 `P2-T17` (notification preferences). Remaining candidates:
-- Chat follow-ups: client-type icons (`P2-T05`), daily scrum (`P2-T06`), fan-out load test
-  (`P2-T15`).
+- Chat follow-ups: daily scrum (`P2-T06`) and the fan-out load test (`P2-T15`).
 - Mobile (`P2-T08…T10`): Expo scaffold, assigned work, offline queue, push sends.
 - Docs for chat/mobile/integrations (`P2-T18`) and the WebSocket/mobile security review (`P2-T19`).
 - Public-launch operational items (see `RELEASE_READINESS_REVIEW.md` §4).

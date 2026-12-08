@@ -565,7 +565,9 @@ Each screen lists its purpose, primary action, key components, permissions and s
 - **Messages**: author name, time, edited marker; own messages are tinted. Deleted messages show
   "Message deleted". History loads older pages with **Load earlier messages**.
 - **Live**: messages, edits, deletions and typing arrive over the ticket WebSocket; a "N online"
-  indicator reflects presence. Failed sends show an inline error and keep the draft.
+  indicator reflects presence. Opening it lists who is online and which client each connection came
+  from — monitor (Web), laptop (Desktop app), phone (Mobile app); the current user is marked
+  "(you)". Failed sends show an inline error and keep the draft.
 - **Reporting**: others' messages carry **Report** (reason + optional detail); moderators see a
   **Reports (n)** button opening the queue, with **Delete message** and **Dismiss** actions.
 - **States**: no channels; empty channel ("No messages yet. Say hello."); offline pill when the

@@ -273,7 +273,10 @@ ticket** stored as `sha256(ticket)` in Redis for 60 s (consumed with `GETDEL`), 
 never appear in URLs or proxy logs; the ticket carries tenant, roles and permissions from the
 authenticated `POST /chat/tickets` call. The gateway strips ForwardAuth for only `/api/v1/chat/ws`
 and rate-limits it per IP. Presence stores connection ids per tenant, and a dropped socket removes
-only its own entry.
+only its own entry. Each connection records the client it declared when minting the ticket
+(`WEB`/`DESKTOP`/`MOBILE`, default `WEB`, unknown values rejected). That value is presentation
+metadata only: it comes from the client, is never used for authorisation, and one user's multiple
+connections are merged into a single presence row with the distinct clients.
 
 **Reporting.** A report exposes the reporter's identity and free-text detail, so `GET /chat/reports*`
 requires `chat:message:moderate` and is tenant-scoped; ordinary members cannot read the queue. A

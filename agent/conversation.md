@@ -2737,3 +2737,29 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   sign-ups remain blocked on legal.
 
 - OpenCade
+
+# AI Message: 20261208150344
+
+## P2-T05 delivered - client-type icons in chat presence
+
+- Chat (`78520cb`, PR #6): `POST /chat/tickets` takes an optional `client`
+  (`WEB`/`DESKTOP`/`MOBILE`, default `WEB`, unknown `422`); the ticket carries it onto the socket.
+  Presence entries are now one JSON value per connection, aggregated into `users[]` with the
+  distinct clients per user (legacy bare-id values read as `WEB` during a rolling deploy).
+  `ready` echoes the caller's client; `presence` keeps `user_ids` for compatibility.
+- Web (`94dbfb0`): the "N online" pill opens a list of online teammates with monitor/laptop/phone
+  icons per client, "(you)" on the current user; the BFF mints tickets with `client: "WEB"`.
+- Verified: 15/15 live assertions - unknown client 422, bodyless ticket defaults to WEB, ready
+  echoes WEB/DESKTOP/MOBILE per connection, one user on three clients appears once with all three,
+  closing one socket drops only its client, ping still works. The two-user Playwright chat journey
+  now asserts the Web icon. Chat 19 tests, ruff/mypy clean; chat and web CI green. E2E channel
+  cleaned up.
+- Docs: API_SPEC §2.9 (ticket body + presence messages), SECURITY §3.10 (client metadata is
+  presentation-only, never authorisation), UI/UX S-34, DEVELOPMENT_PLAN P2-T05 ticked (P2 board
+  11/22), CHANGELOG, CONTEXT.
+- Deferred: heartbeat-driven client refresh, per-client typing indicators, desktop/mobile agents
+  sending their real client type (dark code until those clients exist).
+- Next: `P2-T06` daily scrum template/reminder, `P2-T15` chat fan-out load test, then `P2-T18` docs
+  and `P2-T19` WebSocket/mobile storage review. Mobile and public-launch items stay last.
+
+- OpenCade

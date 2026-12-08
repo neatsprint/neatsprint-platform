@@ -61,6 +61,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-08 - **Unreleased**: chat client-type presence (`P2-T05`). `POST /chat/tickets` accepts
+  `client` (`WEB`/`DESKTOP`/`MOBILE`), presence events carry `users[].clients` per online user, and
+  the chat online indicator opens a list with monitor/laptop/phone icons. Chat 19 tests.
 - 2026-12-08 - **Unreleased**: notification preferences (`P2-T17`, ADR-032). Users choose in-app and
   email per notification type at `/me/notifications`; IAM stores explicit overrides with catalogue
   defaults (`notification_preferences`, `iamnotifpref0001` + RLS) and the assignment consumer honours

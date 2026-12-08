@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 10 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T04, P2-T16, P2-T17) |
+| P2 Collaboration | 22 | 11 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T05, P2-T16, P2-T17) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -912,7 +912,15 @@ Kept here so the design does not accidentally preclude it.
   Verified with 29 live assertions (membership, unread/read, edit/moderate, idempotency, two live
   sockets receiving a message and typing, invalid ticket, rate limit, archive) and a Playwright
   journey (owner creates a channel; member receives the message live). Chat 13 tests.
-- [ ] **P2-T05** Client-type icons from heartbeat/connection metadata.
+- [x] **P2-T05** Client-type icons from heartbeat/connection metadata.
+  **Done 2026-12-08**: `POST /chat/tickets` takes an optional `client`
+  (`WEB`/`DESKTOP`/`MOBILE`, default `WEB`, unknown 422). The ticket carries it onto the socket;
+  presence stores one JSON value per connection and publishes `users[]` with the distinct clients
+  per user (legacy bare-id entries read as `WEB`). `/chat` turns the online count into a list with
+  monitor/laptop/phone icons and marks the current user "(you)". Verified with 15 live assertions
+  (three clients on one user collapse to one row, closing a socket drops only its client, ping
+  still works) and the two-user Playwright journey asserts the Web icon; chat 19 tests.
+  Client metadata is presentation only, never used for authorisation.
 - [ ] **P2-T06** Daily scrum post template and reminder job.
 - [x] **P2-T07** Notification service extraction; in-app, email, push token registry.
   **Done 2026-12-08** (ADR-027: delivered in IAM, physical extraction deferred): IAM `1db369e`
