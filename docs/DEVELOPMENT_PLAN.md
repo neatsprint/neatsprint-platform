@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 13 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17) |
+| P2 Collaboration | 22 | 14 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -991,7 +991,13 @@ Kept here so the design does not accidentally preclude it.
   and security email bypasses preferences. `/me/notifications` adds immediate-save toggles. Verified
   with 18 live assertions (email off keeps in-app, both off stores/sends nothing, restore brings both
   back, unknown type 422) and a Playwright save/reload journey; IAM 85 tests.
-- [ ] **P2-T18** Docs: chat, mobile, integrations.
+- [x] **P2-T18** Docs: chat, mobile, integrations.
+  **Done 2026-12-09** (platform `c81e760`): `CHAT_GUIDE.md` (permissions, channels/messages,
+  presence, daily scrum setup/template, reporting/moderation, limits and troubleshooting),
+  `INTEGRATIONS_GUIDE.md` (GitHub repository linking + HMAC, API-key scopes/exchange, outbound
+  webhook payload/signature/retries) and `MOBILE_GUIDE.md` (the contract for `P2-T08…T11`: secure
+  storage + biometric gate, API surface, offline queue, push/deep links, security rules). Linked
+  from the docs index and UI design S-34/§9. No code change.
 - [ ] **P2-T19** Security review of WebSocket auth and mobile storage.
 - [ ] **P2-T20** App Store / Play Store submissions.
 - [ ] **P2-T21** P2 acceptance test pass.

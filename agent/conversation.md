@@ -2889,3 +2889,30 @@ Next: `P2-T18` docs, `P2-T19` WebSocket/mobile security review, then mobile (`P2
 `T13`, `T20`) last, acceptance (`P2-T21`) and retro (`P2-T22`).
 
 - OpenCade
+
+# AI Message: 20261209101559
+
+## P2-T18 delivered - chat, integrations and mobile guides (Phase 2 now 14/22)
+
+- `docs/CHAT_GUIDE.md`: who can see/post (permission table), channels and unread, message edit
+  window, mentions, rate limits, archived channels, live updates, presence TTL, the daily scrum
+  setup/template and system messages, reporting/moderation, and a troubleshooting table.
+- `docs/INTEGRATIONS_GUIDE.md`: GitHub repository linking end to end (one-time secret, webhook
+  config, key matching in commits/PRs/branches, auto-DONE, HMAC), API keys (scopes limited to the
+  creator, 15-minute exchange, revocation), outbound webhooks (event catalogue, signed payload,
+  five-attempt backoff, SSRF guard, delivery log) and notification preferences, with troubleshooting.
+- `docs/MOBILE_GUIDE.md`: the **contract** for `P2-T08…T11`, explicitly marked as not a shipped
+  client - token storage in SecureStore with a biometric gate, MFA, the API surface per screen,
+  offline queue/idempotency rules, push token registration and deep links, security rules, and the
+  open items (deep-link scheme, device binding, remote-stop semantics, store identifiers).
+- Linked from the docs index ("I want to…" and the document map) and from UI design S-34 and §9.
+  No product code changed.
+- Docs-only, so no service commits or CI: reviewed against the running APIs and the implemented
+  GitHub/webhook/push contracts.
+
+Blocked: public cloud launch (legal counsel, EULA, entity/region/subprocessor placeholders).
+
+Next: `P2-T19` WebSocket/mobile security review, then the mobile build (`P2-T08…T11`), release
+pipelines (`P2-T13`, `P2-T20`), acceptance (`P2-T21`) and retro (`P2-T22`).
+
+- OpenCade
