@@ -2992,3 +2992,42 @@ Next: `P2-T09` - status transition, manual time and the **encrypted** offline qu
 acceptance and retro.
 
 - OpenCade
+
+# AI Message: 20261209134927
+
+## P2-T09 delivered - mobile writes + encrypted offline queue (Phase 2 now 17/22)
+
+- `neatsprint-mobile` `98769fb` (PR #6, merged): item detail now exposes the allowed status moves
+  (mirrors the task transition map) and a **Log time** modal (presets or custom minutes + comment).
+  Both writes enter an encrypted queue first.
+- Queue (ADR-037): one SecureStore key per entry (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`) plus a chunked
+  index, minimum fields, 100-entry cap, purged on sign-out / sign-out-everywhere / session expiry.
+  No AsyncStorage or files. Time entries carry a client UUIDv7 and batch to `POST /work/sync` with an
+  `Idempotency-Key`, so a lost response cannot double-log; status changes post individually.
+- Retry: network/408/429/5xx back off 30 s -> 2 m -> 10 m -> 30 m -> 1 h (desktop ladder); other 4xx
+  become failed entries with Retry/Discard. A banner on every signed-in screen shows
+  "Offline — N changes will sync" / "Syncing…" / "N changes could not be saved"; Profile adds queue
+  counts, Sync now and Discard failed. Home adds **Logged today** from `/work/today`.
+- Offline reads: item detail keeps the last loaded copy with an offline note when a refresh fails, so
+  a change can still be queued. The read cache is in memory (a persisted read cache is a named
+  follow-up), so a cold start without connectivity needs one successful load first.
+- Verification: 43 unit tests (queue persistence across instances, index chunking, cap, backoff,
+  batch idempotency, retryable vs failed, UUIDv7), tsc/eslint clean, Android bundle export.
+  Emulator (API 36, Expo Go 58.0.6): online status changes and a 45 m entry reached the server and
+  Home showed 45m; with the gateway stopped, a status change + 30 m entry queued behind the banner;
+  force-stop -> relaunch -> gateway restart -> sign-in flushed both automatically (AUTH-1 In
+  progress, 1h 15m logged, banner gone). Server rows: `source=MANUAL`, UUIDv7 client ids. Test rows
+  were deleted and AUTH-1/AUTH-3 restored afterwards.
+- CI: mobile `lint, types, tests and bundle` green; CodeQL green.
+- Platform `4dce897` + pin `69d0a8b`: ADR-037, MOBILE_GUIDE §1/§4/§7, SECURITY §3.13,
+  SECURITY_REVIEW MOB-02 closed, TEST_PLAN TC-MOB-011, ARCHITECTURE/UI_UX/CHANGELOG/MASTER_PLAN,
+  P2 board 17/22.
+
+Blocked: biometric/Face ID evidence still needs a physical device; public cloud launch stays blocked
+on legal.
+
+Next: `P2-T10` - chat, push registration/sends and API-authorised deep-link routing (MOB-04), then
+`P2-T11` remote timer stop, release pipelines/stores, acceptance and retro.
+
+- OpenCade
+
