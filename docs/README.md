@@ -55,6 +55,7 @@ repository root is the original input architecture and is kept as read-only refe
 | [`ASVS_L2.md`](ASVS_L2.md) | OWASP ASVS L2 self-assessment and gap closure evidence | OpenCade | Completed M5 |
 | [`SBOM.md`](SBOM.md) | Container Trivy scan results and CycloneDX SBOM index (`docs/sbom/`) | OpenCade | Completed M5 |
 | [`LOAD_TEST.md`](LOAD_TEST.md) | Target-volume k6 load test and screenshot upload benchmark | OpenCade | Completed M5 |
+| [`CHAT_LOAD_TEST.md`](CHAT_LOAD_TEST.md) | Chat fan-out benchmark, WS connection-limit fix | OpenCade | Completed P2 |
 | [`DATABASE_REVIEW.md`](DATABASE_REVIEW.md) | Index review and partition maintenance job | OpenCade | Completed M5 |
 | [`BACKUP_REHEARSAL.md`](BACKUP_REHEARSAL.md) | PostgreSQL dump/restore drill and RPO/RTO evidence | OpenCade | Completed M5 |
 | [`CHAOS_TEST.md`](CHAOS_TEST.md) | Service-outage and gateway recovery test | OpenCade | Completed M5 |

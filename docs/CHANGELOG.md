@@ -61,6 +61,16 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-09 - **Unreleased**: chat fan-out load test (`P2-T15`, `TC-CHT-014`). A k6 benchmark
+  (`scripts/load/chat-fanout.js`) holds N ticket-authenticated WebSockets on one channel, publishes
+  sequential messages over HTTP and records end-to-end fan-out latency, sequence gaps and upgrade
+  failures. **200 subscribers**: 0 failures, zero lost messages, fan-out p95 **35 ms**, ~2,150
+  deliveries/s, chat peak 226 MiB / 1 core. The run found a real connection cap: `/api/v1/chat/ws`
+  was behind the 30/min-per-IP login limiter, so 20 of 50 sockets were refused (429) from one
+  address. The WS router no longer applies an IP limiter because one upgrade consumes one ticket
+  minted through the per-user rate-limited API; ticket minting stays capped per user. `CHAT_RATE_LIMIT_PER_MINUTE`
+  is now a compose knob (default unchanged) so the benchmark can isolate fan-out. Results and
+  scaling guidance in `docs/CHAT_LOAD_TEST.md`.
 - 2026-12-09 - **Unreleased**: daily scrum (`P2-T06`, ADR-033, `FR-CHT-03`). Channels gain a
   manager-set reminder (`PATCH /chat/channels/{id}/standup`) that posts one prompt per UTC day at
   the configured time, deduped by a conditional update so replicas cannot double-post. Members post

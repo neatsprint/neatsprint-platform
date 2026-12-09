@@ -762,6 +762,29 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   Deferred: per-user timezones, non-poster nudges, public holidays/skip days, escalations, and
   wiring standup answers into reports or AI summaries (`P3-T06`).
 
+## ADR-034 - Chat WebSocket upgrades are ticket-authenticated, not IP-throttled
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `P2-T15` load-tested fan-out. The first 50-socket run had exactly 20 upgrades refused
+  with `429`: `/api/v1/chat/ws` was routed through `ratelimit-auth`, the 30/min-per-IP limiter
+  intended for login. An office behind one NAT address, a browser reconnect storm, or any
+  high-connection client would hit the same wall, even though every upgrade already carries a
+  single-use ticket.
+- **Decision**:
+  - Remove the IP rate limiter from the **WebSocket router only**. The upgrade remains
+    authenticated by the opaque ticket minted at `POST /chat/tickets`, which is behind ForwardAuth
+    and `ratelimit-user` (600/min per user, burst 100).
+  - Keep `ratelimit-auth` on the public login/refresh endpoints where IP throttling is the point.
+  - Treat concurrent sockets per user as a service concern, not an edge one. No per-user connection
+    cap ships in Phase 2; presence already records per-connection ids, so a cap can be added later
+    without a protocol change.
+- **Consequences**: Gateway commit `17afa56` changes only the `api-chat-ws` middleware chain
+  (`cors`, `security-headers`, `compress`, `errors-5xx`). Verified: 0/50 and 0/200 upgrade failures
+  after the change; the Traefik router API shows the new chain. HTTP chat routes keep the per-user
+  limiter. Deferred: per-user concurrent-socket caps, distributed rate-limit counters (Traefik's
+  limiter is per instance), and connection draining on deploy.
+
 ---
 
 ## Decision Log Summary
@@ -801,6 +824,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 031 | Chat moderation uses a moderator-only report queue | Accepted | Phase 2 |
 | 032 | Notification preferences are per-user overrides | Accepted | Phase 2 |
 | 033 | Daily scrum is a scheduled channel prompt with a server-rendered template | Accepted | Phase 2 |
+| 034 | Chat WebSocket upgrades are ticket-authenticated, not IP-throttled | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -820,6 +844,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-08 | ADR-028 added and accepted: GitHub linking via per-project repository webhooks with HMAC secrets and sealed secrets; GitHub App deferred; opt-in auto-DONE on merge (P2-T12) |
 | 2026-12-08 | ADR-029 added and accepted: tenant API keys hash-only in IAM, exchanged for 15-minute scoped tokens; outbound webhooks with HMAC-SHA256, 5 retries and an SSRF guard, delivered from the IAM event consumer (P2-T14) |
 | 2026-12-09 | ADR-033 added and accepted: daily scrum posts one scheduled prompt per channel per UTC day, deduped by a conditional update; template rendered server-side; system-authored messages with null author (P2-T06) |
+| 2026-12-09 | ADR-034 added and accepted: the chat WebSocket upgrade is authenticated by its single-use ticket and no longer IP-rate-limited; ticket minting stays per-user limited (P2-T15) |
 
 ---
 

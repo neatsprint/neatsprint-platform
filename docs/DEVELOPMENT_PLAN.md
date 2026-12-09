@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 12 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T06, P2-T16, P2-T17) |
+| P2 Collaboration | 22 | 13 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -966,7 +966,16 @@ Kept here so the design does not accidentally preclude it.
   32 live assertions (exchange/scope denial/revoke, test + real `item.assigned` delivery with a valid
   signature) and two Playwright journeys; IAM 79 tests, web typecheck/lint/build green.
   Deferred: OAuth client credentials, per-key IP allow lists, secret rotation, developer portal.
-- [ ] **P2-T15** Load test chat fan-out; tune connection limits.
+- [x] **P2-T15** Load test chat fan-out; tune connection limits.
+  **Done 2026-12-09**: `scripts/load/chat-fanout.js` (k6) holds ticket WebSockets on one channel,
+  publishes sequential messages over HTTP and records fan-out latency, sequence gaps and upgrade
+  failures. **200 subscribers**: 0 failed upgrades, zero lost messages, fan-out p95 **35 ms**,
+  ~2,150 deliveries/s, chat peak 226 MiB / 1 core; 50 subscribers p95 15 ms. The first run exposed
+  a real cap — `/api/v1/chat/ws` sat behind the 30/min-per-IP login limiter and refused 20 of 50
+  sockets from one address — fixed in gateway `17afa56` (the upgrade is authenticated by a
+  single-use ticket minted through the per-user rate-limited API). `CHAT_RATE_LIMIT_PER_MINUTE` is
+  a compose knob (default 30) so benchmarks can isolate fan-out. Results and scaling guidance in
+  `docs/CHAT_LOAD_TEST.md` (`TC-CHT-014`).
 - [x] **P2-T16** Chat moderation/reporting controls.
   **Done 2026-12-08** (ADR-031): `chat_message_reports` (`chat0002` + RLS) with a member report
   endpoint (one per message/reporter, idempotent, self-reports and deleted messages rejected), a

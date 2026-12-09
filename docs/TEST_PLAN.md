@@ -283,6 +283,8 @@ Defined when P2/P3 start. Baseline cases already reserved:
 - TC-CHT-001…012 (auth on WebSocket, channel membership, history pagination, presence).
 - TC-CHT-013 (daily scrum: three-section template, manager-only config, one prompt per UTC day,
   system messages cannot be edited or reported).
+- TC-CHT-014 (fan-out: 200 subscribers on one channel, no upgrade failures, zero sequence gaps,
+  p95 fan-out < 1 s locally; see `CHAT_LOAD_TEST.md`).
 - TC-MOB-001…010 (biometrics, offline queue, push deep link, secure storage).
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).

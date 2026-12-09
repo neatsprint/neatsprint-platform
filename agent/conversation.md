@@ -2853,3 +2853,39 @@ Next: P2-T15 chat fan-out load test, then P2-T18 docs, P2-T19 WebSocket/mobile s
 review, P2-T21 acceptance, P2-T22 retro; mobile (P2-T08…T10, T13, T20) stays last.
 
 - OpenCade
+
+# AI Message: 20261209095435
+
+## P2-T15 delivered - chat fan-out load test and WS connection-limit fix (Phase 2 now 13/22)
+
+- Benchmark: `scripts/load/chat-fanout.js` (k6) holds ticket-authenticated WebSockets on one
+  channel while one publisher sends sequential messages over HTTP; every subscriber records
+  end-to-end fan-out latency, sequence gaps and upgrade failures. Results in `docs/CHAT_LOAD_TEST.md`.
+- **200 subscribers**: 0 failed upgrades, zero lost messages, fan-out p95 **35 ms** (max 94 ms),
+  ~2,150 deliveries/s, send p95 54 ms. Chat container peaked at **226 MiB / 512 MiB** and one core
+  while connecting, then ~25% of a core. **50 subscribers**: p95 15 ms.
+- The first run found a real cap: `/api/v1/chat/ws` was behind `ratelimit-auth`
+  (**30/min per IP**, the login limiter), so exactly 20 of 50 sockets were refused with 429 from
+  one address - an office behind NAT would hit the same wall. Fixed in gateway `17afa56` (ADR-034):
+  the WS router keeps cors/security/compress/errors but no IP limiter; the upgrade is already
+  authenticated by the single-use ticket minted through the per-user rate-limited HTTP API.
+  Verified 0/50 then 0/200 failures and the Traefik router API shows the new chain.
+- `CHAT_RATE_LIMIT_PER_MINUTE` is now a compose knob (default 30, unchanged) so a benchmark can
+  isolate fan-out from the human-typing send policy. Subscribers spread over five demo accounts
+  because ticket minting is also per-user limited.
+- 500 sockets is the exploratory ceiling: all connected, but the k6 client saturated and presence
+  connect/disconnect broadcasts alone reached ~5.2k msg/s while chat pinned one core at 338 MiB.
+  Recorded as "not a latency result"; guidance is 200-300 sockets per single-core container, scale
+  replicas horizontally (presence/PubSub are shared through Redis).
+- Web `01cd149`: scope the Daily scrum / Reminder E2E selectors to the message pane after a demo
+  channel named "Daily scrum" made the header button ambiguous. Chat E2E (live send, moderation,
+  scrum) passes.
+- Docs: `CHAT_LOAD_TEST.md` + index, ADR-034, `TC-CHT-014`, SECURITY §3.10, CHANGELOG, MASTER_PLAN,
+  P2 board (13/22).
+
+Blocked: public cloud launch (legal counsel, EULA, entity/region/subprocessor placeholders).
+
+Next: `P2-T18` docs, `P2-T19` WebSocket/mobile security review, then mobile (`P2-T08…T10`,
+`T13`, `T20`) last, acceptance (`P2-T21`) and retro (`P2-T22`).
+
+- OpenCade

@@ -272,7 +272,9 @@ because losing a message is worse than a short burst. WebSocket access uses a **
 ticket** stored as `sha256(ticket)` in Redis for 60 s (consumed with `GETDEL`), so long-lived tokens
 never appear in URLs or proxy logs; the ticket carries tenant, roles and permissions from the
 authenticated `POST /chat/tickets` call. The gateway strips ForwardAuth for only `/api/v1/chat/ws`
-and rate-limits it per IP. Presence stores connection ids per tenant, and a dropped socket removes
+and does **not** IP-rate-limit the upgrade: one upgrade consumes one ticket minted through the
+authenticated, per-user rate-limited HTTP API, and an office behind one NAT address must be able to
+hold many sockets (`P2-T15`). Presence stores connection ids per tenant, and a dropped socket removes
 only its own entry. Each connection records the client it declared when minting the ticket
 (`WEB`/`DESKTOP`/`MOBILE`, default `WEB`, unknown values rejected). That value is presentation
 metadata only: it comes from the client, is never used for authorisation, and one user's multiple

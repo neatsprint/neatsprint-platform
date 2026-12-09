@@ -5,10 +5,10 @@
 
 ## Where we are
 
-- MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 12/22.**
+- MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 13/22.**
 - Delivered in Phase 2: `P2-T23` admin user maintenance, `P2-T07` notifications, `P2-T12` GitHub,
-  `P2-T14` public API keys and webhooks, `P2-T01…T06` chat + daily scrum, `P2-T16` moderation,
-  `P2-T17` notification preferences (**12/22**).
+  `P2-T14` public API keys and webhooks, `P2-T01…T06` chat + daily scrum, `P2-T15` fan-out load
+  test, `P2-T16` moderation, `P2-T17` notification preferences (**13/22**).
 - Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 
@@ -22,8 +22,8 @@
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
 | chat | `4cef58b` | channels, live WS, reports, presence, daily scrum |
 | desktop | `47fbba9` | idle segments v4; NS tile icons |
-| web | `fa5a05a` | Chat, prefs, NS tile icon + lockup, scrum drawer |
-| apigw | `6ade2e9` | API key exchange; chat WS route |
+| web | `01cd149` | Chat, prefs, NS tile icon + lockup, scrum UI |
+| apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
 ## Decisions to respect
 
@@ -51,13 +51,13 @@
   `agent/conversation.md`, commit and push the service(s), then bump the platform submodule pin.
 - Ask before scope/cost/vendor changes (new repos, paid services, credentials).
 
-## Next: continue Phase 2 (12/22 delivered)
+## Next: continue Phase 2 (13/22 delivered)
 
-Delivered: `P2-T23`, `P2-T07`, `P2-T12`, `P2-T14`, `P2-T01…T06` (chat + daily scrum), `P2-T16`
-(moderation), `P2-T17` (notification preferences). Remaining candidates:
-- Chat fan-out load test (`P2-T15`).
-- Mobile (`P2-T08…T10`): Expo scaffold, assigned work, offline queue, push sends.
+Delivered: `P2-T23`, `P2-T07`, `P2-T12`, `P2-T14`, `P2-T01…T06` (chat + daily scrum), `P2-T15`
+(fan-out load test), `P2-T16` (moderation), `P2-T17` (notification preferences). Remaining:
 - Docs for chat/mobile/integrations (`P2-T18`) and the WebSocket/mobile security review (`P2-T19`).
+- Mobile (`P2-T08…T10`): Expo scaffold, assigned work, offline queue, push sends.
+- Mobile release (`P2-T13`, `P2-T20`) last, then acceptance (`P2-T21`) and retro (`P2-T22`).
 - Public-launch operational items (see `RELEASE_READINESS_REVIEW.md` §4).
 
 Public cloud sign-ups remain blocked on the legal track; Phase 2 product work continues in parallel.
