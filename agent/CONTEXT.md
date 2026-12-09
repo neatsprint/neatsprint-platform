@@ -16,7 +16,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `069a05e` | NS tile brand, docs |
+| platform | `7d1da33` | daily scrum docs + pins |
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
