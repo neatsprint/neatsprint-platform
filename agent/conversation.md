@@ -3031,3 +3031,27 @@ Next: `P2-T10` - chat, push registration/sends and API-authorised deep-link rout
 
 - OpenCade
 
+
+# AI Message: 20261209152435
+
+## CI fixed - stale IAM contract and GitHub E2E selector
+
+- `platform-ci` failed on `4dce897`/`bd66099` at **contracts match generated OpenAPI**: the published
+  `services/neatsprint-contracts/openapi/iam.yaml` was last generated before the Phase 2 IAM work
+  (1212 insertions / 247 deletions of drift). Regenerated from `app.openapi()` with the IAM script:
+  58 public paths, now including `/auth/login/mfa`, `/auth/api-key/exchange`, sessions, MFA
+  self-service, notification preferences, push tokens, API keys and webhooks; internal/health routes
+  stay excluded. Contracts PR #2 (`de22d5d`), OpenAPI lint green.
+- `e2e` failed on `4dce897` at **project settings links a GitHub repository**: `getByText(repository,
+  { exact: true })` matched two elements because the success toast repeats the repository name.
+  The assertion and removal check now target the linked-repository list item (`li` filtered by the
+  repository), which is stable regardless of toast timing. Web `938aa54`.
+- Platform pin `10dd629` (contracts + web) and context `1a2d064`.
+- Verification: `platform-ci` on `10dd629` **success**; `e2e` on `10dd629` **success** (critical
+  journeys, 5 tests); the GitHub journeys also pass locally (`-g "GitHub"`, 2/2).
+
+Next: Phase 2 continues with `P2-T10` (mobile chat, push, deep links); the proposed
+`P2-T24` mobile Google sign-in remains unscheduled pending the Google OAuth client credentials.
+
+- OpenCade
+
