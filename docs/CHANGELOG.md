@@ -65,6 +65,19 @@ All notable changes to NeatSprint are recorded here. Format follows
   Documentation only — nothing was implemented. `UI_UX_DESIGN.md` §16 IMP-UX-01/02 ticked as
   delivered by `IMP-T03`; IMP-UX-03/04 annotated as partial.
 
+### Security
+
+- 2026-12-09 - **Unreleased**: Phase 2 security review (`P2-T19`,
+  [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md)). Chat sockets now have a **30-minute maximum
+  lifetime** (`CHAT_WS_MAX_MINUTES`) and close with `4401` + `reconnect`, so a revoked session or
+  role change is bounded; a **per-user cap of 8 concurrent sockets**
+  (`CHAT_MAX_CONNECTIONS_PER_USER`) closes the 9th with `4429`; a 30-second heartbeat keeps presence
+  alive for idle readers; malformed or non-object frames answer `invalid_message` without dropping
+  the socket. Verified with an 8-assertion live check. The mobile storage review is contract-complete
+  with named gates: `P2-T08` (secure store, biometrics, logging, logout), `P2-T09` (encrypted offline
+  queue) and `P2-T10` (deep-link authorisation). Ticket-in-access-log and tenant-wide presence are
+  accepted with compensating controls.
+
 ### Added
 
 - 2026-12-09 - **Unreleased**: chat fan-out load test (`P2-T15`, `TC-CHT-014`). A k6 benchmark

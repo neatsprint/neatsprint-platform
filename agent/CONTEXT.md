@@ -5,10 +5,11 @@
 
 ## Where we are
 
-- MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 14/22.**
+- MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 15/22.**
 - Delivered in Phase 2: `P2-T23` admin user maintenance, `P2-T07` notifications, `P2-T12` GitHub,
   `P2-T14` public API keys and webhooks, `P2-T01…T06` chat + daily scrum, `P2-T15` fan-out load
-  test, `P2-T16` moderation, `P2-T17` notification preferences, `P2-T18` guides (**14/22**).
+  test, `P2-T16` moderation, `P2-T17` notification preferences, `P2-T18` guides, `P2-T19` security
+  review (**15/22**).
 - Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 
@@ -20,7 +21,7 @@
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
-| chat | `4cef58b` | channels, live WS, reports, presence, daily scrum |
+| chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
 | desktop | `47fbba9` | idle segments v4; NS tile icons |
 | web | `01cd149` | Chat, prefs, NS tile icon + lockup, scrum UI |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
@@ -51,14 +52,14 @@
   `agent/conversation.md`, commit and push the service(s), then bump the platform submodule pin.
 - Ask before scope/cost/vendor changes (new repos, paid services, credentials).
 
-## Next: continue Phase 2 (14/22 delivered)
+## Next: continue Phase 2 (15/22 delivered)
 
 Delivered: `P2-T23`, `P2-T07`, `P2-T12`, `P2-T14`, `P2-T01…T06` (chat + daily scrum), `P2-T15`
-(fan-out load test), `P2-T16` (moderation), `P2-T17` (notification preferences), `P2-T18` (guides).
-Remaining:
-- `P2-T19` WebSocket/mobile security review.
-- Mobile (`P2-T08…T10`): Expo scaffold, assigned work, offline queue, push sends; remote timer
-  stop (`P2-T11`); release pipelines and store submissions (`P2-T13`, `P2-T20`) last.
+(fan-out), `P2-T16` (moderation), `P2-T17` (preferences), `P2-T18` (guides), `P2-T19` (security
+review). Remaining:
+- Mobile (`P2-T08…T10`): Expo scaffold, assigned work, offline queue, push sends; security gates from
+  `SECURITY_REVIEW_P2.md` (secure storage, encrypted queue, deep links) are acceptance criteria.
+- Remote timer stop (`P2-T11`), release pipelines (`P2-T13`) and store submissions (`P2-T20`) last.
 - Acceptance (`P2-T21`) and retro (`P2-T22`) close the phase.
 - Public-launch operational items (see `RELEASE_READINESS_REVIEW.md` §4).
 

@@ -285,7 +285,12 @@ Defined when P2/P3 start. Baseline cases already reserved:
   system messages cannot be edited or reported).
 - TC-CHT-014 (fan-out: 200 subscribers on one channel, no upgrade failures, zero sequence gaps,
   p95 fan-out < 1 s locally; see `CHAT_LOAD_TEST.md`).
+- TC-CHT-015 (socket security: 30-minute lifetime closes `4401`, 9th socket `4429`, presence
+  heartbeat keeps TTL alive, malformed frames answer `invalid_message`; see
+  `SECURITY_REVIEW_P2.md`).
 - TC-MOB-001…010 (biometrics, offline queue, push deep link, secure storage).
+- TC-MOB-011…018 (encrypted offline queue, deep-link authorisation, secure-store-only tokens,
+  biometric gate, logout wipe, no tokens/PII in logs; verified at `P2-T08…T10`).
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
 

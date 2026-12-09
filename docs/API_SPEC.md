@@ -591,6 +591,13 @@ Client messages: `{"type":"subscribe","channel_id":…}`, `{"type":"unsubscribe"
 sending stays on HTTP so idempotency and rate limits apply uniformly. Fan-out, typing and presence
 use Redis Pub/Sub; presence is a tenant-scoped hash refreshed by socket activity.
 
+A socket lives at most **30 minutes** (`CHAT_WS_MAX_MINUTES`): the server sends
+`{"type":"reconnect"}`, closes `4401`, and the client mints a fresh ticket, which re-checks the
+session and roles. At most **8 concurrent sockets per user** are allowed; the next closes `4429`.
+A heartbeat refreshes the presence TTL every 30 s, so idle readers stay online. Invalid JSON or a
+non-object frame returns `{"type":"error","code":"invalid_message"}` without dropping the socket;
+`1013` means Redis was unavailable.
+
 **Reporting.** `POST /chat/messages/{id}/report` body
 `{ "reason": "SPAM" | "ABUSE" | "OFF_TOPIC" | "OTHER", "detail": "…" }` stores one report per
 `(message, reporter)`; repeats return the original (200). Self-reports return

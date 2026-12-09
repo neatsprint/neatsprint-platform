@@ -243,6 +243,7 @@ upload, store-lock and monitoring-stop defects.)*
 - [x] Public API keys and tenant webhooks (token exchange + signed delivery under ADR-029,
   `P2-T14`; OAuth clients and a developer portal deferred)
 - [x] Phase 2 guides: chat, integrations, mobile contract (`P2-T18`)
+- [x] WebSocket auth + mobile storage security review (`P2-T19`, `SECURITY_REVIEW_P2.md`)
 
 **P2 kickoff checklist**
 

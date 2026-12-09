@@ -274,8 +274,13 @@ never appear in URLs or proxy logs; the ticket carries tenant, roles and permiss
 authenticated `POST /chat/tickets` call. The gateway strips ForwardAuth for only `/api/v1/chat/ws`
 and does **not** IP-rate-limit the upgrade: one upgrade consumes one ticket minted through the
 authenticated, per-user rate-limited HTTP API, and an office behind one NAT address must be able to
-hold many sockets (`P2-T15`). Presence stores connection ids per tenant, and a dropped socket removes
-only its own entry. Each connection records the client it declared when minting the ticket
+hold many sockets (`P2-T15`). A socket has a **30-minute maximum lifetime** (`CHAT_WS_MAX_MINUTES`)
+and then closes with `4401` after a `reconnect` notice, so a revoked session or role change is
+bounded; a heartbeat refreshes the presence TTL every 30 s so idle readers stay online. At most
+**8 concurrent sockets per user** are allowed (`CHAT_MAX_CONNECTIONS_PER_USER`; the next closes with
+`4429`), and malformed or non-object frames return `invalid_message` without dropping the socket
+(review: [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md)). Presence stores connection ids per
+tenant, and a dropped socket removes only its own entry. Each connection records the client it declared when minting the ticket
 (`WEB`/`DESKTOP`/`MOBILE`, default `WEB`, unknown values rejected). That value is presentation
 metadata only: it comes from the client, is never used for authorisation, and one user's multiple
 connections are merged into a single presence row with the distinct clients.
@@ -309,6 +314,16 @@ to find due channels, but every message row is written with the channel's `tenan
 still governs reads. Dedup is a conditional update on `standup_last_posted_on`, so a replica
 restart cannot double-post. Prompt messages are `system` with a null author: they cannot be edited
 or reported, only moderators can delete them, and they contain no user-identifying data.
+
+### 3.13 Mobile storage - *P2-T19*
+
+The Expo client is not built yet; the reviewed contract requires tokens in the OS secure store
+(Keychain/Keystore via SecureStore), an OS biometric check before using the refresh token, and
+encrypted storage for the offline queue so item text and notes are unreadable on a lost device.
+Deep links carry ids only and must be authorised by the API; no tokens in URLs. Mobile never holds
+screenshots or monitoring pixels, and logout purges tokens, queue and cache. The open gates
+(device binding, queue encryption, push/deep-link validation) are tracked in
+[`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md) §3 and must close in `P2-T08…T10`.
 
 ---
 

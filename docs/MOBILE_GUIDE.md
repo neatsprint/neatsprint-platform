@@ -3,7 +3,8 @@
 > **Status: contract, not a shipped client.** The Expo app is built in `P2-T08…T10` (auth, assigned
 > work, offline queue, chat/push) and `P2-T11` (remote timer stop). This page fixes the behaviour and
 > the API surface the client must implement so backend and UI do not drift; update it with actual
-> screens and evidence as those tasks land. Security review: `P2-T19`.
+> screens and evidence as those tasks land. Security review:
+> [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md).
 
 ## 1. Scope
 

@@ -2916,3 +2916,37 @@ Next: `P2-T19` WebSocket/mobile security review, then the mobile build (`P2-T08�
 pipelines (`P2-T13`, `P2-T20`), acceptance (`P2-T21`) and retro (`P2-T22`).
 
 - OpenCade
+
+# AI Message: 20261209103045
+
+## P2-T19 delivered - WebSocket auth and mobile storage review (Phase 2 now 15/22)
+
+- `docs/SECURITY_REVIEW_P2.md`: scope/method, findings with severity and disposition, shipped
+  controls, residual-risk acceptance and mobile gates. WebSocket pass used code inspection, 34 chat
+  tests, an 8-assertion live check and the 200-subscriber fan-out benchmark.
+- Fixed in chat `ede4d2a`:
+  - **30-minute socket lifetime** (`CHAT_WS_MAX_MINUTES`): heartbeat sends `reconnect` and closes
+    `4401`, so a revoked session or role change is bounded instead of living with the socket.
+  - **8 concurrent sockets per user** (`CHAT_MAX_CONNECTIONS_PER_USER`); the 9th closes `4429`.
+  - **30-second presence heartbeat**, fixing idle readers disappearing from "online" after the
+    120 s TTL.
+  - Invalid JSON and non-object frames answer `invalid_message` and keep the socket usable.
+- Accepted with compensating controls: the single-use ticket is recorded in the gateway access log
+  query string (60 s TTL, GETDEL, hash-only storage; ops to restrict/scrub logs), tenant-wide
+  presence (ids/clients only), and no Origin check (the ticket cannot be minted cross-site).
+- Mobile storage is contract-complete, not runtime-verified: SecureStore + biometric gate, no PII
+  in logs and logout wipe are gates for `P2-T08`; the **encrypted offline queue** is a `P2-T09` gate;
+  **deep-link authorisation** is a `P2-T10` gate; mobile device binding is an explicit `P2-T08`
+  decision (add Ed25519 proof or record an ADR accepting refresh-token-only).
+- Live evidence: with the lifetime overridden to one minute, the surviving socket closed `4401` at
+  60 s; the 9th socket got `4429`; both malformed frames were rejected; presence TTL stayed above
+  100 s at 35 s idle. Chat E2E (live send, moderation, scrum) passes; chat CI green.
+- Docs: review page + index, SECURITY 3.10/3.13, API_SPEC WS close codes, TEST_PLAN TC-CHT-015 and
+  TC-MOB-011…018, CHANGELOG, MASTER_PLAN, P2 board (15/22).
+
+Blocked: public cloud launch (legal counsel, EULA, entity/region/subprocessor placeholders).
+
+Next: mobile `P2-T08` (Expo scaffold, auth + biometrics, assigned list, item detail) carrying the
+security gates above, then `P2-T09…T11`, release pipelines and stores, acceptance and retro.
+
+- OpenCade

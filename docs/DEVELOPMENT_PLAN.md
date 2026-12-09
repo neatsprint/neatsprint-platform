@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 14 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18) |
+| P2 Collaboration | 22 | 15 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -998,7 +998,17 @@ Kept here so the design does not accidentally preclude it.
   webhook payload/signature/retries) and `MOBILE_GUIDE.md` (the contract for `P2-T08…T11`: secure
   storage + biometric gate, API surface, offline queue, push/deep links, security rules). Linked
   from the docs index and UI design S-34/§9. No code change.
-- [ ] **P2-T19** Security review of WebSocket auth and mobile storage.
+- [x] **P2-T19** Security review of WebSocket auth and mobile storage.
+  **Done 2026-12-09** (`SECURITY_REVIEW_P2.md`, chat `ede4d2a`): sockets gained a 30-minute maximum
+  lifetime (`4401` + `reconnect`, bounding revoked sessions/roles), a per-user cap of 8 concurrent
+  sockets (`4429`), a 30-second presence heartbeat (idle readers no longer expire), and
+  `invalid_message` for malformed/non-object frames without dropping the socket. Verified with 8
+  live assertions (including a 1-minute override for the lifetime close) and 34 chat tests; chat
+  E2E passes. Mobile storage reviewed at contract level: secure store + biometric gate, encrypted
+  offline-queue requirement (`P2-T09` gate), deep-link authorisation (`P2-T10` gate), logout wipe and
+  no PII in logs (`P2-T08` gates); device binding is an explicit `P2-T08` decision. Residual risks
+  (ticket in access logs, tenant-wide presence, origin check) are accepted with compensating
+  controls and recorded in §2 of the review.
 - [ ] **P2-T20** App Store / Play Store submissions.
 - [ ] **P2-T21** P2 acceptance test pass.
 - [ ] **P2-T22** P2 retrospective + P3 kickoff.

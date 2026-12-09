@@ -330,6 +330,8 @@ services:
       SERVICE_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       TEAM_INTERNAL_URL: http://neatsprint-team:8000
       CHAT_RATE_LIMIT_PER_MINUTE: ${CHAT_RATE_LIMIT_PER_MINUTE:-30}
+      CHAT_WS_MAX_MINUTES: ${CHAT_WS_MAX_MINUTES:-30}
+      CHAT_MAX_CONNECTIONS_PER_USER: ${CHAT_MAX_CONNECTIONS_PER_USER:-8}
       RUN_MIGRATIONS: "true"
     ports:
       - "${CHAT_PORT:-8007}:8000"

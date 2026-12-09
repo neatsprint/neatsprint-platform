@@ -59,6 +59,7 @@ repository root is the original input architecture and is kept as read-only refe
 | [`SBOM.md`](SBOM.md) | Container Trivy scan results and CycloneDX SBOM index (`docs/sbom/`) | OpenCade | Completed M5 |
 | [`LOAD_TEST.md`](LOAD_TEST.md) | Target-volume k6 load test and screenshot upload benchmark | OpenCade | Completed M5 |
 | [`CHAT_LOAD_TEST.md`](CHAT_LOAD_TEST.md) | Chat fan-out benchmark, WS connection-limit fix | OpenCade | Completed P2 |
+| [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md) | WebSocket auth + mobile storage review, risk acceptance and mobile gates | OpenCade | Completed P2 |
 | [`CHAT_GUIDE.md`](CHAT_GUIDE.md) | End-user/admin chat guide: channels, presence, scrum, moderation, limits | OpenCade | Completed P2 |
 | [`INTEGRATIONS_GUIDE.md`](INTEGRATIONS_GUIDE.md) | GitHub linking, API keys, outbound webhooks, troubleshooting | OpenCade | Completed P2 |
 | [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md) | Mobile scope, auth/storage, API contract, offline, push | OpenCade | Contract (P2-T08…T11) |
