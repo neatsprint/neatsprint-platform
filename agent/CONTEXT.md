@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | P2-T11 remote timer stop |
+| platform | `2ff811e` | P2-T11 remote timer stop |
 | mobile | `7378955` | Expo client: auth, writes + queue, chat, push, deep links, timer card |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `0f7e801` | idle review; remote timer stop endpoint |

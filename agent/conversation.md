@@ -3114,3 +3114,63 @@ Next: Phase 2 continues with `P2-T10` (mobile chat, push, deep links); the propo
 
 - OpenCade
 
+
+# AI Message: 20261209210546
+
+## P2-T11 delivered - remote timer stop from the phone
+
+### Behaviour
+
+- Home shows a **Timer running** card from `GET /work/current` (refreshed every 30 s) with elapsed
+  time, where it runs (desktop / web / paused) and **Stop timer**. It hides when nothing is running.
+- **Stop timer** calls `POST /work/timer/stop-remote` (`202`). The phone never writes the entry:
+  Worklog checks the caller owns the open session and queues a `STOP_TIMER` command in Monitoring
+  for that session's `device_id`. The agent stops on its next 20-second poll through the normal
+  Stop path, so the entry keeps its idle segments, `IDLE at` comments and client UUIDv7.
+- A pending `STOP_TIMER` is reused, so a double tap stops once. Web-started timers (`409 no_device`)
+  and revoked devices (`409 device_not_found`) fall back to `POST /work/stop`, which is correct
+  because there are no agent-side idle segments to preserve.
+- The card polls for 20 seconds, then says **"Your desktop is offline. The timer stops when it
+  reconnects."** with **Ask again** - it never pretends the timer stopped.
+
+### Decisions
+
+- **ADR-040**: remote stop is a device command, not a phone-authored entry. The alternative
+  (server-side stop from the phone) would lose idle time and race the agent into a duplicate entry.
+  Consequence: a timer whose desktop stays offline is stopped by the agent when it returns.
+
+### Commits
+
+| Repo | Commit | PR |
+| :--- | :--- | :--- |
+| worklog | `0f7e801` | #5 - `POST /work/timer/stop-remote`, settings, 7 tests |
+| monitoring | `8c10149` | #6 - internal `POST /internal/devices/{id}/commands` (`STOP_TIMER`, deduped) |
+| desktop | `f0ae59a` | #22 - agent applies `STOP_TIMER` via `live::stop_timer` |
+| mobile | `7378955` | #8 - Timer card, stop flow, fallback, tests |
+| platform | `2ff811e` | pins + docs |
+
+### Evidence
+
+- Mobile: 76 unit tests, `tsc`/eslint clean, Android bundle export; README + manual checklist item.
+- Worklog: 42 tests (7 new), ruff + mypy strict clean.
+- Monitoring: 22 tests, ruff + mypy clean.
+- Desktop: `cargo check`; PR build job green (4m33s).
+- Live: `202` twice with exactly one `PENDING STOP_TIMER`; session stayed `RUNNING` until the agent
+  acts; `409 no_device` for a web timer; `404` with nothing running; test device, commands,
+  sessions and entries removed afterwards.
+- `platform-ci`/`e2e` are watched after this pin.
+
+### Open / manual
+
+- Applying `STOP_TIMER` inside a real signed-in agent is on the `P2-T21` device checklist; it needs a
+  device-linked desktop, which is not attached to this session.
+- Remote **start** is out of scope (`FR-MOB-04` says start/stop; Phase 2 shipped stop, matching the
+  plan item). A phone-side start would need the agent to adopt an externally created session.
+
+### Next
+
+`P2-T13` release pipelines (signed builds; store accounts needed), then `P2-T24` Google sign-in
+(blocked on OAuth clients), `P2-T20` submissions, `P2-T21`, `P2-T22`.
+
+- OpenCade
+
