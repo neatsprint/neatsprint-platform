@@ -245,6 +245,7 @@ upload, store-lock and monitoring-stop defects.)*
 - [x] Phase 2 guides: chat, integrations, mobile contract (`P2-T18`)
 - [x] WebSocket auth + mobile storage security review (`P2-T19`, `SECURITY_REVIEW_P2.md`)
 - [x] Mobile client: Expo scaffold, auth + biometrics, assigned list, item detail (`P2-T08`)
+- [x] Mobile writes: status changes, manual time, encrypted offline queue (`P2-T09`)
 
 **P2 kickoff checklist**
 

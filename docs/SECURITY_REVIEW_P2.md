@@ -100,12 +100,14 @@ never `AsyncStorage` or files. Launch requires an OS biometric check before the 
 used; cancellation falls back to the password form, never to a local PIN. Refresh rotation means
 only the newest token is persisted; logout clears the store.
 
-### MOB-02 — Offline queue may persist work content in plaintext — **High — Open (gate for P2-T09)**
+### MOB-02 - Offline queue may persist work content in plaintext - **High - Fixed (P2-T09)**
 
-The mobile queue stores item titles/notes and time entries. A plain SQLite/AsyncStorage database
-would leave work content readable on a lost device. Requirement before `P2-T09` ships: use an
-encrypted database (SQLCipher-backed driver) or keep queued writes in SecureStore, store the minimum
-fields, and purge the queue on logout/erase. This must be in the `P2-T09` acceptance checklist.
+The queue holds item ids, timestamps, durations, status targets and a short comment. `P2-T09` stores
+each entry in **SecureStore** (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`) with a chunked index and a
+100-entry cap, keeps only API fields, and purges on sign-out, sign-out-everywhere and session expiry
+(ADR-037). No AsyncStorage or file is used. Time entries carry a client UUIDv7 and an
+`Idempotency-Key`, so retries cannot double-log. Residual: the in-memory read cache is not persisted,
+so a cold start without connectivity cannot queue new writes until one successful load.
 
 ### MOB-03 — No mobile device binding in Phase 2 — **Medium — Open (decision in P2-T08)**
 
@@ -159,8 +161,9 @@ The web already supports revoke-all; verify a revoked refresh token cannot unloc
   biometric gate are the compensating controls. Revisit in Phase 3.
 - **MOB-07** closed: `lib/logging.ts` is allow-listed and `tests/logging.test.ts` asserts that
   tokens, passwords, emails, titles and message bodies are dropped.
-- **MOB-02** stays open for `P2-T09` (encrypted offline queue) and **MOB-04** for `P2-T10`
-  (deep-link authorisation, ADR-036).
+- **MOB-02** closed in `P2-T09` (ADR-037): queued writes live in SecureStore with minimum fields,
+  a chunked index, a 100-entry cap and purge on sign-out/expiry; time batches carry a client UUIDv7
+  and an `Idempotency-Key`. **MOB-04** stays open for `P2-T10` (deep-link authorisation, ADR-036).
 - Device-only steps (Keychain/Keystore, Face ID/fingerprint, Expo Go) remain a manual checklist in
   `services/neatsprint-mobile/README.md`; rerun them at `P2-T21`.
 - Android API 36 emulator evidence: live sign-in, Home/My work/detail/Profile, force-stop → unlock
@@ -171,7 +174,7 @@ The web already supports revoke-all; verify a revoked refresh token cannot unloc
 
 - WebSocket review: **complete**; three fixes verified live and the residual risks above are
   accepted with named compensating controls or ops actions.
-- Mobile storage review: **contract complete**; `MOB-02` and `MOB-04` are release gates for
-  `P2-T09`/`P2-T10`, and `MOB-01`/`MOB-03`/`MOB-07`/`MOB-08` are gates for `P2-T08`. Re-run this
+- Mobile storage review: **contract complete**; `MOB-02` closed in `P2-T09` and `MOB-04` remains a
+  release gate for `P2-T10`; `MOB-01`/`MOB-03`/`MOB-07`/`MOB-08` closed in `P2-T08`. Re-run this
   section with runtime evidence at the `P2-T21` acceptance pass.
 - Public cloud launch remains blocked on legal, not on this review.

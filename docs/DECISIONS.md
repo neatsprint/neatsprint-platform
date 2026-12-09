@@ -825,6 +825,31 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 - **Consequences**: `P2-T10` implements the notification router and validates tenant/team access by
   calling the API. Deep links cannot leak cross-tenant data because the API scopes every read.
 
+## ADR-037 - Mobile offline writes use SecureStore, not a SQLCipher database
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `P2-T09` needs status changes and manual time to survive connectivity loss. `P2-T19`
+  (MOB-02) requires the queue to be encrypted at rest, and allows either a SQLCipher-backed database
+  or SecureStore with minimum fields. The queue is small (two write kinds, no attachments), must
+  work in Expo Go, and should not add a native build or a second encryption key lifecycle before the
+  first store release.
+- **Decision**:
+  - Store each queued write as one **SecureStore** value (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`) with a
+    chunked index key; keep only the fields the API needs (ids, timestamps, duration, comment,
+    status) and cap the queue at **100** entries.
+  - Time entries carry a client **UUIDv7**; flush batches them to `POST /work/sync` with a stable
+    `Idempotency-Key`, so a lost response cannot double-log time. Status changes post one at a time
+    (a repeated change is a no-op).
+  - Retry network/408/429/5xx with the desktop ladder (30 s, 2 m, 10 m, 30 m, 1 h); other 4xx mark
+    the entry failed and keep it visible for Retry/Discard. Purge the queue on sign-out,
+    sign-out-everywhere and session expiry.
+- **Consequences**: No native SQLCipher dependency, and the queue is testable in Node. Each entry
+  must stay under the SecureStore value guidance, so comments are capped at 500 characters and
+  attachments are out of scope. Reads stay in the in-memory React Query cache: after a cold start
+  without connectivity the user needs one successful load before queueing new writes; revisit a
+  persisted read cache (and SQLCipher) if mobile grows bulk edits, chat drafts or attachments.
+
 ---
 
 ## Decision Log Summary
@@ -867,6 +892,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 034 | Chat WebSocket upgrades are ticket-authenticated, not IP-throttled | Accepted | Phase 2 |
 | 035 | Mobile sessions stay refresh-token-only in Phase 2 (no device-bound key) | Accepted | Phase 2 |
 | 036 | Mobile deep links use the `neatsprint://` scheme and are API-authorised | Accepted | Phase 2 |
+| 037 | Mobile offline writes use SecureStore, not a SQLCipher database | Accepted | Phase 2 |
 
 ## Change Log
 

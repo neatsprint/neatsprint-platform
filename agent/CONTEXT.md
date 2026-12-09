@@ -5,11 +5,11 @@
 
 ## Where we are
 
-- MVP (`M0`-`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 16/22.**
+- MVP (`M0`-`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 17/22.**
 - Delivered in Phase 2: `P2-T23` admin user maintenance, `P2-T07` notifications, `P2-T08` mobile
-  foundation, `P2-T12` GitHub, `P2-T14` public API keys and webhooks, `P2-T01…T06` chat + daily
-  scrum, `P2-T15` fan-out load test, `P2-T16` moderation, `P2-T17` notification preferences,
-  `P2-T18` guides, `P2-T19` security review (**16/22**).
+  foundation, `P2-T09` mobile writes + offline queue, `P2-T12` GitHub, `P2-T14` public API keys and
+  webhooks, `P2-T01…T06` chat + daily scrum, `P2-T15` fan-out load test, `P2-T16` moderation,
+  `P2-T17` notification preferences, `P2-T18` guides, `P2-T19` security review (**17/22**).
 - Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 
@@ -18,7 +18,7 @@
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
 | platform | `060f67d` | P2 mobile foundation + device verification |
-| mobile | `5404178` | Expo client: auth, biometrics, my day, my work, item detail |
+| mobile | `98769fb` | Expo client: auth, biometrics, my day, writes + encrypted queue |
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
@@ -53,13 +53,12 @@
   `agent/conversation.md`, commit and push the service(s), then bump the platform submodule pin.
 - Ask before scope/cost/vendor changes (new repos, paid services, credentials).
 
-## Next: continue Phase 2 (16/22 delivered)
+## Next: continue Phase 2 (17/22 delivered)
 
-Delivered: `P2-T23`, `P2-T07`, `P2-T08` (mobile foundation), `P2-T12`, `P2-T14`, `P2-T01…T06`
-(chat + daily scrum), `P2-T15` (fan-out), `P2-T16` (moderation), `P2-T17` (preferences), `P2-T18`
-(guides), `P2-T19` (security review). Remaining:
-- Mobile (`P2-T09…T10`): status update + manual time + **encrypted** offline queue (MOB-02), then
-  chat, push sends and deep-link routing (MOB-04); remote timer stop (`P2-T11`).
+Delivered: `P2-T23`, `P2-T07`, `P2-T08` (mobile foundation), `P2-T09` (writes + offline queue),
+`P2-T12`, `P2-T14`, `P2-T01…T06` (chat + daily scrum), `P2-T15` (fan-out), `P2-T16` (moderation),
+`P2-T17` (preferences), `P2-T18` (guides), `P2-T19` (security review). Remaining:
+- Mobile `P2-T10`: chat, push sends and deep-link routing (MOB-04); remote timer stop (`P2-T11`).
 - Release pipelines (`P2-T13`) and store submissions (`P2-T20`) last.
 - Acceptance (`P2-T21`) and retro (`P2-T22`) close the phase.
 - Public-launch operational items (see `RELEASE_READINESS_REVIEW.md` §4).

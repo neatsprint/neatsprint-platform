@@ -297,6 +297,11 @@ Defined when P2/P3 start. Baseline cases already reserved:
     run verified live sign-in, Home, My work, detail, Profile, force-stop → unlock, password
     fallback and sign-out → wipe; biometric enrolment is unavailable there, so the prompt stays on
     the manual checklist and is rerun at `P2-T21`.
+  - `P2-T09` closed **TC-MOB-011** (encrypted offline queue): 43 unit tests cover queue persistence
+    across instances, index chunking, the 100-entry cap, backoff, batch idempotency and the
+    retryable/failed split. Emulator evidence: with the gateway stopped, a status change and a 30 m
+    entry queued; the queue survived force-stop and flushed after sign-in, with server rows showing
+    `source=MANUAL` and client UUIDv7s.
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
 

@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 16 | In progress (P2-T23, P2-T07, P2-T08, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
+| P2 Collaboration | 22 | 17 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -953,7 +953,20 @@ Kept here so the design does not accidentally preclude it.
   unlock (SecureStore session survived), password fallback, and sign-out → force-stop → password
   form (session wiped). Biometric enrolment is unavailable on the emulator; the prompt itself is on
   the manual device checklist.
-- [ ] **P2-T09** Mobile: status update, manual time, offline queue.
+- [x] **P2-T09** Mobile: status update, manual time, offline queue.
+  **Done 2026-12-09** (mobile `98769fb`, ADR-037): item detail exposes the allowed status moves and
+  a **Log time** modal (presets/custom minutes + comment). Both writes enter an encrypted queue in
+  SecureStore (one key per entry, chunked index, minimum fields, 100-entry cap, purged on
+  sign-out/expiry); time entries batch to `POST /work/sync` with a client UUIDv7 and an
+  `Idempotency-Key`, status changes post individually. Network/408/429/5xx retry on the desktop
+  ladder (30 s → 1 h); other 4xx become failed entries with Retry/Discard. A banner on every
+  signed-in screen and a Profile queue panel expose pending/failed counts; Home adds **Logged
+  today** from `/work/today`. Verified with 43 unit tests (queue persistence/index chunking/cap,
+  backoff, batch idempotency, retryable vs failed, UUIDv7), clean tsc/eslint, an Android bundle
+  export, and an emulator run: online status/time reached the server, an offline status + 30 m entry
+  queued behind the banner, and after force-stop → relaunch → gateway restart → sign-in the queue
+  flushed automatically (AUTH-1 In progress, 1h 15m logged). Test rows were removed and statuses
+  restored afterwards.
 - [ ] **P2-T10** Mobile: chat, push notifications, deep links.
 - [ ] **P2-T11** Remote timer stop from mobile.
 - [x] **P2-T12** GitHub App: link commits/PRs to item keys, status sync.

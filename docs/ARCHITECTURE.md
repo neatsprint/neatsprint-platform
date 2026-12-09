@@ -379,10 +379,11 @@ graph LR
 - Fan-out uses Redis Pub/Sub per channel; presence uses TTL keys from desktop heartbeats.
 - The daily scrum reminder is a chat-service scheduler loop posting one system message per channel
   per UTC day, claimed with a conditional update (ADR-033).
-- Mobile is a shipped Expo SDK 58 client (`P2-T08`, `neatsprint-mobile`): Expo Router, TanStack
-  Query, SecureStore tokens behind a biometric gate, and an envelope-aware client with rotating
-  refresh tokens. It reads `my-day`, my work and item detail; the encrypted offline queue (`P2-T09`)
-  mirrors the desktop sync design, and chat/push/deep links follow in `P2-T10`.
+- Mobile is a shipped Expo SDK 58 client (`P2-T08`, `P2-T09`, `neatsprint-mobile`): Expo Router,
+  TanStack Query, SecureStore tokens behind a biometric gate, an envelope-aware client with rotating
+  refresh tokens, and an encrypted write queue for status changes and manual time (client UUIDv7 +
+  `Idempotency-Key`, retry/backoff). It reads `my-day`, my work, item detail and today's total; chat,
+  push and deep-link routing follow in `P2-T10`.
 
 These are documented so that MVP decisions (IDs, tenant scoping, event names) remain compatible.
 

@@ -9,9 +9,10 @@
 ## 1. Scope
 
 > **Shipped in `P2-T08`**: sign-in + MFA, biometric unlock, SecureStore tokens, `My day`,
-> `My work`, item detail, profile/sign-out, `neatsprint://` scheme (ADR-036). Still contract-only:
-> writes/offline queue (`P2-T09`), chat/push/deep-link routing (`P2-T10`), remote timer stop
-> (`P2-T11`).
+> `My work`, item detail, profile/sign-out, `neatsprint://` scheme (ADR-036).
+> **Shipped in `P2-T09`**: status moves, manual time, encrypted offline queue with retry/backoff and
+> the sync banner (ADR-037). Still contract-only: chat/push/deep-link routing (`P2-T10`) and remote
+> timer stop (`P2-T11`).
 
 | Requirement | Delivered capability |
 | :--- | :--- |
@@ -55,7 +56,7 @@ binding in Phase 3 if an enterprise buyer requires it (the desktop agent remains
 | Assigned items | Assigned items from `/tasks/my-day`; project lists via `GET /tasks/projects` + `/tasks/projects/{id}/backlog` |
 | Item detail | `GET /tasks/backlog/{id}`, comments, attachments as needed |
 | Status update | `POST /tasks/backlog/{id}/transition` with `{ status, reason? }` |
-| Manual time | `POST /work/entries` |
+| Manual time | `POST /work/entries` (the client uses `/work/sync` for replay-safe queued writes) |
 | Today's timer | `GET /work/current`, `GET /work/today` |
 | Stop the timer | `POST /work/stop` (P2-T11 may add a desktop-targeted command; the stop endpoint is the baseline) |
 | Offline work flush | `POST /work/sync` with `Idempotency-Key` |
@@ -70,16 +71,27 @@ icon, and the daily-scrum drawer posts the same three-section template as web.
 
 ## 4. Offline behaviour
 
-The phone is read-mostly and can lose connectivity; writes must never double-apply.
+The phone is read-mostly and can lose connectivity; writes must never double-apply. Implemented in
+`P2-T09` (ADR-037).
 
-- Queue status changes and manual time locally with a **client-generated UUIDv7** and the time it
-  happened. On reconnect, flush in order and keep the server response as the source of truth.
-- Worklog batches use `POST /work/sync` with an `Idempotency-Key`; a replayed batch returns the same
-  result. Manual entries use `POST /work/entries`.
-- Retry network errors and `5xx`/`429` with backoff. Do **not** retry `4xx` except `408`/`429`; show
-  the server's message and keep the item in the queue as failed.
-- The UI shows a single "Offline — changes will sync" banner plus per-item pending state. Never show
-  a write as saved before the server confirms it.
+- Status changes and manual time enter an **encrypted queue** in SecureStore: one key per entry plus
+  a chunked index, minimum fields (ids, timestamps, duration, comment, status), capped at 100
+  entries, purged on sign-out, sign-out-everywhere and session expiry. AsyncStorage and files are
+  never used.
+- Every queued write carries a **client-generated UUIDv7** and its queue time. Time entries batch to
+  `POST /work/sync` with an `Idempotency-Key`, so a replayed batch returns the same result and a lost
+  response cannot double-log time. Status changes post to `POST /tasks/backlog/{id}/transition`; a
+  repeated change is a server-side no-op.
+- Retry network errors, `408`, `429` and `5xx` with the desktop ladder: 30 s, 2 m, 10 m, 30 m, then
+  hourly. Do **not** auto-retry other `4xx`: mark the entry failed, keep the server's message and
+  let the user Retry or Discard.
+- The UI shows one banner on every signed-in screen — "Offline — N changes will sync", "Syncing N
+  changes…" or "N changes could not be saved" — with Sync now, plus a queue panel in Profile. Never
+  show a write as saved before the server confirms it; item detail says "Moving to X. It will sync
+  automatically."
+- When an item refresh fails, the last loaded copy stays visible with an offline note so a change can
+  still be queued. The read cache is in memory: after a cold start without connectivity the user
+  needs one successful load before queueing new writes (a persisted read cache is deferred).
 - Chat is online-only in Phase 2; failed sends keep the draft and show an inline error.
 
 ## 5. Push and deep links
@@ -105,10 +117,12 @@ The phone is read-mostly and can lose connectivity; writes must never double-app
 - API errors are rendered as the server's problem detail; do not invent permission checks client-side
   (hide controls for UX, but rely on the API to deny).
 
-## 7. Open items for `P2-T09…T11`
+## 7. Open items for `P2-T10…T11`
 
 - Final screen-by-screen copy and states (loading/empty/error) against `UI_UX_DESIGN.md` — the
   read screens in `P2-T08` use the token palette and plain problem details.
+- A persisted read cache so a cold start without connectivity can still browse and queue writes
+  (the `P2-T09` queue is encrypted and persists; React Query's read cache is memory-only).
 - Deep-link route handling and HTTPS universal/app links (`P2-T10`).
 - Remote timer stop semantics when the desktop is offline (queue vs fail).
 - Push provider credentials and app-store identifiers (`P2-T13`, `P2-T20`).

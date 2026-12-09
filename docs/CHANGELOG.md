@@ -80,6 +80,16 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-09 - **Unreleased**: mobile writes and the offline queue (`P2-T09`, ADR-037). Item detail
+  now offers the allowed status moves and a **Log time** modal; both are written to an encrypted
+  SecureStore queue first and flushed to the API. Time entries carry a client UUIDv7 and batch to
+  `POST /work/sync` with an `Idempotency-Key`, so a lost response cannot double-log time. Network,
+  408, 429 and 5xx retry on the desktop ladder (30 s → 1 h); other 4xx become failed entries with
+  Retry/Discard. A banner on every signed-in screen and a Profile queue panel show pending/syncing/
+  failed counts; Home adds **Logged today**. The queue is purged on sign-out, sign-out-everywhere
+  and session expiry, and an item keeps its cached copy when a refresh fails so an offline change
+  can still be queued. Verified with 43 unit tests and an emulator run (offline status + 30 m entry
+  queued, survived force-stop, flushed after re-auth).
 - 2026-12-09 - **Unreleased**: mobile client foundation (`P2-T08`, ADR-035, ADR-036). New
   `neatsprint-mobile` app (Expo SDK 58, Expo Router, TanStack Query, TypeScript) with email/password
   + TOTP sign-in, tokens in the OS secure store (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), a biometric gate
