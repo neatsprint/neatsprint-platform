@@ -163,6 +163,9 @@ The web already supports revoke-all; verify a revoked refresh token cannot unloc
   (deep-link authorisation, ADR-036).
 - Device-only steps (Keychain/Keystore, Face ID/fingerprint, Expo Go) remain a manual checklist in
   `services/neatsprint-mobile/README.md`; rerun them at `P2-T21`.
+- Android API 36 emulator evidence: live sign-in, Home/My work/detail/Profile, force-stop → unlock
+  with the persisted SecureStore session, password fallback, and sign-out → force-stop → password
+  form. Biometric enrolment was unavailable on the emulator.
 
 ## 6. Sign-off
 

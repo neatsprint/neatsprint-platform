@@ -18,7 +18,7 @@
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
 | platform | `c0a58d7` | P2 mobile foundation + security review |
-| mobile | `af46ccb` | Expo client: auth, biometrics, my day, my work, item detail |
+| mobile | `5404178` | Expo client: auth, biometrics, my day, my work, item detail |
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |

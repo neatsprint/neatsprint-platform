@@ -90,7 +90,9 @@ All notable changes to NeatSprint are recorded here. Format follows
   replayed. Logging is allow-listed (tokens, emails, titles and message bodies cannot be logged).
   Device binding is deferred in Phase 2 (ADR-035); deep links use the registered `neatsprint://`
   scheme and are API-authorised (ADR-036). Verified with 22 unit tests, a clean Android Metro
-  bundle export and 16 live gateway assertions (`npm run smoke`).
+  bundle export and 16 live gateway assertions (`npm run smoke`), plus an Android API 36 emulator
+  run (sign-in, Home, My work, item detail, Profile, force-stop → unlock, password fallback,
+  sign-out → wipe).
 - 2026-12-09 - **Unreleased**: chat fan-out load test (`P2-T15`, `TC-CHT-014`). A k6 benchmark
   (`scripts/load/chat-fanout.js`) holds N ticket-authenticated WebSockets on one channel, publishes
   sequential messages over HTTP and records end-to-end fan-out latency, sequence gaps and upgrade

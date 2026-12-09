@@ -293,9 +293,10 @@ Defined when P2/P3 start. Baseline cases already reserved:
   biometric gate, logout wipe, no tokens/PII in logs; verified at `P2-T08…T10`).
   - `P2-T08` closed TC-MOB-013…016 and 018 at unit/contract level: the session parser rejects partial
     or corrupt storage, the API client shares one refresh between concurrent `401`s, logout wipes
-    every key, and `redactFields` drops tokens/passwords/emails/titles. Biometric and keystore
-    behaviour are on the device checklist in `services/neatsprint-mobile/README.md`; rerun at
-    `P2-T21`.
+    every key, and `redactFields` drops tokens/passwords/emails/titles. The Android API 36 emulator
+    run verified live sign-in, Home, My work, detail, Profile, force-stop → unlock, password
+    fallback and sign-out → wipe; biometric enrolment is unavailable there, so the prompt stays on
+    the manual checklist and is rerun at `P2-T21`.
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
 

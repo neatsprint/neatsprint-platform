@@ -948,8 +948,11 @@ Kept here so the design does not accidentally preclude it.
   and the password fallback. Closes the `P2-T19` gates MOB-01/03/07/08 (ADR-035 defers device
   binding; ADR-036 sets the `neatsprint://` scheme). Verified with 22 unit tests (refresh rotation,
   single-flight 401, session parsing, log redaction), a clean Metro Android bundle export, and 16
-  live assertions against the gateway (`npm run smoke`). Device-only biometric/keystore behaviour
-  is listed as a manual checklist in the mobile README.
+  live assertions against the gateway (`npm run smoke`). Also exercised on an Android API 36
+  emulator (Expo Go 58.0.6): live sign-in, Home, My work, item detail, Profile, force-stop →
+  unlock (SecureStore session survived), password fallback, and sign-out → force-stop → password
+  form (session wiped). Biometric enrolment is unavailable on the emulator; the prompt itself is on
+  the manual device checklist.
 - [ ] **P2-T09** Mobile: status update, manual time, offline queue.
 - [ ] **P2-T10** Mobile: chat, push notifications, deep links.
 - [ ] **P2-T11** Remote timer stop from mobile.
