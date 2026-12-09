@@ -17,7 +17,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `c81e760` | chat load test + docs |
+| platform | `cf17619` | P2 security review + chat limits |
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
