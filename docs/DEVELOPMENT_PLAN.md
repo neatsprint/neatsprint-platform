@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 17 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
+| P2 Collaboration | 23 | 17 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -1045,6 +1045,20 @@ Kept here so the design does not accidentally preclude it.
   with 15 live API assertions (invite → list → resend → revoke; role replace/restore; disable blocks
   sign-in; reactivate restores it; self-deactivation 422) and two Playwright journeys (invitation
   resend/revoke, manage drawer). The users page hides each control without its permission.
+- [ ] **P2-T24** Mobile Google sign-in (ADR-038). Scheduled **after `P2-T13` and before
+  `P2-T20`**, because the Android OAuth client must be bound to the release signing SHA-1 that
+  `P2-T13` creates, and a store build must not lock out Google-provisioned accounts (for example
+  the demo tenant's `laksiriben@gmail.com`, which has a Google account and no password).
+  Scope: "Continue with Google" on the mobile sign-in screen; obtain a Google ID token
+  (`expo-auth-session` + Web client via Expo's proxy in Expo Go, native Google Sign-In in the
+  standalone build) and call the existing, unchanged `POST /auth/social/google`, then reuse the
+  normal session adoption (SecureStore, refresh rotation, biometric gate) and the
+  `/auth/login/mfa` step when the account has TOTP. No client secret in the app; PKCE; audience
+  and issuer verification stay server-side.
+  **Credential dependency (owner-provisioned, no cost)**: Google Cloud project + consent screen,
+  Android OAuth client (`com.neatsprint.app` + release SHA-1), iOS OAuth client
+  (`com.neatsprint.app`), optional Web client for Expo Go testing. Missing credentials block the
+  task; they do not descope it.
 
 ---
 

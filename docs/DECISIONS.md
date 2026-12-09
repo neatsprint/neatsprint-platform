@@ -850,6 +850,41 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   without connectivity the user needs one successful load before queueing new writes; revisit a
   persisted read cache (and SQLCipher) if mobile grows bulk edits, chat drafts or attachments.
 
+## ADR-038 - Mobile Google sign-in ships in Phase 2 as `P2-T24`, after release signing exists
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `FR-IAM-02` requires Google OAuth2/OIDC sign-in. `M1-T10` implemented
+  `POST /auth/social/google`, and both the web app (`M1-T29`) and the desktop agent (ADR-021) use
+  it. Mobile `P2-T08`/`P2-T09` shipped email/password + TOTP only, so accounts provisioned through
+  Google that have no password — such as the demo tenant's `laksiriben@gmail.com` — cannot sign in
+  on the phone at all, and an invitation accepted via Google leaves the user unable to use mobile.
+  Google requires an OAuth client bound to the app's package name and signing-certificate SHA-1;
+  the release keystore only exists after `P2-T13`, and `P2-T20` must not submit a build that
+  excludes Google-provisioned users.
+- **Decision**:
+  - Add **`P2-T24` Mobile Google sign-in**, scheduled after `P2-T13` (release pipelines) and before
+    `P2-T20` (store submissions). It is in scope for Phase 2, not deferred to Phase 3.
+  - No backend change. The app obtains a Google ID token and calls the existing
+    `POST /auth/social/google`, then reuses the normal session path: SecureStore tokens, refresh
+    rotation, the biometric gate and the `/auth/login/mfa` step for TOTP accounts.
+  - No client secret ships in the app; the flow uses PKCE and the server keeps verifying issuer and
+    audience. Account linking by Google `sub`/email stays an IAM responsibility.
+  - Local testing uses `expo-auth-session` with a **Web** client ID through Expo's auth proxy
+    (works in Expo Go); the standalone build uses native Google Sign-In with the Android/iOS
+    clients.
+  - Credentials are **owner-provisioned** in Google Cloud (no licence cost): project + consent
+    screen, Android client (`com.neatsprint.app` + release SHA-1), iOS client (bundle ID), optional
+    Web client for Expo Go. They are recorded as a task dependency: if they are missing when the
+    task starts, `P2-T24` is blocked and stays open, never silently descoped.
+  - Building it earlier with a debug SHA-1 client is allowed if the owner asks, but is not the
+    default because the client would have to be recreated for release.
+- **Consequences**: Mobile reaches sign-in parity with web and desktop before submission, so
+  Google-only invitees and store reviewers can use the phone app. The build gains an EAS
+  environment distinction (debug vs release OAuth client) and one owner-side setup step. Until
+  `P2-T24` lands, mobile sign-in remains email/password + TOTP and this limitation is documented
+  in `MOBILE_GUIDE.md`.
+
 ---
 
 ## Decision Log Summary
@@ -893,6 +928,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 035 | Mobile sessions stay refresh-token-only in Phase 2 (no device-bound key) | Accepted | Phase 2 |
 | 036 | Mobile deep links use the `neatsprint://` scheme and are API-authorised | Accepted | Phase 2 |
 | 037 | Mobile offline writes use SecureStore, not a SQLCipher database | Accepted | Phase 2 |
+| 038 | Mobile Google sign-in (`P2-T24`) ships after release signing, before store submission | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -913,6 +949,8 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-08 | ADR-029 added and accepted: tenant API keys hash-only in IAM, exchanged for 15-minute scoped tokens; outbound webhooks with HMAC-SHA256, 5 retries and an SSRF guard, delivered from the IAM event consumer (P2-T14) |
 | 2026-12-09 | ADR-033 added and accepted: daily scrum posts one scheduled prompt per channel per UTC day, deduped by a conditional update; template rendered server-side; system-authored messages with null author (P2-T06) |
 | 2026-12-09 | ADR-034 added and accepted: the chat WebSocket upgrade is authenticated by its single-use ticket and no longer IP-rate-limited; ticket minting stays per-user limited (P2-T15) |
+| 2026-12-09 | ADR-035/036/037 added and accepted: mobile stays refresh-token-only with no device key, `neatsprint://` deep links carry ids only and are API-authorised, offline writes queue in SecureStore with an `Idempotency-Key` (P2-T08/P2-T09) |
+| 2026-12-09 | ADR-038 added and accepted: mobile Google sign-in is scheduled as `P2-T24`, after `P2-T13` release signing and before `P2-T20` store submission; it reuses `/auth/social/google`, and the owner-provisioned Google OAuth clients are the blocking dependency |
 
 ---
 

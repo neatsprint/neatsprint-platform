@@ -18,6 +18,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-09 - **Unreleased**: mobile Google sign-in scheduled as `P2-T24` (ADR-038), after
+  `P2-T13` release signing and before `P2-T20` store submission. No code change: the task reuses the
+  existing `POST /auth/social/google`, and its blocking dependency is owner-provisioned Google Cloud
+  OAuth clients (Android package + release SHA-1, iOS bundle ID, optional Web client). Until it
+  lands, `MOBILE_GUIDE.md` states that Google-only accounts cannot sign in on the phone.
 - 2026-12-09 - **Unreleased**: Phase 2 guides (`P2-T18`). [`CHAT_GUIDE.md`](CHAT_GUIDE.md) covers
   channel permissions, presence, the daily scrum setup/template, reporting/moderation and
   troubleshooting; [`INTEGRATIONS_GUIDE.md`](INTEGRATIONS_GUIDE.md) covers GitHub repository

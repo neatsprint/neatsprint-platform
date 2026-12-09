@@ -46,6 +46,15 @@ by ADR-035 it does not register a device key, relying instead on SecureStore, th
 refresh rotation with reuse revocation, `/auth/logout-all` and session revocation. Revisit device
 binding in Phase 3 if an enterprise buyer requires it (the desktop agent remains device-bound).
 
+**Google sign-in** is not in the current build: the phone app signs in with email/password + TOTP
+only, so an account provisioned through Google with no password (in the demo tenant,
+`laksiriben@gmail.com`) cannot sign in on mobile yet. `P2-T24` (ADR-038) adds **Continue with
+Google** after the `P2-T13` release signing exists and before store submission: the app obtains a
+Google ID token and calls the existing `POST /auth/social/google`, then follows the same session,
+biometric and MFA path described above. It is blocked on owner-provisioned Google Cloud OAuth
+clients (Android package `com.neatsprint.app` + release SHA-1, iOS bundle ID, optional Web client
+for Expo Go).
+
 ## 3. API surface the client uses
 
 | Screen / action | Endpoint |
