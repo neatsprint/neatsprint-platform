@@ -291,6 +291,11 @@ Defined when P2/P3 start. Baseline cases already reserved:
 - TC-MOB-001…010 (biometrics, offline queue, push deep link, secure storage).
 - TC-MOB-011…018 (encrypted offline queue, deep-link authorisation, secure-store-only tokens,
   biometric gate, logout wipe, no tokens/PII in logs; verified at `P2-T08…T10`).
+  - `P2-T08` closed TC-MOB-013…016 and 018 at unit/contract level: the session parser rejects partial
+    or corrupt storage, the API client shares one refresh between concurrent `401`s, logout wipes
+    every key, and `redactFields` drops tokens/passwords/emails/titles. Biometric and keystore
+    behaviour are on the device checklist in `services/neatsprint-mobile/README.md`; rerun at
+    `P2-T21`.
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
 

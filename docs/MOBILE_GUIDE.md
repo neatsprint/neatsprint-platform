@@ -1,12 +1,17 @@
 # Mobile Guide (Phase 2 contract)
 
-> **Status: contract, not a shipped client.** The Expo app is built in `P2-T08…T10` (auth, assigned
-> work, offline queue, chat/push) and `P2-T11` (remote timer stop). This page fixes the behaviour and
-> the API surface the client must implement so backend and UI do not drift; update it with actual
-> screens and evidence as those tasks land. Security review:
-> [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md).
+> **Status: P2-T08 shipped, the rest is a contract.** The Expo app was seeded in `P2-T08` (auth,
+> biometrics, assigned work, item detail) and grows in `P2-T09` (writes + offline queue), `P2-T10`
+> (chat, push, deep-link routing) and `P2-T11` (remote timer stop). This page fixes the behaviour and
+> the API surface so backend and UI do not drift; update it with actual screens and evidence as
+> those tasks land. Security review: [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md).
 
 ## 1. Scope
+
+> **Shipped in `P2-T08`**: sign-in + MFA, biometric unlock, SecureStore tokens, `My day`,
+> `My work`, item detail, profile/sign-out, `neatsprint://` scheme (ADR-036). Still contract-only:
+> writes/offline queue (`P2-T09`), chat/push/deep-link routing (`P2-T10`), remote timer stop
+> (`P2-T11`).
 
 | Requirement | Delivered capability |
 | :--- | :--- |
@@ -35,9 +40,10 @@ Client stack: **Expo (React Native) + TypeScript**, same API as web and desktop 
 5. `POST /auth/logout` revokes the current session; **Sign out everywhere** uses
    `/auth/logout-all`. Removing the app must clear the secure store.
 
-The access token is a normal 15-minute bearer token. The mobile client does not get device-bound
-DPoP in Phase 2 (the desktop agent does); if `P2-T19` requires it, add the device key registration
-and `X-Device-ID`/proof headers before shipping.
+The access token is a normal 15-minute bearer token. Mobile is **refresh-token-only in Phase 2**:
+by ADR-035 it does not register a device key, relying instead on SecureStore, the biometric gate,
+refresh rotation with reuse revocation, `/auth/logout-all` and session revocation. Revisit device
+binding in Phase 3 if an enterprise buyer requires it (the desktop agent remains device-bound).
 
 ## 3. API surface the client uses
 
@@ -83,9 +89,10 @@ The phone is read-mostly and can lose connectivity; writes must never double-app
   /iam/me/push-tokens/{id}` on sign-out.
 - Notification types follow the workspace catalogue (assignment, mention, invitation, sprint
   start/end). Security mail is email-only and cannot be muted.
-- Tapping a notification opens the related item, channel or notification list. The deep-link scheme
-  is decided in `P2-T08`; links must be validated (item/channel belongs to the caller's tenant and
-  team) before navigating.
+- Tapping a notification opens the related item, channel or notification list. Deep links use the
+  registered `neatsprint://` scheme (ADR-036): ids only, never tokens, and the target screen calls
+  the API so tenant/team access is enforced server-side. HTTPS universal links wait for the
+  production domain. Route handling is implemented in `P2-T10`.
 - Provider sends (FCM/APNs) are added in `P2-T10`; the registry already stores destinations.
 
 ## 6. Security rules
@@ -98,10 +105,10 @@ The phone is read-mostly and can lose connectivity; writes must never double-app
 - API errors are rendered as the server's problem detail; do not invent permission checks client-side
   (hide controls for UX, but rely on the API to deny).
 
-## 7. Open items for `P2-T08…T11`
+## 7. Open items for `P2-T09…T11`
 
-- Final screen-by-screen copy and states (loading/empty/error) against `UI_UX_DESIGN.md`.
-- Deep-link scheme and universal/app links.
-- Whether mobile joins device binding (`X-Device-ID` + proof) or stays refresh-token only.
+- Final screen-by-screen copy and states (loading/empty/error) against `UI_UX_DESIGN.md` — the
+  read screens in `P2-T08` use the token palette and plain problem details.
+- Deep-link route handling and HTTPS universal/app links (`P2-T10`).
 - Remote timer stop semantics when the desktop is offline (queue vs fail).
 - Push provider credentials and app-store identifiers (`P2-T13`, `P2-T20`).

@@ -315,15 +315,18 @@ still governs reads. Dedup is a conditional update on `standup_last_posted_on`, 
 restart cannot double-post. Prompt messages are `system` with a null author: they cannot be edited
 or reported, only moderators can delete them, and they contain no user-identifying data.
 
-### 3.13 Mobile storage - *P2-T19*
+### 3.13 Mobile storage - *P2-T19, ADR-035*
 
-The Expo client is not built yet; the reviewed contract requires tokens in the OS secure store
-(Keychain/Keystore via SecureStore), an OS biometric check before using the refresh token, and
-encrypted storage for the offline queue so item text and notes are unreadable on a lost device.
-Deep links carry ids only and must be authorised by the API; no tokens in URLs. Mobile never holds
-screenshots or monitoring pixels, and logout purges tokens, queue and cache. The open gates
-(device binding, queue encryption, push/deep-link validation) are tracked in
-[`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md) §3 and must close in `P2-T08…T10`.
+`P2-T08` ships the client with tokens in the OS secure store (Keychain/Keystore via SecureStore,
+`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), an OS biometric check before using the refresh token
+(`disableDeviceFallback`, so cancellation falls back to the password form and never a PIN), and
+allow-listed logging that drops tokens, passwords, emails and work content. Logout revokes the
+session and wipes tokens and cached queries; failed network calls never leave tokens behind.
+Mobile is refresh-token-only in Phase 2 (ADR-035): no device key, with rotation, revoke-all and
+session revocation as the compensating controls. The offline queue must use encrypted storage
+(MOB-02, `P2-T09`); deep links carry ids only and are API-authorised (MOB-04, ADR-036, `P2-T10`).
+Mobile never holds screenshots or monitoring pixels. Remaining gates are tracked in
+[`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md) §3.
 
 ---
 

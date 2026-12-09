@@ -80,6 +80,17 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-09 - **Unreleased**: mobile client foundation (`P2-T08`, ADR-035, ADR-036). New
+  `neatsprint-mobile` app (Expo SDK 58, Expo Router, TanStack Query, TypeScript) with email/password
+  + TOTP sign-in, tokens in the OS secure store (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), a biometric gate
+  before the saved refresh token is used and a password fallback (never a PIN), `My day`, `My work`
+  (All/Open/Done grouped by project), read-only item detail, and a profile with sign-out and
+  sign-out-everywhere. The API client unwraps the envelope, maps RFC 7807 problems, refreshes 30 s
+  before expiry and shares one refresh between concurrent `401`s, so rotated tokens are never
+  replayed. Logging is allow-listed (tokens, emails, titles and message bodies cannot be logged).
+  Device binding is deferred in Phase 2 (ADR-035); deep links use the registered `neatsprint://`
+  scheme and are API-authorised (ADR-036). Verified with 22 unit tests, a clean Android Metro
+  bundle export and 16 live gateway assertions (`npm run smoke`).
 - 2026-12-09 - **Unreleased**: chat fan-out load test (`P2-T15`, `TC-CHT-014`). A k6 benchmark
   (`scripts/load/chat-fanout.js`) holds N ticket-authenticated WebSockets on one channel, publishes
   sequential messages over HTTP and records end-to-end fan-out latency, sequence gaps and upgrade

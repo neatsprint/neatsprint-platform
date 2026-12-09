@@ -783,6 +783,8 @@ Notifications, Chat, Profile.
 Rules: read-first; status update and manual time are the only writes; chat is full-featured; no
 screenshot review on mobile in P2 (desktop only) to avoid confusing the privacy story.
 The API/storage/offline contract is [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md).
+`P2-T08` ships Sign in, Home, My work, item detail and Profile with the §2.2 tokens; Timer remote,
+Notifications and Chat arrive with `P2-T10`/`P2-T11`.
 
 ---
 

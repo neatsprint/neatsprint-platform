@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 15 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
+| P2 Collaboration | 22 | 16 | In progress (P2-T23, P2-T07, P2-T08, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -941,7 +941,15 @@ Kept here so the design does not accidentally preclude it.
   creates the in-app notification and the Mailpit email with the item key and project; original
   assignee restored); IAM 68 tests, Task 38 tests, ruff/mypy clean. The preferences UI is `P2-T17`;
   FCM/APNs sends arrive with `P2-T10`.
-- [ ] **P2-T08** Mobile: Expo project, auth + biometrics, assigned list, item detail.
+- [x] **P2-T08** Mobile: Expo project, auth + biometrics, assigned list, item detail.
+  **Done 2026-12-09** (mobile `af46ccb`): Expo SDK 58 + Expo Router + TanStack Query scaffold with
+  email/password + TOTP sign-in, SecureStore tokens, a biometric gate before the saved refresh token
+  is used, `My day`/`My work`/item-detail read screens, profile with sign-out and sign-out-everywhere,
+  and the password fallback. Closes the `P2-T19` gates MOB-01/03/07/08 (ADR-035 defers device
+  binding; ADR-036 sets the `neatsprint://` scheme). Verified with 22 unit tests (refresh rotation,
+  single-flight 401, session parsing, log redaction), a clean Metro Android bundle export, and 16
+  live assertions against the gateway (`npm run smoke`). Device-only biometric/keystore behaviour
+  is listed as a manual checklist in the mobile README.
 - [ ] **P2-T09** Mobile: status update, manual time, offline queue.
 - [ ] **P2-T10** Mobile: chat, push notifications, deep links.
 - [ ] **P2-T11** Remote timer stop from mobile.

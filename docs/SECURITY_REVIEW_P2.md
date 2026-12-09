@@ -150,7 +150,21 @@ The web already supports revoke-all; verify a revoked refresh token cannot unloc
 | Invalid JSON / non-object frames answer `invalid_message` | chat `ws.py` |
 | Unit test for the per-user connection count | `tests/test_presence.py` (34 tests) |
 
-## 5. Sign-off
+## 5. Follow-up — `P2-T08` (2026-12-09)
+
+- **MOB-01** and **MOB-08** closed: tokens live only in SecureStore, the unlock screen requires the
+  OS biometric before the refresh token is used, and sign-out/sign-out-everywhere revoke the session
+  then wipe tokens and the query cache. Cancelling biometrics falls back to the password form.
+- **MOB-03** decided (ADR-035): no mobile device key in Phase 2; rotation, revoke-all and the
+  biometric gate are the compensating controls. Revisit in Phase 3.
+- **MOB-07** closed: `lib/logging.ts` is allow-listed and `tests/logging.test.ts` asserts that
+  tokens, passwords, emails, titles and message bodies are dropped.
+- **MOB-02** stays open for `P2-T09` (encrypted offline queue) and **MOB-04** for `P2-T10`
+  (deep-link authorisation, ADR-036).
+- Device-only steps (Keychain/Keystore, Face ID/fingerprint, Expo Go) remain a manual checklist in
+  `services/neatsprint-mobile/README.md`; rerun them at `P2-T21`.
+
+## 6. Sign-off
 
 - WebSocket review: **complete**; three fixes verified live and the residual risks above are
   accepted with named compensating controls or ops actions.

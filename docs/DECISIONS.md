@@ -776,14 +776,54 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
     authenticated by the opaque ticket minted at `POST /chat/tickets`, which is behind ForwardAuth
     and `ratelimit-user` (600/min per user, burst 100).
   - Keep `ratelimit-auth` on the public login/refresh endpoints where IP throttling is the point.
-  - Treat concurrent sockets per user as a service concern, not an edge one. No per-user connection
-    cap ships in Phase 2; presence already records per-connection ids, so a cap can be added later
-    without a protocol change.
+  - Treat concurrent sockets per user as a service concern, not an edge one.
+    `P2-T19` later added a **per-user cap of 8 concurrent sockets** (`CHAT_MAX_CONNECTIONS_PER_USER`,
+    close `4429`) with a 30-minute socket lifetime; presence already recorded per-connection ids, so
+    no protocol change was needed. See `SECURITY_REVIEW_P2.md` WS-01/WS-03.
 - **Consequences**: Gateway commit `17afa56` changes only the `api-chat-ws` middleware chain
   (`cors`, `security-headers`, `compress`, `errors-5xx`). Verified: 0/50 and 0/200 upgrade failures
   after the change; the Traefik router API shows the new chain. HTTP chat routes keep the per-user
-  limiter. Deferred: per-user concurrent-socket caps, distributed rate-limit counters (Traefik's
-  limiter is per instance), and connection draining on deploy.
+  limiter. Deferred: distributed rate-limit counters (Traefik's limiter is per instance) and
+  connection draining on deploy.
+
+## ADR-035 - Mobile sessions stay refresh-token-only in Phase 2 (no device-bound key)
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `P2-T19` (MOB-03) asked whether the Expo client should mirror the desktop agent's
+  Ed25519 device key and `X-Device-ID` proof. The desktop needs it because the agent runs unattended
+  on an endpoint; the phone already has an OS keystore, a biometric gate and a user present at every
+  unlock, and device binding would add a registration ceremony, key rotation and a recovery path
+  before the first mobile release.
+- **Decision**:
+  - Mobile does **not** register a device key in Phase 2. It relies on SecureStore
+    (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), a biometric check before the refresh token is used,
+    refresh-token rotation with reuse revocation, 15-minute access tokens, `/auth/logout-all`, and
+    the admin/self "revoke session" controls.
+  - Access and refresh tokens are never written to AsyncStorage, files, logs or crash reports.
+  - Revisit in Phase 3 (or earlier if an enterprise buyer requires it) with the same Ed25519
+    registration used by desktop and an explicit device-management screen.
+- **Consequences**: A rooted/jailbroken device with an extracted keystore can replay a refresh token
+  until it is rotated or revoked; the blast radius is bounded by rotation, the biometric gate and
+  revoke-all. No backend change. The mobile contract in `MOBILE_GUIDE.md` records this; the desktop
+  agent remains device-bound.
+
+## ADR-036 - Mobile deep links use the `neatsprint://` scheme and are API-authorised
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `P2-T10` needs notification taps to open an item, channel or notification. The app
+  also needs a stable scheme for Expo Router and for store review. A link must never become an
+  authorisation bypass, and universal/app links need a verified domain that is not decided yet.
+- **Decision**:
+  - Register the custom scheme `neatsprint://` in `app.json` now (Expo Router resolves
+    `neatsprint://item/<id>`); HTTPS universal links wait for the production domain decision.
+  - Links carry **ids only** — never tokens, emails or titles. The target screen fetches the object
+    through the normal API and renders the server's answer; a `403`/`404` shows the standard error
+    state instead of cached or guessed content.
+  - Unknown routes fall through to the not-found screen, not to Home with partial state.
+- **Consequences**: `P2-T10` implements the notification router and validates tenant/team access by
+  calling the API. Deep links cannot leak cross-tenant data because the API scopes every read.
 
 ---
 
@@ -825,6 +865,8 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 032 | Notification preferences are per-user overrides | Accepted | Phase 2 |
 | 033 | Daily scrum is a scheduled channel prompt with a server-rendered template | Accepted | Phase 2 |
 | 034 | Chat WebSocket upgrades are ticket-authenticated, not IP-throttled | Accepted | Phase 2 |
+| 035 | Mobile sessions stay refresh-token-only in Phase 2 (no device-bound key) | Accepted | Phase 2 |
+| 036 | Mobile deep links use the `neatsprint://` scheme and are API-authorised | Accepted | Phase 2 |
 
 ## Change Log
 
