@@ -2950,3 +2950,45 @@ Next: mobile `P2-T08` (Expo scaffold, auth + biometrics, assigned list, item det
 security gates above, then `P2-T09…T11`, release pipelines and stores, acceptance and retro.
 
 - OpenCade
+
+# AI Message: 20261209114015
+## P2-T08 delivered - mobile foundation (Phase 2 now 16/22)
+
+- `neatsprint-mobile` `af46ccb` (PR #1, merged) + `a51264e` (dependabot scope) + `d2ffb4c`/`5404178`
+  (README evidence): Expo SDK 58 + Expo Router + TanStack Query + TypeScript client.
+  - Sign-in with email/password and TOTP challenge; SecureStore tokens (Keychain/Keystore,
+    `WHEN_UNLOCKED_THIS_DEVICE_ONLY`); biometric gate before the saved refresh token is used, with a
+    password fallback and no PIN path.
+  - Screens: Home (my day, open/completed counters, assigned items), My work (All/Open/Done grouped
+    by project), read-only item detail, Profile (roles, biometric/API/workspace info, sign out,
+    sign out everywhere), lock/unlock and a not-found screen.
+  - API client unwraps `{data, meta}`, maps RFC 7807 problems, refreshes 30 s before expiry, shares
+    one refresh between concurrent `401`s and never replays a rotated token. Failed refresh clears
+    the session; explicit logout revokes then wipes tokens and the query cache.
+  - Allow-listed logging (`lib/logging.ts`) drops tokens, passwords, emails, titles and message
+    bodies; tests pin that behaviour.
+- Review gates: MOB-01/07/08 closed (ADR-035 defers device binding; MOB-02 stays a `P2-T09` gate and
+  MOB-04 a `P2-T10` gate). ADR-036 registers `neatsprint://` with ids-only, API-authorised links.
+- Verification:
+  - 22 unit tests (refresh rotation, single-flight 401, session parsing, redaction, formatting);
+    ESLint and `tsc` clean; `expo-doctor` 20/20; Metro Android export 3.1 MB.
+  - 16 live gateway assertions (`npm run smoke`): login, profile, my-day, item detail, refresh
+    rotation, revoked refresh rejected.
+  - Android API 36 emulator (Expo Go 58.0.6): live sign-in, Home with seeded items, My work,
+    detail, Profile, force-stop -> unlock with the persisted SecureStore session, password
+    fallback, and sign-out -> force-stop -> password form (session wiped). Biometric enrolment is
+    unavailable on the emulator, so the prompt itself stays on the manual device checklist.
+- CI: mobile `lint, types, tests and bundle` green (41 s). Dependabot now tracks npm and holds the
+  minimatch downgrade path (the advisory fix would drop Expo 58 to 52); the vulnerable code is
+  build-time glob handling on repo-owned inputs.
+- Platform `060f67d` + pin `44f8da6`: ADR-035/036, MOBILE_GUIDE/SECURITY/TEST_PLAN/ARCHITECTURE/
+  UI_UX/CHANGELOG/MASTER_PLAN, P2 board 16/22.
+
+Blocked: biometric/Face ID evidence needs a physical device (emulator has no enrolment). Public
+cloud launch stays blocked on legal.
+
+Next: `P2-T09` - status transition, manual time and the **encrypted** offline queue (MOB-02), then
+`P2-T10` chat/push/deep links (MOB-04), `P2-T11` remote timer stop, release pipelines/stores,
+acceptance and retro.
+
+- OpenCade
