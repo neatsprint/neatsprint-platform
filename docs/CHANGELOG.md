@@ -18,6 +18,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-09 - **Unreleased**: Phase 2 guides (`P2-T18`). [`CHAT_GUIDE.md`](CHAT_GUIDE.md) covers
+  channel permissions, presence, the daily scrum setup/template, reporting/moderation and
+  troubleshooting; [`INTEGRATIONS_GUIDE.md`](INTEGRATIONS_GUIDE.md) covers GitHub repository
+  linking, API-key exchange and outbound webhook signing/retries; [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md)
+  fixes the mobile client contract (secure storage, biometric gate, API surface, offline queue, push,
+  deep links) ahead of `P2-T08…T11`. Linked from the docs index and the UI design sections.
 - 2026-12-08 - **Unreleased**: release-readiness review (`docs/RELEASE_READINESS_REVIEW.md`). UAT is
   confirmed 10/10 PASS (the desktop waiver is resolved and the 72-hour window closed); the
   post-v1.0.8 hardening is still untagged and now has an Unreleased release-note section. Public

@@ -242,6 +242,7 @@ upload, store-lock and monitoring-stop defects.)*
   installation flow is deferred)
 - [x] Public API keys and tenant webhooks (token exchange + signed delivery under ADR-029,
   `P2-T14`; OAuth clients and a developer portal deferred)
+- [x] Phase 2 guides: chat, integrations, mobile contract (`P2-T18`)
 
 **P2 kickoff checklist**
 

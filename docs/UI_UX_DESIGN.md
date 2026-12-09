@@ -563,6 +563,7 @@ Each screen lists its purpose, primary action, key components, permissions and s
   ever shown again after confirmation.
 
 ### S-34 Chat (`/chat`) - *ADR-030*
+- **Guide**: [`CHAT_GUIDE.md`](CHAT_GUIDE.md) covers permissions, scrum setup, moderation and limits.
 - **Layout**: channel rail (name, unread badge, online count) and a message pane with header,
   scrollable history, typing line and composer.
 - **Channels**: team-scoped; the rail lists only channels the user's teams own, plus all tenant
@@ -781,6 +782,7 @@ Screens: Sign in (biometric unlock), Home (my day), My work (list + detail), Tim
 Notifications, Chat, Profile.
 Rules: read-first; status update and manual time are the only writes; chat is full-featured; no
 screenshot review on mobile in P2 (desktop only) to avoid confusing the privacy story.
+The API/storage/offline contract is [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md).
 
 ---
 
