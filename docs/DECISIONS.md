@@ -912,6 +912,33 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   build, and `P2-T21` reruns it. Because the sender lives in IAM, moving notifications to a
   dedicated service later (ADR-027 trigger) moves this module with them.
 
+## ADR-040 - Remote timer stop asks the desktop agent to stop; the phone never writes the entry
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `FR-MOB-04` lets a user stop the desktop timer from the phone (`P2-T11`). The phone
+  cannot stop the session server-side without losing data: idle segments, the `IDLE at` comments
+  and the client UUIDv7 live on the agent, and a server-side `/work/stop` from the phone would
+  create an entry with zero idle time and then race the agent into a duplicate. The agent already
+  polls Monitoring every 20 seconds for device commands (SUSPEND/RESUME/REVOKE/WIPE).
+- **Decision**:
+  - `POST /work/timer/stop-remote` checks the caller owns the open session, then asks Monitoring's
+    internal API to queue a `STOP_TIMER` command for the session's `device_id`. It answers
+    `202 Accepted`; a pending command of the same type is reused.
+  - The agent handles `STOP_TIMER` by running the same stop path as the Stop button (idle segments,
+    client id, transparency entry) and acknowledges. If the agent is offline the command waits and
+    is applied on its next successful poll; the phone says so instead of claiming the timer
+    stopped.
+  - Timers started on the web (no device) answer `409 no_device`, and the phone falls back to
+    `POST /work/stop`, which is correct because there are no agent-side idle segments to preserve.
+  - Revoked or unknown devices answer `409 device_not_found`; the phone falls back to the server
+    stop for the same reason.
+- **Consequences**: Time data stays authoritative on the agent, so idle time and privacy rules keep
+  working. The phone cannot stop a timer whose desktop is offline; the interface states that and
+  the agent stops as soon as it reconnects (the command has no TTL). A future hardening step could
+  expire the command and offer a "force stop" that closes the session server-side with an explicit
+  `STOPPED_REMOTELY` marker.
+
 ---
 
 ## Decision Log Summary
@@ -957,6 +984,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 037 | Mobile offline writes use SecureStore, not a SQLCipher database | Accepted | Phase 2 |
 | 038 | Mobile Google sign-in (`P2-T24`) ships after release signing, before store submission | Accepted | Phase 2 |
 | 039 | Push delivery is direct FCM from IAM, disabled without a service account | Accepted | Phase 2 |
+| 040 | Remote timer stop queues a `STOP_TIMER` device command instead of writing the entry | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -980,6 +1008,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-09 | ADR-035/036/037 added and accepted: mobile stays refresh-token-only with no device key, `neatsprint://` deep links carry ids only and are API-authorised, offline writes queue in SecureStore with an `Idempotency-Key` (P2-T08/P2-T09) |
 | 2026-12-09 | ADR-038 added and accepted: mobile Google sign-in is scheduled as `P2-T24`, after `P2-T13` release signing and before `P2-T20` store submission; it reuses `/auth/social/google`, and the owner-provisioned Google OAuth clients are the blocking dependency |
 | 2026-12-09 | ADR-039 added and accepted: mobile push delivers directly through FCM HTTP v1 from the IAM event consumer, disabled without `PUSH_ENABLED` + a service account; Expo push service avoided, APNs deferred to `P2-T13` (`P2-T10`) |
+| 2026-12-09 | ADR-040 added and accepted: the phone stops a desktop timer by queueing a `STOP_TIMER` device command, so the agent writes the entry with its idle segments; web-started timers fall back to `/work/stop` (`P2-T11`) |
 
 ---
 

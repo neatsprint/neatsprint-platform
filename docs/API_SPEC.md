@@ -438,6 +438,7 @@ Outsiders return `422 assignee_not_eligible`; an unreachable IAM returns
 | :--- | :--- | :--- | :--- |
 | POST | `/work/start` | Start timer | `work:timer:start` |
 | POST | `/work/stop` | Stop timer | `work:timer:start` |
+| POST | `/work/timer/stop-remote` | Ask the desktop agent to stop the timer (`P2-T11`) | `work:timer:start` |
 | GET | `/work/current` | Current session | — |
 | GET | `/work/today` | Dashboard totals: open session, tracked and idle seconds today | `work:log:view_own` |
 | POST | `/work/pause` | Pause (idle) | `work:timer:start` |
@@ -457,6 +458,15 @@ Outsiders return `422 assignee_not_eligible`; an unreachable IAM returns
 `comment` (≤ 2000 characters) describing the work carried out. The stop comment overrides the one
 recorded at `/work/start`, is stored on the work session and becomes the `comment` of the created
 time entry; omitting it keeps the session comment.
+
+**Remote timer stop (ADR-040).** `POST /work/timer/stop-remote` answers `202 Accepted` and queues a
+`STOP_TIMER` device command in Monitoring for the agent that owns the open session. The desktop
+stops its own timer on its next 20-second poll, so the entry keeps the idle segments and client id a
+local stop would have produced. `409 no_device` means the timer was started on the web (or the
+device id is not a UUID) and the caller should use `/work/stop`; `409 device_not_found` means the
+device was revoked; `404 no_active_session` means nothing is running. A pending `STOP_TIMER` for the
+same device is reused, so a double tap stops once. If the agent is offline the command waits and is
+applied when it reconnects.
 
 `GET /work/entries` accepts `from`, `to`, `user_id` and `item_id`. The item filter powers the
 drawer's Time tab and always returns the caller's own entries (or the target user's when the

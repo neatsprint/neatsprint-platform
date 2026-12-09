@@ -85,6 +85,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-09 - **Unreleased**: remote timer stop from the phone (`P2-T11`, ADR-040). Home shows a
+  **Timer running** card with elapsed time, where it runs (desktop, web, paused) and **Stop timer**.
+  The phone never writes the entry: `POST /work/timer/stop-remote` queues a `STOP_TIMER` device
+  command for the agent that owns the session, which stops on its next 20-second poll and records
+  the entry with its idle segments and client id. A double tap reuses the pending command. Web-started
+  timers and revoked devices fall back to `/work/stop`. The card polls `/work/current` for 20 seconds
+  and then says the desktop is offline, instead of claiming the timer stopped. Verified with 76
+  mobile tests, 7 new worklog tests, `cargo check`, an Android bundle export and 9 live assertions;
+  applying the command inside a signed-in agent is on the `P2-T21` manual checklist.
 - 2026-12-09 - **Unreleased**: mobile chat, notifications, push and deep links (`P2-T10`, ADR-039).
   A **Chat** tab lists the channels a team member can see with unread counts, last activity and a
   live/offline pill; the thread loads older pages, sends with a client UUIDv7 (idempotent retry),

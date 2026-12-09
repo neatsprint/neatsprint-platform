@@ -309,6 +309,14 @@ Defined when P2/P3 start. Baseline cases already reserved:
     fan-out, idempotent resend, delete fan-out, ping, push registry, notifications) and a live
     assignment produced a `?item=<uuid>` notification link with `push_delivery_skipped`. On-device
     push delivery is rerun on a dev build at `P2-T13` because Expo Go cannot receive remote pushes.
+  - `P2-T11` closed **TC-MOB-004** (remote timer stop): unit tests cover the stop plan (device vs
+    server), labels and copy; worklog tests cover device resolution (`409 no_device` for missing or
+    malformed ids), the exact Monitoring request (URL, tenant, `STOP_TIMER`, service token, bootstrap
+    fallback) and transport failure (`503`); `cargo check` proves the agent branch compiles. Live
+    assertions: `202` on a device-owned session with exactly one `PENDING STOP_TIMER` after a double
+    tap, the session still `RUNNING` until the agent acts, `409 no_device` for a web timer and `404`
+    with nothing running. Applying the command in a signed-in agent is on the `P2-T21` device
+    checklist.
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
 

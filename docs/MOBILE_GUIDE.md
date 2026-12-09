@@ -13,8 +13,9 @@
 > **Shipped in `P2-T09`**: status moves, manual time, encrypted offline queue with retry/backoff and
 > the sync banner (ADR-037).
 > **Shipped in `P2-T10`**: chat over the ticket socket, in-app notifications, push-token
-> registration and deep-link routing (ADR-039, MOB-04 closed). Still contract-only: remote timer
-> stop (`P2-T11`); on-device push delivery needs a dev build (`P2-T13`).
+> registration and deep-link routing (ADR-039, MOB-04 closed).
+> **Shipped in `P2-T11`**: the Home timer card and remote stop through a `STOP_TIMER` device command
+> (ADR-040). On-device push delivery still needs a dev build (`P2-T13`).
 
 | Requirement | Delivered capability |
 | :--- | :--- |
@@ -85,6 +86,13 @@ icon, and the daily-scrum drawer posts the same three-section template as web.
 The phone is read-mostly and can lose connectivity; writes must never double-apply. Implemented in
 `P2-T09` (ADR-037).
 
+- **Timer remote** (`P2-T11`, ADR-040): Home shows the running session from `GET /work/current` with
+  elapsed time and where it runs. **Stop timer** calls `POST /work/timer/stop-remote`, which queues
+  a `STOP_TIMER` device command for the desktop that owns the session; the agent stops within 20
+  seconds and records the entry with its idle segments. A web-started timer (`409 no_device`) or a
+  revoked device (`409 device_not_found`) is stopped server-side with `POST /work/stop`. The card
+  polls for 20 seconds and then says the desktop is offline — it never fakes a stop. A timer whose
+  desktop never reconnects is stopped manually from the agent when it returns.
 - Status changes and manual time enter an **encrypted queue** in SecureStore: one key per entry plus
   a chunked index, minimum fields (ids, timestamps, duration, comment, status), capped at 100
   entries, purged on sign-out, sign-out-everywhere and session expiry. AsyncStorage and files are

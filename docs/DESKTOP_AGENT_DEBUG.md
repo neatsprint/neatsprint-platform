@@ -153,7 +153,7 @@ created/deleted. It never records tokens, request bodies or image data.
 | Device key, local/server ids, refresh token | Windows Credential Manager, service `com.neatsprint.agent` |
 
 - **Sign out** (Account tab) clears the refresh token and cached tasks; the device identity stays.
-- **Remote suspend/revoke/wipe** is applied on the next command poll (Sync tab or within a minute).
+- **Remote suspend/revoke/wipe** is applied on the next command poll (Sync tab or within a minute). A `STOP_TIMER` command from the phone (P2-T11) stops the live timer through the same path as the Stop button, so the entry keeps its idle segments.
 - **Full reset** (new device identity): quit the agent, delete `%APPDATA%\NeatSprint`, remove the
   `com.neatsprint.agent` credentials in Credential Manager, then start again. The next sign-in
   registers a new device; queued worklogs/screenshots are lost, so sync first.

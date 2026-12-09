@@ -158,7 +158,7 @@ Security baseline to honour from the first commit (`SECURITY.md` §3.4, §6, §9
 3. SQLCipher AES-256 with an Argon2id-derived key, wrapped in the keychain; never on disk unwrapped.
 4. Capture only while a timer runs, always with a visible indicator; no silent mode.
 5. Readable transparency log of every event sent.
-6. Remote suspend/revoke/wipe handled as signed commands.
+6. Remote suspend/revoke/wipe handled as signed commands; the phone's **Stop timer** queues a `STOP_TIMER` command that runs the normal stop path (ADR-040).
 
 ---
 

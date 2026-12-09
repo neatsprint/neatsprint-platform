@@ -787,7 +787,8 @@ The API/storage/offline contract is [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md).
 status moves, the Log time modal, the offline banner and the Profile queue panel; `P2-T10` adds the
 **Chat** tab (channel rail with unread badges and a live/offline pill), the thread (history paging,
 composer, own-message tint, "Message deleted" tombstones, mark read), **Notifications** with a Home
-bell badge and "Mark all read", and push/deep-link routing. Timer remote arrives with `P2-T11`.
+bell badge and "Mark all read", and push/deep-link routing; `P2-T11` adds the Home **Timer running**
+card with **Stop timer** (the desktop agent performs the stop, ADR-040).
 
 ---
 

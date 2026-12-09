@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 23 | 18 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
+| P2 Collaboration | 23 | 19 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -985,7 +985,21 @@ Kept here so the design does not accidentally preclude it.
   registry, notifications) and a live assignment that produced a `?item=` link with
   `push_delivery_skipped reason=disabled`. Real device delivery needs a dev build (Expo Go cannot
   receive remote pushes) and is re-verified in `P2-T13`.
-- [ ] **P2-T11** Remote timer stop from mobile.
+- [x] **P2-T11** Remote timer stop from mobile.
+  **Done 2026-12-09** (mobile `pending`, worklog `pending`, monitoring `pending`, desktop `pending`,
+  ADR-040): `POST /work/timer/stop-remote` checks the caller owns the open session and queues a
+  `STOP_TIMER` device command for the owning agent (Monitoring internal API, deduped while pending),
+  answering `202`. The agent stops on its next 20-second poll through the normal stop path, so the
+  entry keeps idle segments and the client UUIDv7; web-started timers (`409 no_device`) and revoked
+  devices (`409 device_not_found`) fall back to `/work/stop` in the app. Home gains a **Timer
+  running** card with elapsed time, origin (desktop/web/paused) and **Stop timer**; it polls
+  `/work/current` for 20 seconds and then says the desktop is offline instead of pretending.
+  Verified with 76 mobile tests (stop plan, labels, copy), 7 new worklog tests (device resolution,
+  request shape, token fallback, transport failure), clean ruff/mypy, `cargo check`, an Android
+  bundle export and 9 live assertions (202 + single pending command after a double tap, session
+  still running until the agent acts, `409 no_device` for a web timer, `404` with nothing running);
+  test rows were removed. Applying the command inside a real signed-in agent is on the desktop
+  manual checklist (`P2-T21`).
 - [x] **P2-T12** GitHub App: link commits/PRs to item keys, status sync.
   **Done 2026-12-08** (ADR-028: repository webhooks instead of a GitHub App): task `f1d6cc7` adds
   `github_repositories` + `item_links` (`taskgh0001` + RLS), repository mapping endpoints, the
