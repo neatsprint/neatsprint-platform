@@ -576,6 +576,12 @@ Each screen lists its purpose, primary action, key components, permissions and s
   "(you)". Failed sends show an inline error and keep the draft.
 - **Reporting**: others' messages carry **Report** (reason + optional detail); moderators see a
   **Reports (n)** button opening the queue, with **Delete message** and **Dismiss** actions.
+- **Daily scrum**: a **Daily scrum** button by the channel header opens a drawer with **Yesterday**,
+  **Today** and **Blockers** textareas; **Post update** sends one server-rendered message and clears
+  the form. Managers get **Reminder**, which turns the daily prompt on/off, sets a UTC time and an
+  optional prompt; the header shows "Daily scrum prompt at HH:MM UTC" when enabled. The scheduled
+  prompt is a dashed **Daily scrum** card with no author and no Report action; `**Section**` lines
+  render as small caps labels.
 - **States**: no channels; empty channel ("No messages yet. Say hello."); offline pill when the
   socket cannot connect; permission-limited composer for users without `chat:message:send`.
 

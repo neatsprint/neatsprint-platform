@@ -297,6 +297,17 @@ attacker with a session cannot silence account-recovery mail. The consumer check
 push delivery requires a registered mobile device (`P2-T10`). The API rejects unknown types instead
 of silently accepting typos.
 
+### 3.12 Daily scrum reminder - *ADR-033*
+
+Only `chat:channel:manage` holders can change a channel's schedule or prompt; posting an update
+requires `chat:message:send` plus channel membership, like any message. Prompt text is capped at
+500 characters and posted as plain text (no markup beyond the rendered section labels), so a
+compromised manager cannot inject HTML. The scheduler runs as the service without a tenant setting
+to find due channels, but every message row is written with the channel's `tenant_id`, and RLS
+still governs reads. Dedup is a conditional update on `standup_last_posted_on`, so a replica
+restart cannot double-post. Prompt messages are `system` with a null author: they cannot be edited
+or reported, only moderators can delete them, and they contain no user-identifying data.
+
 ---
 
 ## 4. Authorisation

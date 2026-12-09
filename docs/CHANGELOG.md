@@ -61,6 +61,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-09 - **Unreleased**: daily scrum (`P2-T06`, ADR-033, `FR-CHT-03`). Channels gain a
+  manager-set reminder (`PATCH /chat/channels/{id}/standup`) that posts one prompt per UTC day at
+  the configured time, deduped by a conditional update so replicas cannot double-post. Members post
+  Yesterday/Today/Blockers in a drawer, rendered server-side into one message
+  (`POST /chat/channels/{id}/standup`) with the usual rate limit and `client_id` idempotency. The
+  prompt is a system message (`system: true`, null author) that cannot be edited or reported and is
+  shown as a dashed "Daily scrum" card. `chat0003` adds the channel columns plus
+  `chat_messages.system`. Verified with 22 live assertions, a two-user Playwright journey and 33
+  chat tests.
 - 2026-12-08 - **Unreleased**: chat client-type presence (`P2-T05`). `POST /chat/tickets` accepts
   `client` (`WEB`/`DESKTOP`/`MOBILE`), presence events carry `users[].clients` per online user, and
   the chat online indicator opens a list with monitor/laptop/phone icons. Chat 19 tests.

@@ -2817,3 +2817,39 @@ Regarding the idle time, if idle for less then N minutes, it is not considered a
   CHANGELOG, brand README, CONTEXT pins.
 
 - OpenCade
+
+# AI Message: 20261209084624
+
+## P2-T06 delivered - daily scrum template and reminder job (Phase 2 now 12/22)
+
+- Chat (4cef58b, PR #7): `chat0003` adds `standup_enabled`, `standup_time` (UTC HH:MM),
+  `standup_prompt` and `standup_last_posted_on` to `chat_channels`, plus
+  `chat_messages.system` and a nullable `author_id`. `PATCH /chat/channels/{id}/standup`
+  (manage) configures the reminder; `POST /chat/channels/{id}/standup` (send + membership)
+  renders Yesterday / Today / Blockers into one message with the normal rate limit and
+  `client_id` idempotency.
+- Reminder: the chat lifespan polls once a minute and posts at most one prompt per channel per UTC
+  day. Dedup is a conditional `UPDATE` on `standup_last_posted_on`, so replicas/restarts cannot
+  double-post and a Redis outage only costs live fan-out. The prompt is a system message: dashed
+  "Daily scrum" card, null author, no edit, no report, moderator-only delete, unread for everyone.
+- Web (`fa5a05a`): **Daily scrum** compose drawer, manager **Reminder** drawer (on/off, UTC time,
+  optional prompt), "Daily scrum prompt at HH:MM UTC" in the channel header, and `**Section**`
+  lines rendered as label headings in all messages.
+- Decision (ADR-033): delivery is **one channel prompt**, deduped per channel/day. No per-member
+  nudges or timezones in this slice; those (and feeding answers to AI summaries, `P3-T06`) are
+  recorded as deferred. This was the recommended option when the earlier question was interrupted.
+- Verified: chat 33 tests, ruff/mypy clean; 22 live assertions cover manager-only config,
+  malformed time, scheduler post, one-per-day dedupe across a second tick, unread counting,
+  template rendering, empty-answer rejection, idempotency and disable. Two-user Playwright journey
+  (owner posts, member sees it, reminder saves and survives reload) passes; web typecheck/lint are
+  clean at the usual 20 warnings. Chat CI green; branch protection bypassed only via the squash
+  merge of PR #7.
+- Docs: ADR-033, API_SPEC §2.9, DATA_MODEL §9, UI_UX_DESIGN S-34, SECURITY §3.12, ARCHITECTURE §8,
+  TEST_PLAN TC-CHT-013, CHANGELOG, MASTER_PLAN and the P2 board (12/22).
+
+Blocked: public cloud launch (legal counsel, EULA, entity/region/subprocessor placeholders).
+
+Next: P2-T15 chat fan-out load test, then P2-T18 docs, P2-T19 WebSocket/mobile security
+review, P2-T21 acceptance, P2-T22 retro; mobile (P2-T08…T10, T13, T20) stays last.
+
+- OpenCade

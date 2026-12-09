@@ -556,6 +556,8 @@ The v1 catalogue's `GET /reports/exports/{id}` (single-job status) is not routed
 | GET | `/chat/reports/count` | Open report count | `chat:message:moderate` |
 | POST | `/chat/reports/{id}/resolve` | Delete the message or dismiss (`action`, `note`) | `chat:message:moderate` |
 | POST | `/chat/channels/{id}/read` | Mark read up to a message | `chat:channel:view` |
+| PATCH | `/chat/channels/{id}/standup` | Daily scrum reminder config (`enabled`, `time`, `prompt`) | `chat:channel:manage` |
+| POST | `/chat/channels/{id}/standup` | Post a daily scrum update (`yesterday`, `today`, `blockers`) | `chat:message:send` + membership |
 | POST | `/chat/tickets` | Mint a single-use WebSocket ticket (`client` = `WEB`/`DESKTOP`/`MOBILE`) | signed-in user |
 | GET | `/chat/ws?ticket=` | WebSocket upgrade | ticket |
 
@@ -598,6 +600,31 @@ Moderators read `GET /chat/reports?status=OPEN` (message snapshot, channel name,
 `{ "action": "DELETE_MESSAGE" | "DISMISS", "note": "…" }`. Deleting soft-deletes the message, emits
 `message_deleted` live and auto-resolves sibling open reports; a second resolve returns
 `409 report_resolved`.
+
+**Daily scrum (ADR-033).** `PATCH /chat/channels/{id}/standup` takes
+`{ "enabled": true, "time": "09:30", "prompt": "…" }`; `time` is UTC `HH:MM`, `prompt` is optional
+and falls back to "Daily scrum: post your **Yesterday**, **Today** and **Blockers**.". Enabling
+without a stored time returns `422 validation_failed`; a non-manager gets `403`. Channel payloads
+carry `standup_enabled`, `standup_time`, `standup_prompt` and `standup_last_posted_on`.
+`POST /chat/channels/{id}/standup` takes `{ "yesterday": "…", "today": "…", "blockers": "…" }`
+(optional `client_id` for idempotency) and renders one message server-side:
+
+```text
+**Yesterday**
+Fixed the gateway bug
+
+**Today**
+Ship the reminder job
+
+**Blockers**
+None
+```
+
+Empty sections render as `—`; an all-blank update returns `422`. The chat lifespan polls once a
+minute and posts at most one prompt per channel per UTC day; the claim is a conditional update, so
+replicas cannot double-post. Prompt messages are `system: true` with `author_id: null`; they cannot
+be edited or reported (`403 system_message`) and only `chat:message:moderate` holders may delete
+them. Delivery is the channel prompt only — no per-member nudges (deferred).
 
 ### 2.10 AI (P3) — `/api/v1/ai`
 

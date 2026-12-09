@@ -730,6 +730,38 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   Deferred: per-project muting, quiet hours/digest scheduling, push preferences and a preferences
   audit trail.
 
+## ADR-033 - Daily scrum is one scheduled prompt plus a server-rendered template
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `P2-T06` adds the daily scrum flow (`FR-CHT-03`: yesterday / today / blockers).
+  Chat already carries the message stream, but reminders must fire without a user request, and the
+  tenancy model cannot depend on one user's timezone. The tenant has no timezone setting; users do,
+  and per-user scheduling would scatter the feature across chat and IAM.
+- **Decision**:
+  - **The reminder is one prompt message in the channel.** The chat service posts it at the
+    channel's configured UTC minute; no fan-out of per-member notifications and no cross-service
+    scheduling. Members open the channel and answer. A mention/nudge of non-posters is deferred.
+  - **Schedule config lives on the channel**: `standup_enabled`, `standup_time` (UTC `HH:MM`),
+    `standup_prompt` (nullable, default copy) and `standup_last_posted_on` (date). Managers set it
+    with `PATCH /chat/channels/{id}/standup` (`chat:channel:manage`). Enabling requires a time.
+  - **Dedup is a conditional `UPDATE`**, not Redis: the scheduler claims the day by setting
+    `standup_last_posted_on = today` only when the column is null or earlier. The claim row count
+    decides who posts, so replicas and restarts cannot double-post, and a Redis outage only costs
+    live fan-out (the message is still stored).
+  - **The template is rendered server-side** (`render_standup`): `**Yesterday**`, `**Today**`,
+    `**Blockers**`, one section per line with an em dash for empty answers, so web, desktop and
+    mobile later get byte-identical posts. `POST /chat/channels/{id}/standup` requires
+    `chat:message:send` + membership and applies the usual rate limit and `client_id` idempotency.
+  - **System messages** are flagged (`chat_messages.system`) and have a null `author_id`. Clients
+    label them "Daily scrum" instead of a person; they cannot be edited or reported, and only
+    moderators can delete them.
+- **Consequences**: `chat0003` adds the four channel columns, `chat_messages.system`, and relaxes
+  `author_id` to nullable. The chat lifespan starts a polling scheduler (60 s) that can be disabled
+  with `STANDUP_SCHEDULER_ENABLED`; unread counts treat system messages as unread by everyone.
+  Deferred: per-user timezones, non-poster nudges, public holidays/skip days, escalations, and
+  wiring standup answers into reports or AI summaries (`P3-T06`).
+
 ---
 
 ## Decision Log Summary
@@ -768,6 +800,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 030 | Team-scoped chat with ticket-authenticated WebSocket | Accepted | Phase 2 |
 | 031 | Chat moderation uses a moderator-only report queue | Accepted | Phase 2 |
 | 032 | Notification preferences are per-user overrides | Accepted | Phase 2 |
+| 033 | Daily scrum is a scheduled channel prompt with a server-rendered template | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -786,6 +819,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-08 | ADR-027 added and accepted: notification delivery stays in IAM (in-app, email, push registry); physical service extraction deferred until mobile push/volume (`P2-T07`) |
 | 2026-12-08 | ADR-028 added and accepted: GitHub linking via per-project repository webhooks with HMAC secrets and sealed secrets; GitHub App deferred; opt-in auto-DONE on merge (P2-T12) |
 | 2026-12-08 | ADR-029 added and accepted: tenant API keys hash-only in IAM, exchanged for 15-minute scoped tokens; outbound webhooks with HMAC-SHA256, 5 retries and an SSRF guard, delivered from the IAM event consumer (P2-T14) |
+| 2026-12-09 | ADR-033 added and accepted: daily scrum posts one scheduled prompt per channel per UTC day, deduped by a conditional update; template rendered server-side; system-authored messages with null author (P2-T06) |
 
 ---
 

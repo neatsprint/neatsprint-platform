@@ -1,14 +1,14 @@
 # NeatSprint — Compact Working Context
 
-> Handoff snapshot, 2026-12-08. The authoritative detail lives in `docs/`; this file is the short
+> Handoff snapshot, 2026-12-09. The authoritative detail lives in `docs/`; this file is the short
 > state for a fresh session. Update it when a milestone slice lands.
 
 ## Where we are
 
-- MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 11/22.**
+- MVP (`M0`–`M5`) and all `IMP-T01…T22` hardening are complete. **Phase 2 is 12/22.**
 - Delivered in Phase 2: `P2-T23` admin user maintenance, `P2-T07` notifications, `P2-T12` GitHub,
-  `P2-T14` public API keys and webhooks, `P2-T01…T04` chat, `P2-T16` moderation, `P2-T17`
-  notification preferences (**11/22**).
+  `P2-T14` public API keys and webhooks, `P2-T01…T06` chat + daily scrum, `P2-T16` moderation,
+  `P2-T17` notification preferences (**12/22**).
 - Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 
@@ -20,9 +20,9 @@
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
-| chat | `78520cb` | channels, messages, live WS, reports, client presence |
+| chat | `4cef58b` | channels, live WS, reports, presence, daily scrum |
 | desktop | `47fbba9` | idle segments v4; NS tile icons |
-| web | `97b29de` | Chat, prefs, NS tile icon + lockup |
+| web | `fa5a05a` | Chat, prefs, NS tile icon + lockup, scrum drawer |
 | apigw | `6ade2e9` | API key exchange; chat WS route |
 
 ## Decisions to respect
@@ -32,6 +32,8 @@
 - ADR-027 notifications stay in IAM (in-app + email + `push_tokens`); physical service deferred.
 - ADR-028 GitHub via repository webhooks + HMAC; GitHub App installation deferred.
 - ADR-030 chat is team-scoped, membership via Team (fail-closed), ticket WebSocket, Redis fan-out.
+- ADR-033 daily scrum posts one prompt per channel per UTC day (conditional-update claim) and
+  renders Yesterday/Today/Blockers server-side; system messages have a null author.
 - ADR-029 API keys are hash-only in IAM and exchanged for 15-minute scoped tokens; webhooks are
   signed HMAC deliveries from the IAM event consumer (5 retries, SSRF guard).
 
@@ -49,11 +51,11 @@
   `agent/conversation.md`, commit and push the service(s), then bump the platform submodule pin.
 - Ask before scope/cost/vendor changes (new repos, paid services, credentials).
 
-## Next: continue Phase 2 (11/22 delivered)
+## Next: continue Phase 2 (12/22 delivered)
 
-Delivered: `P2-T23`, `P2-T07`, `P2-T12`, `P2-T14`, `P2-T01…T04` (chat), `P2-T16` (moderation),
-`P2-T17` (notification preferences). Remaining candidates:
-- Chat follow-ups: daily scrum (`P2-T06`) and the fan-out load test (`P2-T15`).
+Delivered: `P2-T23`, `P2-T07`, `P2-T12`, `P2-T14`, `P2-T01…T06` (chat + daily scrum), `P2-T16`
+(moderation), `P2-T17` (notification preferences). Remaining candidates:
+- Chat fan-out load test (`P2-T15`).
 - Mobile (`P2-T08…T10`): Expo scaffold, assigned work, offline queue, push sends.
 - Docs for chat/mobile/integrations (`P2-T18`) and the WebSocket/mobile security review (`P2-T19`).
 - Public-launch operational items (see `RELEASE_READINESS_REVIEW.md` §4).

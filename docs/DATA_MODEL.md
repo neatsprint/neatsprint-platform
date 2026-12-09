@@ -311,14 +311,15 @@ report queries never touch operational databases.
 
 | Table | Key columns |
 | :--- | :--- |
-| `chat_channels` | `tenant_id`, `team_id`, `project_id`, `name`, `description`, `type` (`TEAM`/`PROJECT`), `archived_at`; `UNIQUE (tenant_id, team_id, name)` |
-| `chat_messages` | `tenant_id`, `channel_id`, `author_id`, `body`, `mentions uuid[]`, `edited_at`, `deleted_at`, `client_id`; `UNIQUE (channel_id, client_id)` for idempotency |
+| `chat_channels` | `tenant_id`, `team_id`, `project_id`, `name`, `description`, `type` (`TEAM`/`PROJECT`), `archived_at`, `standup_enabled`, `standup_time` (UTC `TIME`), `standup_prompt`, `standup_last_posted_on` (date); `UNIQUE (tenant_id, team_id, name)` |
+| `chat_messages` | `tenant_id`, `channel_id`, `author_id` (null for system messages), `body`, `mentions uuid[]`, `edited_at`, `deleted_at`, `client_id`, `system`; `UNIQUE (channel_id, client_id)` for idempotency |
 | `chat_reads` | `tenant_id`, `channel_id`, `user_id`, `last_read_message_id`, `updated_at`; PK `(channel_id, user_id)` |
 | `chat_message_reports` | `tenant_id`, `channel_id`, `message_id`, `reporter_id`, `reason` (`SPAM`/`ABUSE`/`OFF_TOPIC`/`OTHER`), `detail`, `status` (`OPEN`/`RESOLVED`/`DISMISSED`), `resolved_by`, `resolved_at`, `resolution_note`; `UNIQUE (message_id, reporter_id)` |
 
 Membership is not stored here: it is read from the Team service and cached for 30 seconds. Messages
 are soft-deleted (tombstone keeps the row for moderation and reads). Reports are moderator-only,
-idempotent per reporter, and retained with the tombstone after resolution. Partition
+idempotent per reporter, and retained with the tombstone after resolution. `standup_last_posted_on`
+is the per-channel daily claim that dedupes the reminder across replicas. Partition
 `chat_messages` by hash on `channel_id` once volume warrants. All four tables carry tenant RLS.
 
 ---

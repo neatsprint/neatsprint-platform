@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 22 | 11 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T05, P2-T16, P2-T17) |
+| P2 Collaboration | 22 | 12 | In progress (P2-T23, P2-T07, P2-T12, P2-T14, P2-T01-T06, P2-T16, P2-T17) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -921,7 +921,17 @@ Kept here so the design does not accidentally preclude it.
   (three clients on one user collapse to one row, closing a socket drops only its client, ping
   still works) and the two-user Playwright journey asserts the Web icon; chat 19 tests.
   Client metadata is presentation only, never used for authorisation.
-- [ ] **P2-T06** Daily scrum post template and reminder job.
+- [x] **P2-T06** Daily scrum post template and reminder job.
+  **Done 2026-12-09** (ADR-033): chat `4cef58b` adds `chat0003`
+  (`chat_channels.standup_enabled/time/prompt/last_posted_on`, `chat_messages.system`, nullable
+  author) and `PATCH/POST /chat/channels/{id}/standup`; the manager sets a UTC time and optional
+  prompt, members post Yesterday/Today/Blockers and the service renders one message. A 60-second
+  lifespan loop claims one prompt per channel per UTC day with a conditional update, so replicas
+  cannot double-post; prompts are system messages that cannot be edited or reported. Web `fa5a05a`
+  adds the compose drawer, manager reminder drawer, header schedule line and dashed system cards.
+  Verified with 22 live assertions (scheduler post/dedupe, permissions, template, idempotency) and a
+  two-user Playwright journey; chat 33 tests, ruff/mypy clean, web typecheck/lint at the usual 20
+  warnings.
 - [x] **P2-T07** Notification service extraction; in-app, email, push token registry.
   **Done 2026-12-08** (ADR-027: delivered in IAM, physical extraction deferred): IAM `1db369e`
   (PR #25) wires the digest-safe assignment email into the event consumer, adds the `push_tokens`

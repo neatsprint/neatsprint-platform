@@ -232,8 +232,8 @@ upload, store-lock and monitoring-stop defects.)*
 ### P2 — Collaboration (post-MVP)
 
 - [x] Chat service: channels, messages, read state, WebSocket gateway (`P2-T01…T04`, ADR-030)
-- [ ] Presence from desktop heartbeat, client-type icons
-- [ ] Daily scrum flow
+- [x] Presence from desktop heartbeat, client-type icons (`P2-T05`)
+- [x] Daily scrum flow (`P2-T06`, ADR-033)
 - [x] Notification service: in-app, email, push tokens (delivered in IAM under ADR-027, `P2-T07`;
   physical service extraction deferred)
 - [ ] Mobile app: auth, assigned work, status updates, manual time, chat, push
