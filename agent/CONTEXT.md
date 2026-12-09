@@ -18,7 +18,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | P2-T10 chat/push/deep links |
+| platform | `0f84111` | P2-T10 mobile chat, push, deep links |
 | mobile | `279124d` | Expo client: auth, biometrics, my day, writes + encrypted queue, chat, push, deep links |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `167e2da` | idle review + approved-note lock |

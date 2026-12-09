@@ -3055,3 +3055,62 @@ Next: Phase 2 continues with `P2-T10` (mobile chat, push, deep links); the propo
 
 - OpenCade
 
+
+# AI Message: 20261209202951
+
+## Mobile Google sign-in scheduled, then P2-T10 delivered
+
+### 1. Scheduling (first request)
+
+- **`P2-T24` Mobile Google sign-in** added to `docs/DEVELOPMENT_PLAN.md`, scheduled **after
+  `P2-T13` and before `P2-T20`**: Google needs the release signing SHA-1 that `P2-T13` creates, and
+  a store build must not lock out Google-only accounts (the demo tenant's `laksiriben@gmail.com` has
+  no password). Scope reuses the existing `POST /auth/social/google`; blocking dependency is
+  owner-provisioned Google Cloud OAuth clients (Android package + release SHA-1, iOS bundle ID,
+  optional Web client for Expo Go).
+- Recorded as **ADR-038** (with summary-table and change-log rows), reflected in `MASTER_PLAN.md`,
+  `MOBILE_GUIDE.md` ("not in the current build" note) and `CONTEXT.md`; P2 is now 18/23.
+- Pushed as `f34335f`.
+
+### 2. P2-T10 delivered
+
+**Mobile (`279124d`, PR #7)**
+- Chat tab (channel rail, unread badges, live/offline pill) and thread screen (older-message paging,
+  composer with client UUIDv7, author names, own-message tint, "Message deleted", mark read).
+- Single app-wide ticket socket: `POST /chat/tickets` with `client=MOBILE`, per-channel subscribe,
+  exponential backoff + jitter, re-subscribe after the server's 30-minute `4401`.
+- Notifications screen (Home bell + unread badge, mark all read, tap to open).
+- Push: registers the OS device token (FCM/APNs) with `/iam/me/push-tokens`, re-registers on start,
+  deletes on sign-out, never logs the token.
+- Deep links: `neatsprint://item|channel|notifications` plus web backlog links carrying `?item=`;
+  UUID-only, fails closed (closes **MOB-04**).
+
+**IAM (`299b0ce`, PR #29)**
+- FCM HTTP v1 sender (`push_sender.py`) with cached OAuth2 token, `UNREGISTERED` detection, and a
+  fan-out (`push_delivery.py`) that deletes stale tokens and never raises.
+- `PUSH_ENABLED` / `FCM_SERVICE_ACCOUNT_JSON` (default off, like email), compose and `.env.example`
+  updated. Assignment notification links now carry `?item=<id>`.
+- **ADR-039**: direct FCM from IAM, no Expo push subprocessor; APNs delivery lands with the iOS
+  build in `P2-T13`.
+
+**Evidence**
+- Mobile: 70 unit tests, `tsc`/eslint clean, Android bundle export, 23 live assertions
+  (`npm run smoke:chat`).
+- IAM: 93 tests, ruff + mypy strict clean; rebuilt in compose and a live assignment produced a
+  `?item=<uuid>` link with `push_delivery_skipped reason=disabled` (test row removed, item
+  unassigned again).
+- Platform pin `0f84111`; docs updated (`DEVELOPMENT_PLAN`, `SECURITY_REVIEW_P2`, `TEST_PLAN`,
+  `MOBILE_GUIDE`, `API_SPEC`, `UI_UX_DESIGN`, `CHANGELOG`).
+
+### Blocked / follow-up
+
+- Real on-device push needs a Firebase service account **and** a dev build: Expo Go cannot receive
+  remote pushes (Expo removed that in SDK 53+). Both are re-verified in `P2-T13`.
+- Mobile Google sign-in stays blocked on the Google OAuth clients (ADR-038).
+
+### Next
+
+`P2-T11` remote timer stop from the phone; then `P2-T13`, `P2-T24`, `P2-T20`, `P2-T21`, `P2-T22`.
+
+- OpenCade
+
