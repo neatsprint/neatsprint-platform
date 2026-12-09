@@ -17,7 +17,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `4dce897` | P2 mobile writes + offline queue |
+| platform | `10dd629` | P2 mobile writes + CI contract/E2E fixes |
 | mobile | `98769fb` | Expo client: auth, biometrics, my day, writes + encrypted queue |
 | iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
 | worklog | `167e2da` | idle review + approved-note lock |
