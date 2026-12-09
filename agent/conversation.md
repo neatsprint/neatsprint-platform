@@ -3174,3 +3174,53 @@ Next: Phase 2 continues with `P2-T10` (mobile chat, push, deep links); the propo
 
 - OpenCade
 
+
+# AI Message: 20261209213653
+
+## P2-T13 delivered - release pipelines and mobile E2E
+
+### What shipped (mobile `b3dc9f5`, PR #9)
+
+- **EAS profiles** (`eas.json`): `preview` = internal APK (device testing, and the build where FCM
+  push is verified because Expo Go cannot receive remote pushes); `production` = AAB with
+  EAS-managed keystore and `autoIncrement` versions; production submit profile at the internal
+  track.
+- **Version gate**: `npm run version:check` requires `app.json`/`package.json` to agree and pins the
+  slug, scheme, Android package and iOS bundle id that Google/Apple OAuth clients bind to.
+  `RELEASE_STRICT=1` additionally requires the EAS project id, so a release cannot run before
+  `eas init`. Wired into `ci` and the release workflow.
+- **Release workflow**: manual `workflow_dispatch` (profile / platform / submit). Fails fast with a
+  clear message when `EXPO_TOKEN` is absent; otherwise `eas build --non-interactive` and, only for a
+  production build with `submit=true`, `eas submit`.
+- **E2E**: `maestro/smoke.yaml` (sign in → Home → My work → Chat → Notifications → sign out) plus
+  `npm run e2e`; the Home bell gained a `testID`.
+- **Store metadata** in `store/`: Play listing and data-safety answers, App Store listing, App
+  Privacy nutrition labels, review notes with the demo account and the "no monitoring on mobile"
+  explanation. Account/legal values are marked TODO, not invented.
+- **Docs**: new `docs/RELEASE_PIPELINES.md` (versioning, profiles, one-time owner setup, build
+  commands, submission checklist, E2E matrix, rollback); linked from the docs index and the mobile
+  guide.
+
+**ADR-041**: EAS Build/Submit, credentials owner-provisioned, no signing material in git.
+
+### Verification
+
+- `version:check`: identity/version checks pass, EAS project id reported as TODO (expected).
+- `eas.json`, `release.yml` and the Maestro flow parse; 76 unit tests, `tsc`, eslint and the Android
+  bundle export pass; mobile CI (which now runs `version:check`) is green on the PR.
+
+### Still blocked (owner)
+
+- Expo account + EAS project id + `EXPO_TOKEN`; Play Console ($25) and Apple Developer ($99/yr);
+  public privacy/terms/support URLs. Signed builds and submissions start when these exist
+  (`P2-T20`); the Maestro run needs a preview build on a device (`P2-T21`).
+
+### Next
+
+`P2-T24` mobile Google sign-in needs the release SHA-1 from an EAS build — after the Expo account
+exists, `npx eas-cli credentials` gives it. Otherwise Phase 2 is down to `P2-T20` (stores), `P2-T21`
+(acceptance) and `P2-T22` (retro), all account- or legal-gated. Say the word if you want me to
+prepare the store graphics or the Google Cloud walkthrough next.
+
+- OpenCade
+

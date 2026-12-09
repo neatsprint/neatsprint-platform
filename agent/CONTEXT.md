@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | P2-T13 release pipelines |
+| platform | `721bb33` | P2-T13 release pipelines |
 | mobile | `b3dc9f5` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `0f7e801` | idle review; remote timer stop endpoint |
