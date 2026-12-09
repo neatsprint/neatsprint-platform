@@ -13,7 +13,7 @@ subscriber records:
   average;
 - connect/upgrade failures and HTTP send latency (`NFR-PERF-02`).
 
-Subscribers are spread over five demo accounts because ticket minting is rate-limited per user, and
+Subscribers are spread over the demo accounts because ticket minting is rate-limited per user, and
 a real tenant would not have hundreds of sockets on one account.
 
 ## Results
