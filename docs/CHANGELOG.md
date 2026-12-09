@@ -85,6 +85,21 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-09 - **Unreleased**: mobile chat, notifications, push and deep links (`P2-T10`, ADR-039).
+  A **Chat** tab lists the channels a team member can see with unread counts, last activity and a
+  live/offline pill; the thread loads older pages, sends with a client UUIDv7 (idempotent retry),
+  shows author names, own-message tints and "Message deleted" tombstones, and marks read. Live
+  updates use the ticket-authenticated WebSocket (`POST /chat/tickets`, client `MOBILE`) with
+  exponential backoff and re-subscribe after the server's 30-minute `4401` close. **Notifications**
+  (Home bell with unread badge, mark all read, tap to open) complete the in-app side. Push registers
+  the OS device token (`FCM`/`APNs`) after sign-in, removes the row on sign-out and never logs the
+  token; IAM gains an FCM HTTP v1 sender for `item.assigned`, disabled unless `PUSH_ENABLED` and a
+  Firebase service account are configured, which deletes tokens FCM reports `UNREGISTERED` and adds
+  `?item=<id>` to the notification link. Deep links (`neatsprint://item|channel|notifications`, web
+  backlog links with `?item=`) resolve ids only, require a UUID and fail closed (closes MOB-04).
+  Verified with 70 mobile unit tests, 93 IAM tests, `tsc`/eslint clean, an Android bundle export, 23
+  live assertions and a live assignment (link + `push_delivery_skipped`). Expo Go cannot receive
+  remote pushes, so on-device delivery is re-verified on a dev build in `P2-T13`.
 - 2026-12-09 - **Unreleased**: mobile writes and the offline queue (`P2-T09`, ADR-037). Item detail
   now offers the allowed status moves and a **Log time** modal; both are written to an encrypted
   SecureStore queue first and flushed to the API. Time entries carry a client UUIDv7 and batch to

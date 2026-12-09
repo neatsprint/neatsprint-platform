@@ -11,8 +11,10 @@
 > **Shipped in `P2-T08`**: sign-in + MFA, biometric unlock, SecureStore tokens, `My day`,
 > `My work`, item detail, profile/sign-out, `neatsprint://` scheme (ADR-036).
 > **Shipped in `P2-T09`**: status moves, manual time, encrypted offline queue with retry/backoff and
-> the sync banner (ADR-037). Still contract-only: chat/push/deep-link routing (`P2-T10`) and remote
-> timer stop (`P2-T11`).
+> the sync banner (ADR-037).
+> **Shipped in `P2-T10`**: chat over the ticket socket, in-app notifications, push-token
+> registration and deep-link routing (ADR-039, MOB-04 closed). Still contract-only: remote timer
+> stop (`P2-T11`); on-device push delivery needs a dev build (`P2-T13`).
 
 | Requirement | Delivered capability |
 | :--- | :--- |
@@ -101,20 +103,35 @@ The phone is read-mostly and can lose connectivity; writes must never double-app
 - When an item refresh fails, the last loaded copy stays visible with an offline note so a change can
   still be queued. The read cache is in memory: after a cold start without connectivity the user
   needs one successful load before queueing new writes (a persisted read cache is deferred).
-- Chat is online-only in Phase 2; failed sends keep the draft and show an inline error.
+- Chat is **live over the ticket WebSocket** (`P2-T10`): `POST /chat/tickets` with `client=MOBILE`
+  mints a single-use ticket, the socket subscribes per channel and reconnects with exponential
+  backoff (250 ms → 30 s, jitter) because the server closes over-age sockets with `4401` after a
+  `reconnect` frame. History pages use `?before=<message id>`; sends carry a client UUIDv7 so a
+  retry is idempotent. Edits and deletions arrive on the socket; a deleted message stays as
+  "Message deleted". If the socket is down the thread still loads over REST and shows "Offline".
 
 ## 5. Push and deep links
 
-- Register the device token after login and on every app start (tokens rotate): `POST
-  /iam/me/push-tokens` with provider/platform/device name. Removing a device calls `DELETE
-  /iam/me/push-tokens/{id}` on sign-out.
+- Register the **device** token after login and on every app start (tokens rotate): `POST
+  /iam/me/push-tokens` with `provider` `FCM` (Android) or `APNS` (iOS), `platform`, and a device
+  name. Only the newest token is kept per device; `DELETE /iam/me/push-tokens/{id}` runs on
+  sign-out before the session is cleared. The token lives in SecureStore and is never logged.
 - Notification types follow the workspace catalogue (assignment, mention, invitation, sprint
   start/end). Security mail is email-only and cannot be muted.
 - Tapping a notification opens the related item, channel or notification list. Deep links use the
-  registered `neatsprint://` scheme (ADR-036): ids only, never tokens, and the target screen calls
-  the API so tenant/team access is enforced server-side. HTTPS universal links wait for the
-  production domain. Route handling is implemented in `P2-T10`.
-- Provider sends (FCM/APNs) are added in `P2-T10`; the registry already stores destinations.
+  registered `neatsprint://` scheme (ADR-036): **ids only**, never tokens, and the target screen
+  calls the API so tenant/team access is enforced server-side. Accepted shapes:
+  `neatsprint://item/<uuid>`, `neatsprint://channel/<uuid>`, `neatsprint://notifications`, plus web
+  backlog links carrying `?item=<uuid>`. Anything that is not a UUID resolves to the not-found
+  screen (MOB-04). A tap while the app is locked is ignored; unlock first. HTTPS universal links
+  wait for the production domain.
+- IAM sends with **FCM HTTP v1** (`P2-T10`, ADR-039) and is disabled unless `PUSH_ENABLED=true`
+  and `FCM_SERVICE_ACCOUNT_JSON` are set; without them the event consumer logs
+  `push_delivery_skipped reason=disabled`. FCM `UNREGISTERED`/404 removes the stale row. APNs
+  delivery is wired with the iOS release build in `P2-T13`.
+- Expo Go cannot receive remote pushes (Expo removed that support in SDK 53+), so on-device push
+  evidence is collected on a development/standalone build. Local notifications still work there for
+  routing checks.
 
 ## 6. Security rules
 
@@ -132,6 +149,8 @@ The phone is read-mostly and can lose connectivity; writes must never double-app
   read screens in `P2-T08` use the token palette and plain problem details.
 - A persisted read cache so a cold start without connectivity can still browse and queue writes
   (the `P2-T09` queue is encrypted and persists; React Query's read cache is memory-only).
-- Deep-link route handling and HTTPS universal/app links (`P2-T10`).
-- Remote timer stop semantics when the desktop is offline (queue vs fail).
-- Push provider credentials and app-store identifiers (`P2-T13`, `P2-T20`).
+- Chat is online-only for sending: a failed send keeps the draft and shows an inline error.
+- Remote timer stop semantics when the desktop is offline (queue vs fail) - `P2-T11`.
+- HTTPS universal links after the production domain exists; today only `neatsprint://`.
+- Push credentials (Firebase service account, APNs key) and app-store identifiers (`P2-T13`,
+  `P2-T20`).

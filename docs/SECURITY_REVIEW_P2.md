@@ -116,16 +116,27 @@ currently relies on SecureStore + refresh rotation + revoke-all. Decide in `P2-T
 the device key and `X-Device-ID` proof; if deferred, record it as an ADR with the revoke-all
 mitigation rather than leaving it implicit.
 
-### MOB-04 — Deep links must not bypass authorisation — **Medium — Open (gate for P2-T10)**
+### MOB-04 — Deep links must not bypass authorisation — **Medium — Fixed (P2-T10)**
 
 Notification links may open an item, channel or notification. The app must call the API and let it
 deny access; it must not trust an id from the link, put tokens in a URL, or cache another tenant's
 payload. Validate the resolved object belongs to the signed-in tenant/team before rendering.
 
+**Fixed in `P2-T10`.** `lib/links.ts` accepts only `neatsprint://item|channel|notifications` and web
+backlog links carrying `?item=<uuid>`; every id must parse as a UUID, otherwise the target is
+`unknown` and the app shows the not-found screen. The target screens (`item/[id]`, `chat/[id]`) fetch
+through the normal API, so tenant/team checks stay server-side; a link cannot widen access. Links are
+ids only, never tokens; a tap while the app is locked is ignored and the user unlocks first.
+`tests/links.test.ts` covers both accepted shapes plus traversal, non-UUID, foreign-host and
+`javascript:` inputs (all rejected).
+
 ### MOB-05 — Push registry — **Pass**
 
 `POST /iam/me/push-tokens` stores provider/platform/device/last-seen; `GET` never returns the bearer
-token, and only the owner can delete. Push credentials are not in the app bundle.
+token, and only the owner can delete. Push credentials are not in the app bundle. From `P2-T10` the
+IAM FCM sender reads these rows (`services/push_delivery.py`), never logs the token, and deletes a row
+when FCM answers `UNREGISTERED`/404. Delivery is disabled unless `PUSH_ENABLED` and a Firebase service
+account are configured.
 
 ### MOB-06 — Monitoring pixels stay off mobile — **Pass**
 
@@ -163,7 +174,19 @@ The web already supports revoke-all; verify a revoked refresh token cannot unloc
   tokens, passwords, emails, titles and message bodies are dropped.
 - **MOB-02** closed in `P2-T09` (ADR-037): queued writes live in SecureStore with minimum fields,
   a chunked index, a 100-entry cap and purge on sign-out/expiry; time batches carry a client UUIDv7
-  and an `Idempotency-Key`. **MOB-04** stays open for `P2-T10` (deep-link authorisation, ADR-036).
+  and an `Idempotency-Key`.
+
+## 5a. Follow-up — `P2-T10` (2026-12-09)
+
+- **MOB-04** closed: `lib/links.ts` (ADR-036) resolves ids only, fails closed on anything that is not
+  a UUID, and the target screens are authorised by the API. Unit tests cover traversal, foreign hosts
+  and `javascript:` inputs; live chat/push checks pass (`scripts/chat-smoke.mjs`, 23 assertions).
+- Push tokens now have a server-side consumer (ADR-039). Tokens stay bearer secrets: the registry
+  never echoes them, `push_delivery` does not log them, and FCM's `UNREGISTERED` answer removes the
+  row. Push is off unless `PUSH_ENABLED=true` and a service account is configured.
+- Expo Go cannot receive remote pushes (Expo removed that support in SDK 53+), so on-device delivery
+  is verified at `P2-T13` with a dev build. The notification handler, tap routing and local
+  notification path are covered by unit tests and the manual checklist.
 - Device-only steps (Keychain/Keystore, Face ID/fingerprint, Expo Go) remain a manual checklist in
   `services/neatsprint-mobile/README.md`; rerun them at `P2-T21`.
 - Android API 36 emulator evidence: live sign-in, Home/My work/detail/Profile, force-stop → unlock
@@ -174,7 +197,7 @@ The web already supports revoke-all; verify a revoked refresh token cannot unloc
 
 - WebSocket review: **complete**; three fixes verified live and the residual risks above are
   accepted with named compensating controls or ops actions.
-- Mobile storage review: **contract complete**; `MOB-02` closed in `P2-T09` and `MOB-04` remains a
-  release gate for `P2-T10`; `MOB-01`/`MOB-03`/`MOB-07`/`MOB-08` closed in `P2-T08`. Re-run this
-  section with runtime evidence at the `P2-T21` acceptance pass.
+- Mobile storage review: **contract complete**; `MOB-04` closed in `P2-T10` (deep-link
+  authorisation) and `MOB-01`/`MOB-02`/`MOB-03`/`MOB-07`/`MOB-08` closed in `P2-T08`/`P2-T09`.
+  Re-run this section with runtime evidence at the `P2-T21` acceptance pass.
 - Public cloud launch remains blocked on legal, not on this review.

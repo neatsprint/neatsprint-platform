@@ -784,8 +784,10 @@ Rules: read-first; status update and manual time are the only writes; chat is fu
 screenshot review on mobile in P2 (desktop only) to avoid confusing the privacy story.
 The API/storage/offline contract is [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md).
 `P2-T08` ships Sign in, Home, My work, item detail and Profile with the §2.2 tokens; `P2-T09` adds
-status moves, the Log time modal, the offline banner and the Profile queue panel. Timer remote,
-Notifications and Chat arrive with `P2-T10`/`P2-T11`.
+status moves, the Log time modal, the offline banner and the Profile queue panel; `P2-T10` adds the
+**Chat** tab (channel rail with unread badges and a live/offline pill), the thread (history paging,
+composer, own-message tint, "Message deleted" tombstones, mark read), **Notifications** with a Home
+bell badge and "Mark all read", and push/deep-link routing. Timer remote arrives with `P2-T11`.
 
 ---
 

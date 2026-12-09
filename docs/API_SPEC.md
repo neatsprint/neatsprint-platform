@@ -268,8 +268,15 @@ push is governed by mobile device enrollment.
 `POST /iam/me/push-tokens` body `{ "token": "…", "provider": "FCM" | "APNS" | "WEB",
 "platform": "ANDROID" | "IOS" | "WEB", "device_name": "…" }` registers or refreshes a destination
 (re-registration updates `last_seen_at`). `GET` lists provider/platform/device/last-seen but never
-returns the bearer token. `DELETE` removes one of the caller's tokens. Provider sends (FCM/APNs)
-arrive with the mobile clients; the registry is the address book they use.
+returns the bearer token. `DELETE` removes one of the caller's tokens.
+
+From `P2-T10` the registry has a consumer (ADR-039): the IAM event consumer sends `item.assigned`
+to a user's `FCM` tokens with FCM HTTP v1, carrying `data: { type, link }` so a tap can deep link.
+Delivery is disabled unless `PUSH_ENABLED=true` and `FCM_SERVICE_ACCOUNT_JSON` are configured; a
+token FCM reports `UNREGISTERED` is deleted. APNs rows are stored but not sent until the iOS build
+(`P2-T13`). Assignment notification links are
+`/projects/{project_id}/backlog?item={item_id}`; the `item` parameter is additive and the web
+ignores it.
 
 #### 2.2.2 Public API keys and outbound webhooks — *ADR-029*
 

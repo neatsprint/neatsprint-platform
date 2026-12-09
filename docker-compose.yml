@@ -168,6 +168,9 @@ services:
       SMTP_FROM: "NeatSprint <no-reply@neatsprint.local>"
       EMAIL_ENABLED: "true"
       WEB_BASE_URL: http://localhost:${WEB_PORT:-3000}
+      # FCM push delivery (P2-T10). Disabled until a Firebase service account is supplied.
+      PUSH_ENABLED: ${PUSH_ENABLED:-false}
+      FCM_SERVICE_ACCOUNT_JSON: ${FCM_SERVICE_ACCOUNT_JSON:-}
     ports:
       - "${IAM_PORT:-8001}:8000"
     volumes:

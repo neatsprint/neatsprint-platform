@@ -302,6 +302,13 @@ Defined when P2/P3 start. Baseline cases already reserved:
     retryable/failed split. Emulator evidence: with the gateway stopped, a status change and a 30 m
     entry queued; the queue survived force-stop and flushed after sign-in, with server rows showing
     `source=MANUAL` and client UUIDv7s.
+  - `P2-T10` closed **TC-MOB-010** (push deep link) and the **MOB-04** deep-link gate: 70 unit tests
+    cover socket reconnect/re-subscribe, message cache merge/edit/tombstone, link parsing
+    (traversal, foreign host, `javascript:`, non-UUID all rejected), device-token mapping and push
+    payload routing; `scripts/chat-smoke.mjs` verifies 23 live assertions (ticket, subscribe,
+    fan-out, idempotent resend, delete fan-out, ping, push registry, notifications) and a live
+    assignment produced a `?item=<uuid>` notification link with `push_delivery_skipped`. On-device
+    push delivery is rerun on a dev build at `P2-T13` because Expo Go cannot receive remote pushes.
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
 

@@ -885,6 +885,33 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   `P2-T24` lands, mobile sign-in remains email/password + TOTP and this limitation is documented
   in `MOBILE_GUIDE.md`.
 
+## ADR-039 - Push delivery is direct FCM from IAM, disabled without a service account
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `P2-T10` completes the push path that `P2-T07` left as registry-only. `API_SPEC.md`,
+  `DATA_MODEL.md` and `ARCHITECTURE.md` already specify provider tokens (`FCM`/`APNS`) and IAM as
+  the delivery owner (ADR-027), and `SECURITY.md` treats provider tokens as bearer secrets. Expo Go
+  cannot receive remote pushes sent from our own Firebase project (Expo removed remote push from
+  Expo Go in SDK 53+), so delivery can only be exercised on a development build; Expo's own push
+  service would work in Expo Go but adds a data subprocessor the architecture does not need.
+- **Decision**:
+  - Deliver from the IAM event consumer with the **FCM HTTP v1** API, authenticated by a Firebase
+    service-account JSON (`FCM_SERVICE_ACCOUNT_JSON`) and guarded by `PUSH_ENABLED` (default off),
+    mirroring how email is optional (`EMAIL_ENABLED`).
+  - The payload carries `notification` (title/body) and `data` (`type`, `link`) so a tap can deep
+    link. Assignment notification links gain `?item=<id>`; the web ignores the extra parameter and
+    the mobile router opens the item.
+  - Tokens are never logged. An FCM `UNREGISTERED`/404 answer deletes the stale registry row.
+  - APNs is stored by the registry but not sent yet; iOS delivery is added with the iOS release
+    build in `P2-T13`, when the APNs key exists.
+  - No Expo push service and no new subprocessor. The Firebase project is owner-provisioned and
+    free; without it push is skipped with `push_delivery_skipped` and nothing else changes.
+- **Consequences**: The code path, token lifecycle and deep-link routing are testable now (unit
+  tests plus live registry checks); real on-device delivery is verified in `P2-T13` with a dev
+  build, and `P2-T21` reruns it. Because the sender lives in IAM, moving notifications to a
+  dedicated service later (ADR-027 trigger) moves this module with them.
+
 ---
 
 ## Decision Log Summary
@@ -929,6 +956,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 036 | Mobile deep links use the `neatsprint://` scheme and are API-authorised | Accepted | Phase 2 |
 | 037 | Mobile offline writes use SecureStore, not a SQLCipher database | Accepted | Phase 2 |
 | 038 | Mobile Google sign-in (`P2-T24`) ships after release signing, before store submission | Accepted | Phase 2 |
+| 039 | Push delivery is direct FCM from IAM, disabled without a service account | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -951,6 +979,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-09 | ADR-034 added and accepted: the chat WebSocket upgrade is authenticated by its single-use ticket and no longer IP-rate-limited; ticket minting stays per-user limited (P2-T15) |
 | 2026-12-09 | ADR-035/036/037 added and accepted: mobile stays refresh-token-only with no device key, `neatsprint://` deep links carry ids only and are API-authorised, offline writes queue in SecureStore with an `Idempotency-Key` (P2-T08/P2-T09) |
 | 2026-12-09 | ADR-038 added and accepted: mobile Google sign-in is scheduled as `P2-T24`, after `P2-T13` release signing and before `P2-T20` store submission; it reuses `/auth/social/google`, and the owner-provisioned Google OAuth clients are the blocking dependency |
+| 2026-12-09 | ADR-039 added and accepted: mobile push delivers directly through FCM HTTP v1 from the IAM event consumer, disabled without `PUSH_ENABLED` + a service account; Expo push service avoided, APNs deferred to `P2-T13` (`P2-T10`) |
 
 ---
 

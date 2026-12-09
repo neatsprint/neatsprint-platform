@@ -246,6 +246,7 @@ upload, store-lock and monitoring-stop defects.)*
 - [x] WebSocket auth + mobile storage security review (`P2-T19`, `SECURITY_REVIEW_P2.md`)
 - [x] Mobile client: Expo scaffold, auth + biometrics, assigned list, item detail (`P2-T08`)
 - [x] Mobile writes: status changes, manual time, encrypted offline queue (`P2-T09`)
+- [x] Mobile chat, in-app notifications, push registry consumer and deep links (`P2-T10`, ADR-039)
 - [ ] Mobile Google sign-in: "Continue with Google" via the existing `/auth/social/google`
   (`P2-T24`, ADR-038) - after `P2-T13` release signing and before store submission; blocked on
   owner-provisioned Google OAuth clients

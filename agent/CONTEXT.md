@@ -10,7 +10,7 @@
 - Delivered in Phase 2: `P2-T23` admin user maintenance, `P2-T07` notifications, `P2-T08` mobile
   foundation, `P2-T09` mobile writes + offline queue, `P2-T12` GitHub, `P2-T14` public API keys and
   webhooks, `P2-T01…T06` chat + daily scrum, `P2-T15` fan-out load test, `P2-T16` moderation,
-  `P2-T17` notification preferences, `P2-T18` guides, `P2-T19` security review (**17/23**).
+  `P2-T17` notification preferences, `P2-T18` guides, `P2-T19` security review (**18/23**).
 - Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 
@@ -18,9 +18,9 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `10dd629` | P2 mobile writes + CI contract/E2E fixes |
-| mobile | `98769fb` | Expo client: auth, biometrics, my day, writes + encrypted queue |
-| iam | `d145292` | API keys/webhooks, chat permissions, notification prefs |
+| platform | `PENDING` | P2-T10 chat/push/deep links |
+| mobile | `279124d` | Expo client: auth, biometrics, my day, writes + encrypted queue, chat, push, deep links |
+| iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `167e2da` | idle review + approved-note lock |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
 | chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
@@ -55,12 +55,12 @@
   `agent/conversation.md`, commit and push the service(s), then bump the platform submodule pin.
 - Ask before scope/cost/vendor changes (new repos, paid services, credentials).
 
-## Next: continue Phase 2 (17/23 delivered)
+## Next: continue Phase 2 (18/23 delivered)
 
 Delivered: `P2-T23`, `P2-T07`, `P2-T08` (mobile foundation), `P2-T09` (writes + offline queue),
 `P2-T12`, `P2-T14`, `P2-T01…T06` (chat + daily scrum), `P2-T15` (fan-out), `P2-T16` (moderation),
-`P2-T17` (preferences), `P2-T18` (guides), `P2-T19` (security review). Remaining:
-- Mobile `P2-T10`: chat, push sends and deep-link routing (MOB-04); remote timer stop (`P2-T11`).
+`P2-T17` (preferences), `P2-T18` (guides), `P2-T19` (security review), `P2-T10` (mobile chat/\npush/deep links). Remaining:
+- Mobile `P2-T11`: remote timer stop.
 - Release pipelines (`P2-T13`), mobile Google sign-in (`P2-T24`, ADR-038) and store submissions
   (`P2-T20`) last; `P2-T24` needs owner-provisioned Google OAuth clients.
 - Acceptance (`P2-T21`) and retro (`P2-T22`) close the phase.

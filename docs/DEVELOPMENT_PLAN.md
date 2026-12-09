@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 23 | 17 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
+| P2 Collaboration | 23 | 18 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -967,7 +967,24 @@ Kept here so the design does not accidentally preclude it.
   queued behind the banner, and after force-stop → relaunch → gateway restart → sign-in the queue
   flushed automatically (AUTH-1 In progress, 1h 15m logged). Test rows were removed and statuses
   restored afterwards.
-- [ ] **P2-T10** Mobile: chat, push notifications, deep links.
+- [x] **P2-T10** Mobile: chat, push notifications, deep links.
+  **Done 2026-12-09** (mobile `279124d`, IAM `299b0ce`, ADR-039): a **Chat** tab (channel rail with unread counts
+  and a live connection pill) and a thread screen with history paging, composer, own-message tint,
+  "Message deleted" tombstones, mark-read and typing pings. Live updates use the ticket WebSocket
+  (`POST /chat/tickets`, client `MOBILE`) with exponential backoff + jitter, re-subscribe after a
+  reconnect, and 250 ms–30 s retry bounds. A **Notifications** screen (list, unread state, mark all
+  read) is reachable from the Home bell. Push registers the OS **device token** (`FCM`/`APNS`) with
+  `/iam/me/push-tokens` after sign-in and deletes the row on sign-out; IAM gains an FCM HTTP v1
+  sender for `item.assigned` (disabled unless `PUSH_ENABLED` + `FCM_SERVICE_ACCOUNT_JSON`), which
+  deletes tokens FCM reports `UNREGISTERED` and carries `?item=<id>` in the notification link.
+  Deep links (`neatsprint://item|channel|notifications`, web backlog links with `?item=`) resolve
+  ids only and fail closed (closes `MOB-04`). Verified with 70 unit tests (socket backoff/
+  re-subscribe, cache merge, link parsing incl. traversal/foreign-host, token mapping, FCM message
+  building, token cache), clean `tsc`/eslint, an Android bundle export, 23 live assertions
+  (`scripts/chat-smoke.mjs`: ticket, subscribe, fan-out, idempotency, delete fan-out, ping, push
+  registry, notifications) and a live assignment that produced a `?item=` link with
+  `push_delivery_skipped reason=disabled`. Real device delivery needs a dev build (Expo Go cannot
+  receive remote pushes) and is re-verified in `P2-T13`.
 - [ ] **P2-T11** Remote timer stop from mobile.
 - [x] **P2-T12** GitHub App: link commits/PRs to item keys, status sync.
   **Done 2026-12-08** (ADR-028: repository webhooks instead of a GitHub App): task `f1d6cc7` adds
