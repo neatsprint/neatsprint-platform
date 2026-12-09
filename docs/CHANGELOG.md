@@ -534,6 +534,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-09 - **Unreleased**: platform CI drift. The published IAM OpenAPI contract was last
+  generated before the Phase 2 IAM work, so `platform-ci` failed on `openapi/iam.yaml`. It is
+  regenerated from `app.openapi()` (58 public paths, including MFA, API keys, webhooks, notification
+  preferences and push tokens); no hand edits. The GitHub repository E2E test also asserted the
+  repository name page-wide, which became ambiguous once the success toast showed the same text; the
+  assertion and removal check are now scoped to the linked-repository row. Contracts `de22d5d`, web
+  `938aa54`.
 - 2026-12-07 - **Unreleased**: two defects found by the `IMP-T21` live-stack checks. (1) The
   idle-review migration tried to add a foreign key from `idle_segments.entry_id` to
   `time_entries(id)`, but `time_entries` is RANGE-partitioned and its key is

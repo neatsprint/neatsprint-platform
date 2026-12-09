@@ -24,7 +24,8 @@
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
 | chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
 | desktop | `47fbba9` | idle segments v4; NS tile icons |
-| web | `01cd149` | Chat, prefs, NS tile icon + lockup, scrum UI |
+| web | `938aa54` | Chat, prefs, NS tile icon + lockup, scrum UI; GitHub E2E selector |
+| contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
 ## Decisions to respect
