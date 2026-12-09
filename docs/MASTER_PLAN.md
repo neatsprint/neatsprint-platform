@@ -248,6 +248,8 @@ upload, store-lock and monitoring-stop defects.)*
 - [x] Mobile writes: status changes, manual time, encrypted offline queue (`P2-T09`)
 - [x] Mobile chat, in-app notifications, push registry consumer and deep links (`P2-T10`, ADR-039)
 - [x] Remote timer stop from the phone via a `STOP_TIMER` device command (`P2-T11`, ADR-040)
+- [x] Mobile release pipelines: EAS build/submit profiles, version check, Maestro smoke and store
+  metadata in the repo (`P2-T13`, ADR-041); signed builds wait for owner accounts
 - [ ] Mobile Google sign-in: "Continue with Google" via the existing `/auth/social/google`
   (`P2-T24`, ADR-038) - after `P2-T13` release signing and before store submission; blocked on
   owner-provisioned Google OAuth clients

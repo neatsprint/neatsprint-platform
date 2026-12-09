@@ -29,7 +29,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M3 Time, Monitoring & Desktop | 42 | 42 | 42 done · complete (gate evidence met 2026-11-30) |
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
-| P2 Collaboration | 23 | 19 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
+| P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 0 | Deferred |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
@@ -986,7 +986,7 @@ Kept here so the design does not accidentally preclude it.
   `push_delivery_skipped reason=disabled`. Real device delivery needs a dev build (Expo Go cannot
   receive remote pushes) and is re-verified in `P2-T13`.
 - [x] **P2-T11** Remote timer stop from mobile.
-  **Done 2026-12-09** (mobile `pending`, worklog `pending`, monitoring `pending`, desktop `pending`,
+  **Done 2026-12-09** (mobile `7378955`, worklog `0f7e801`, monitoring `8c10149`, desktop `f0ae59a`,
   ADR-040): `POST /work/timer/stop-remote` checks the caller owns the open session and queues a
   `STOP_TIMER` device command for the owning agent (Monitoring internal API, deduped while pending),
   answering `202`. The agent stops on its next 20-second poll through the normal stop path, so the
@@ -1009,7 +1009,24 @@ Kept here so the design does not accidentally preclude it.
   tab. Verified with 20 live assertions (map/duplicate 409, PR open→merged, auto-DONE, commit link,
   invalid signature 401, ignored event, remove) and two Playwright journeys. The GitHub App
   installation flow and installation tokens remain the deferred follow-up.
-- [ ] **P2-T13** E2E + app store release pipelines.
+- [x] **P2-T13** E2E + app store release pipelines.
+  **Done 2026-12-09** (mobile `b3dc9f5`, ADR-041): `eas.json` adds a **preview** profile (internal
+  APK for device testing, including the push verification) and a **production** profile (AAB,
+  auto-incremented versions, EAS-managed keystore) plus a production submit profile.
+  `scripts/check-versions.mjs` (`npm run version:check`) pins the marketing version and the
+  identifiers Google/Apple bind OAuth clients to; `RELEASE_STRICT=1` also requires the EAS project
+  id, so a release cannot run before `eas init`. `.github/workflows/release.yml` is a manual
+  dispatch (profile/platform/submit) that fails fast without `EXPO_TOKEN`, checks versions in strict
+  mode, builds with `eas build --non-interactive` and submits only for a production build when
+  asked. `maestro/smoke.yaml` covers sign-in → Home → My work → Chat → Notifications → sign-out
+  against a preview build. Store listing, data-safety, App Privacy and review notes live in
+  `services/neatsprint-mobile/store/` with account/legal placeholders called out; new
+  `docs/RELEASE_PIPELINES.md` documents versioning, profiles, secrets, the submission checklist, the
+  E2E matrix and rollback.
+  Verified with `version:check` (identity checks pass; EAS project id reports TODO), JSON/YAML
+  parsing of `eas.json`, the release workflow and the Maestro flow, `tsc`/eslint, 76 unit tests, an
+  Android bundle export, and mobile CI now running `version:check`. Signed builds, submission and the
+  on-device Maestro run need the Expo/Apple/Google accounts and land at `P2-T20`/`P2-T21`.
 - [x] **P2-T14** Public API keys + webhooks for tenants.
   **Done 2026-12-08** (ADR-029): IAM `api_keys` (SHA-256 hash only) with `GET`/`POST`/revoke under
   `core:apikey:manage`, and the public `POST /auth/api-key/exchange` returning a 15-minute token

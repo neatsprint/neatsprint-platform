@@ -85,6 +85,16 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-09 - **Unreleased**: mobile release pipelines (`P2-T13`, ADR-041). `eas.json` defines a
+  **preview** profile (internal APK for device testing and push verification) and a **production**
+  profile (AAB, EAS-managed keystore, auto-incremented versions). `npm run version:check` pins the
+  marketing version and the identifiers OAuth clients bind to, and `RELEASE_STRICT=1` also requires
+  the EAS project id. A manual `release` workflow builds and optionally submits through EAS and fails
+  with a clear message when `EXPO_TOKEN` is absent. `maestro/smoke.yaml` is the mobile E2E smoke, and
+  `services/neatsprint-mobile/store/` holds the Play/App Store copy, data-safety, app privacy and
+  review notes. `docs/RELEASE_PIPELINES.md` documents the whole path. Verified with version checks,
+  YAML/JSON parsing, 76 tests, `tsc`/eslint and an Android bundle export; signed builds wait for the
+  Expo/Apple/Google accounts at `P2-T20`.
 - 2026-12-09 - **Unreleased**: remote timer stop from the phone (`P2-T11`, ADR-040). Home shows a
   **Timer running** card with elapsed time, where it runs (desktop, web, paused) and **Stop timer**.
   The phone never writes the entry: `POST /work/timer/stop-remote` queues a `STOP_TIMER` device

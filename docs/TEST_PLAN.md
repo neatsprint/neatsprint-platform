@@ -317,6 +317,12 @@ Defined when P2/P3 start. Baseline cases already reserved:
     tap, the session still `RUNNING` until the agent acts, `409 no_device` for a web timer and `404`
     with nothing running. Applying the command in a signed-in agent is on the `P2-T21` device
     checklist.
+  - `P2-T13` added the release gate: `version:check` (marketing version plus the slug, scheme,
+    package and bundle id that OAuth clients bind to), parsed EAS profiles (preview APK, production
+    AAB), a manual release workflow that fails fast without `EXPO_TOKEN`, store copy/privacy answers
+    in `services/neatsprint-mobile/store/`, and `maestro/smoke.yaml` (sign-in → Home → My work →
+    Chat → Notifications → sign-out). Signed builds and the on-device Maestro run happen with the
+    owner accounts at `P2-T20`/`P2-T21`.
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
 

@@ -27,6 +27,7 @@ repository root is the original input architecture and is kept as read-only refe
 | Use chat or the daily scrum | [`CHAT_GUIDE.md`](CHAT_GUIDE.md) |
 | Connect GitHub, API keys or webhooks | [`INTEGRATIONS_GUIDE.md`](INTEGRATIONS_GUIDE.md) |
 | Plan or review the mobile client | [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md) |
+| Build or release the mobile app | [`RELEASE_PIPELINES.md`](RELEASE_PIPELINES.md) |
 | Contribute code | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Understand the AI-agent process | [`../AGENTS.md`](../AGENTS.md) |
 
@@ -62,7 +63,8 @@ repository root is the original input architecture and is kept as read-only refe
 | [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md) | WebSocket auth + mobile storage review, risk acceptance and mobile gates | OpenCade | Completed P2 |
 | [`CHAT_GUIDE.md`](CHAT_GUIDE.md) | End-user/admin chat guide: channels, presence, scrum, moderation, limits | OpenCade | Completed P2 |
 | [`INTEGRATIONS_GUIDE.md`](INTEGRATIONS_GUIDE.md) | GitHub linking, API keys, outbound webhooks, troubleshooting | OpenCade | Completed P2 |
-| [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md) | Mobile scope, auth/storage, API contract, offline, push | OpenCade | Contract (P2-T08…T11) |
+| [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md) | Mobile scope, auth/storage, API contract, offline, push | OpenCade | Shipped (P2-T08-T11) |
+| [`RELEASE_PIPELINES.md`](RELEASE_PIPELINES.md) | Mobile EAS profiles, versioning, secrets, submission checklist, E2E matrix, rollback | OpenCade | Configured (P2-T13); accounts at P2-T20 |
 | [`DATABASE_REVIEW.md`](DATABASE_REVIEW.md) | Index review and partition maintenance job | OpenCade | Completed M5 |
 | [`BACKUP_REHEARSAL.md`](BACKUP_REHEARSAL.md) | PostgreSQL dump/restore drill and RPO/RTO evidence | OpenCade | Completed M5 |
 | [`CHAOS_TEST.md`](CHAOS_TEST.md) | Service-outage and gateway recovery test | OpenCade | Completed M5 |

@@ -939,6 +939,33 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   expire the command and offer a "force stop" that closes the session server-side with an explicit
   `STOPPED_REMOTELY` marker.
 
+## ADR-041 - Mobile releases build with EAS; credentials and stores stay owner-provisioned
+
+- **Status**: Accepted (2026-12-09)
+- **Date**: 2026-12-09
+- **Context**: `P2-T13` needs signed Android and iOS artifacts, an E2E gate and a repeatable release
+  path. The team has Windows hosts and no Mac, so local iOS signing is not available. The app is
+  Expo-based and `P2-T24` needs the release signing SHA-1, which only exists once a keystore does.
+  Apple's developer programme and the Play Console are paid accounts the owner must hold.
+- **Decision**:
+  - Build with **EAS Build** (`preview` internal APK, `production` store binary) and submit with
+    **EAS Submit** at `P2-T20`. EAS manages the Android keystore and build numbers
+    (`appVersionSource: remote`, `autoIncrement` in production).
+  - The pipeline is a manual `workflow_dispatch` in the mobile repo, gated on an `EXPO_TOKEN`
+    secret; it fails with a clear message instead of silently skipping. No signing material is
+    committed, and no credentials live in the repository.
+  - `npm run version:check` pins the marketing version and the identifiers Google/Apple bind OAuth
+    clients to; `RELEASE_STRICT=1` also requires the EAS project id.
+  - Store listing, data-safety and privacy answers live in `services/neatsprint-mobile/store/` so
+    submissions are reviewed in git. No public URL is invented; legal placeholders stay explicit.
+  - Mobile E2E is Maestro (`maestro/smoke.yaml`) against a preview build, run as a release gate and
+    at `P2-T21`; it is not a CI job yet because a hosted emulator plus Maestro is slow and adds a
+    runner dependency before the first store build.
+- **Consequences**: Releases do not depend on a Mac, and the keystore exists before the Google
+  sign-in task. The build path depends on Expo's service; the project remains a standard React
+  Native app, so leaving EAS later means recreating the keystore and CI steps. Store accounts and
+  legal URLs remain explicit blockers for `P2-T20`, not hidden assumptions.
+
 ---
 
 ## Decision Log Summary
@@ -985,6 +1012,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 038 | Mobile Google sign-in (`P2-T24`) ships after release signing, before store submission | Accepted | Phase 2 |
 | 039 | Push delivery is direct FCM from IAM, disabled without a service account | Accepted | Phase 2 |
 | 040 | Remote timer stop queues a `STOP_TIMER` device command instead of writing the entry | Accepted | Phase 2 |
+| 041 | Mobile releases build with EAS; credentials and stores stay owner-provisioned | Accepted | Phase 2 |
 
 ## Change Log
 
@@ -1009,6 +1037,7 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 | 2026-12-09 | ADR-038 added and accepted: mobile Google sign-in is scheduled as `P2-T24`, after `P2-T13` release signing and before `P2-T20` store submission; it reuses `/auth/social/google`, and the owner-provisioned Google OAuth clients are the blocking dependency |
 | 2026-12-09 | ADR-039 added and accepted: mobile push delivers directly through FCM HTTP v1 from the IAM event consumer, disabled without `PUSH_ENABLED` + a service account; Expo push service avoided, APNs deferred to `P2-T13` (`P2-T10`) |
 | 2026-12-09 | ADR-040 added and accepted: the phone stops a desktop timer by queueing a `STOP_TIMER` device command, so the agent writes the entry with its idle segments; web-started timers fall back to `/work/stop` (`P2-T11`) |
+| 2026-12-09 | ADR-041 added and accepted: mobile builds and submission use EAS (preview APK, production store binary, EAS-managed keystore/versions); the release workflow is manual and gated on `EXPO_TOKEN`; store metadata lives in the repo, accounts and legal URLs stay owner blockers (`P2-T13`) |
 
 ---
 

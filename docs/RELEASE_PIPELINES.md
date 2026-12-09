@@ -1,0 +1,98 @@
+# Release Pipelines (`P2-T13`)
+
+How each client is built and released. Service images are covered by `DEVOPS.md` §2.4; this page
+covers the **mobile app** and the end-to-end checks that gate a release.
+
+> **Status**: pipelines are configured and validated in CI. Signed builds, store submission and
+> public URLs stay blocked until the owner provisions an Expo account, the Play Console ($25) and
+> the Apple Developer Program ($99/yr) and legal publishes the policy pages (`P2-T20`).
+
+## 1. Versioning
+
+| Field | Owner | Rule |
+| :--- | :--- | :--- |
+| `version` (marketing) | `package.json` + `app.json` | Semver; the two files must match (`npm run version:check`) |
+| Android `versionCode` | EAS (`appVersionSource: remote`) | `autoIncrement` in the production profile |
+| iOS `buildNumber` | EAS | Same |
+
+`npm run version:check` also pins the identifiers a release cannot change silently: slug
+(`neatsprint`), scheme (`neatsprint`), Android package and iOS bundle id
+(`com.neatsprint.app`). `RELEASE_STRICT=1` additionally requires the EAS project id, so a release
+build cannot run before `eas init`.
+
+## 2. EAS profiles (`services/neatsprint-mobile/eas.json`)
+
+| Profile | Use | Output |
+| :--- | :--- | :--- |
+| `preview` | Device testing, push verification, QA | Internal APK (Android), ad-hoc iOS |
+| `production` | Store binaries | AAB (Android), App Store build, versions auto-incremented |
+
+There is no OTA update channel in Phase 2: every change ships through a store build, which keeps
+the privacy review honest (no silent code swaps).
+
+## 3. One-time owner setup
+
+1. Create an Expo account and run `npx eas-cli login`, then `npx eas-cli init` inside
+   `services/neatsprint-mobile`. This writes `extra.eas.projectId` into `app.json`; commit it.
+2. Create an Expo **access token** (build + submit scope) and store it as the `EXPO_TOKEN` secret in
+   `neatsprint/neatsprint-mobile` (and in the platform repo if a release is triggered there).
+3. EAS generates and holds the Android keystore on the first production build. Read the release
+   **SHA-1** with `npx eas-cli credentials` — `P2-T24` binds the Google Android OAuth client to it.
+4. Apple: add the App Store Connect API key to EAS when the developer account exists.
+
+## 4. Build a preview (also the build where push is verified)
+
+```bash
+cd services/neatsprint-mobile
+npx eas-cli build --profile preview --platform android
+```
+
+The APK is installed on the test device; this is the build used to verify FCM push delivery, since
+Expo Go cannot receive remote pushes (ADR-039).
+
+## 5. Release workflow (`.github/workflows/release.yml`)
+
+Manual `workflow_dispatch` with three inputs: profile (`preview`/`production`), platform
+(`android`/`ios`/`all`) and `submit`. It fails fast with a clear message when `EXPO_TOKEN` is absent,
+runs `version:check` in strict mode, builds with `eas build --non-interactive`, and only submits when
+`submit` is true **and** the profile is `production`.
+
+## 6. Submission checklist (`P2-T20`)
+
+- [ ] Expo account, `EXPO_TOKEN`, EAS project id committed.
+- [ ] Play Console account; app created; data-safety answers from `store/android/`.
+- [ ] Apple Developer Program; app record; privacy answers from `store/ios/`.
+- [ ] Legal: privacy policy, terms and support URLs published and pasted into both listings.
+- [ ] Graphics: icon, feature graphic, phone/tablet screenshots from the branded assets.
+- [ ] Demo account confirmed (seeded owner) and written into the review notes.
+- [ ] Production build green on both platforms; versions incremented by EAS.
+- [ ] Internal track first, then staged rollout; halt rollout on a block-level defect.
+
+## 7. End-to-end checks
+
+| Client | Check | Where |
+| :--- | :--- | :--- |
+| Web | Playwright critical journeys (auth, board, chat, admin, GitHub) | `e2e` workflow |
+| Mobile | Unit tests + Android bundle export | mobile `ci` workflow |
+| Mobile | Maestro smoke: sign in → Home → My work → Chat → Notifications → sign out | `maestro/smoke.yaml` |
+| Mobile | Device checklist: biometrics, offline queue, push tap, remote timer stop | `services/neatsprint-mobile/README.md` |
+| Desktop | Manual/UAT checklist incl. remote suspend/wipe and phone-initiated stop | `docs/UAT.md`, `DESKTOP_AGENT_DEBUG.md` |
+| Services | Contract drift, compose config, secret scan, submodule pins | `platform-ci` |
+
+Maestro runs on an emulator or USB device against a preview build:
+
+```bash
+maestro test -e DEMO_EMAIL=owner@acme-labs.com -e DEMO_PASSWORD='NeatSprint!2026' maestro/smoke.yaml
+```
+
+It is not wired into CI yet: a hosted Android emulator plus Maestro adds roughly ten minutes and a
+new runner image, which is not worth it before the first store build. Run it as the release gate
+and rerun it at `P2-T21`.
+
+## 8. Rollback
+
+- **Store**: halt the staged rollout; the previous version stays available. No OTA channel exists,
+  so there is no silent rollback path.
+- **Backend**: roll forward with a new image; migrations are forward-only (`DEVOPS.md`).
+- **Kill switches**: push delivery can be disabled by setting `PUSH_ENABLED=false` and restarting
+  IAM; the gateway can stop routing a path if a client misbehaves.
