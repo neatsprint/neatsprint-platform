@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | EAS preview build + release SHA-1 |
+| platform | `d6b1714` | EAS preview build + release SHA-1 |
 | mobile | `4f754ac` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, project id |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `0f7e801` | idle review; remote timer stop endpoint |

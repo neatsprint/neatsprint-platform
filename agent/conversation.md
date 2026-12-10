@@ -3224,3 +3224,29 @@ prepare the store graphics or the Google Cloud walkthrough next.
 
 - OpenCade
 
+
+# AI Message: 20261210093857
+
+## EAS preview build verified; release SHA-1 recorded; APK install blocked by MIUI
+
+- **Build**: `eas build:list` shows one FINISHED Android **preview** build (`ac0a8dc7`, app `0.1.0`,
+  build `1`, commit `b3dc9f5`) with an APK artifact (77 MB). Downloaded locally.
+- **Project identity committed** (mobile `4f754ac`): `eas init` wrote `owner: neatsprint`,
+  `extra.eas.projectId: 3219e77e-a9ce-4bdb-9623-fd99e3c96193`, the biometric permissions and the
+  router async-routes flag. `RELEASE_STRICT=1 npm run version:check` now passes with no TODOs.
+- **Release signing fingerprint** (what the Google Android OAuth client needs, `P2-T24`), read from
+  the APK with `apksigner verify --print-certs`:
+  - SHA-1 `DE:B8:CE:82:0D:EA:18:3D:D9:33:FB:56:55:63:C2:96:C6:3B:28:03`
+  - SHA-256 `34:15:ED:30:56:BE:6E:C7:A3:BF:92:74:BF:BA:EF:23:38:2A:FB:DF:F8:4D:9C:FC:77:E3:E8:6F:8D:F1:6C:17`
+  Recorded in `RELEASE_PIPELINES.md` with provenance and the re-derivation command. If Play App
+  Signing is enabled at `P2-T20`, its second SHA-1 must be added too.
+- **Blocked**: `adb install` fails with `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`
+  (MIUI "Install via USB" is off again), and the phone then dropped off USB (`adb devices` empty,
+  no matching PnP device). Nothing was installed; Expo Go remains on the device.
+- **Next**: enable Developer options → **Install via USB** (and USB debugging (Security settings)),
+  reconnect and unlock the phone. Then: install the APK, run the Maestro smoke, verify the timer
+  card and remote stop. FCM push still needs a Firebase `google-services.json` and
+  `PUSH_ENABLED` + service account.
+
+- OpenCade
+
