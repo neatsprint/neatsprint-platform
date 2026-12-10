@@ -575,9 +575,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 - 2026-12-10 - **Unreleased**: the first Android preview build could not reach the local gateway
   ("Cannot reach NeatSprint") because release manifests block cleartext traffic by default. The
-  Expo config is now dynamic (`app.config.js`): the `preview` profile opts into
-  `usesCleartextTraffic` with `EXPO_PUBLIC_ALLOW_HTTP=1`, while production keeps Android's secure
-  default and must use an HTTPS API. Mobile `16f3331`.
+  Expo config is now dynamic (`app.config.js`): the `preview` profile opts into cleartext with
+  `EXPO_PUBLIC_ALLOW_HTTP=1` and the local manifest plugin `plugins/with-cleartext.js` (SDK 58 has
+  no app-config key for `usesCleartextTraffic`), while production keeps Android's secure default and
+  must use an HTTPS API. Mobile `9f8f24c`.
 - 2026-12-09 - **Unreleased**: platform CI drift. The published IAM OpenAPI contract was last
   generated before the Phase 2 IAM work, so `platform-ci` failed on `openapi/iam.yaml`. It is
   regenerated from `app.openapi()` (58 public paths, including MFA, API keys, webhooks, notification

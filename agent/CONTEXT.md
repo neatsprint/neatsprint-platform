@@ -20,7 +20,7 @@
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
 | platform | `PENDING` | Preview build cleartext fix |
-| mobile | `16f3331` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, preview HTTP |
+| mobile | `9f8f24c` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, preview cleartext |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `0f7e801` | idle review; remote timer stop endpoint |
 | monitoring | `8c10149` | devices, captures, privacy; internal STOP_TIMER command |
