@@ -85,6 +85,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-10 - **Unreleased**: P2 acceptance record and a hardware-verified mobile smoke
+  (`P2-T21`). New `docs/P2_ACCEPTANCE.md` maps every P2 requirement to named evidence and keeps a
+  10-row device checklist plus the blocked rows with their unblock conditions. The tabs expose
+  `tabBarButtonTestID` (`tab-home`, `tab-work`, `tab-chat`, `tab-profile`) and sign-out has
+  `testID="sign-out"`, so `maestro/smoke.yaml` can address them by id; the flow also dismisses the
+  keyboard before tapping "Sign in". Mobile `f805c28`, preview build `87324c5c`.
 - 2026-12-09 - **Unreleased**: mobile release pipelines (`P2-T13`, ADR-041). `eas.json` defines a
   **preview** profile (internal APK for device testing and push verification) and a **production**
   profile (AAB, EAS-managed keystore, auto-incremented versions). `npm run version:check` pins the
@@ -573,6 +579,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-10 - **Unreleased**: the mobile smoke flow could not drive the app on a real phone. The
+  keyboard covered "Sign in", so the tap pressed a key; and `text: Home` matched Android's system
+  home button (`com.android.systemui:id/home`), which backgrounded the app mid-flow. Fixed with
+  `hideKeyboard` and test ids on the tabs and the sign-out button; the flow now completes 19/19
+  steps on hardware (mobile `f805c28`).
 - 2026-12-10 - **Unreleased**: the timer stop flow lost track of a real desktop stop. The agent's
   command poll runs every 20 seconds, so acknowledgements take up to ~21 seconds, while the card
   gave up after 20 and then kept showing "Ask again" — including for the next timer, because the

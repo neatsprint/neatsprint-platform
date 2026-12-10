@@ -323,6 +323,13 @@ Defined when P2/P3 start. Baseline cases already reserved:
     in `services/neatsprint-mobile/store/`, and `maestro/smoke.yaml` (sign-in → Home → My work →
     Chat → Notifications → sign-out). Signed builds and the on-device Maestro run happen with the
     owner accounts at `P2-T20`/`P2-T21`.
+  - `P2-T21` closed the deferred device checks and the automated smoke: the manual checklist on the
+    physical phone (biometric unlock, live Home, timer card origin, phone stop acknowledged by a
+    real signed-in agent, second desktop refused, deep links, chat socket "Live", queue and
+    sign-out wipe) and `maestro/smoke.yaml` on a standalone preview build (19/19 steps). Two flow
+    defects were fixed: the IME covered "Sign in", and `text: Home` matched Android's system home
+    button, which backgrounded the app. Evidence in `docs/P2_ACCEPTANCE.md`; real FCM push
+    delivery, store-signed builds and Google sign-in stay blocked on owner accounts.
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
 

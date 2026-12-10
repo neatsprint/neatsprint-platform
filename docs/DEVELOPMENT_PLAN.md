@@ -1099,6 +1099,18 @@ Kept here so the design does not accidentally preclude it.
   controls and recorded in §2 of the review.
 - [ ] **P2-T20** App Store / Play Store submissions.
 - [ ] **P2-T21** P2 acceptance test pass.
+  **Acceptance evidence 2026-12-10** (`docs/P2_ACCEPTANCE.md`, mobile `f805c28`, preview `87324c5c`):
+  requirement matrix for FR-CHT-01…03, FR-NOT-01, FR-MOB-01…05, GitHub linking, API keys/webhooks,
+  admin maintenance and the security review, plus a 10-row device checklist exercised on the
+  physical phone — biometric unlock, live Home, timer card with origin, phone-initiated stop
+  acknowledged by a real signed-in agent (58/96/73 s entries), second desktop refused, deep links,
+  chat socket "Live", queue and sign-out wipe. `maestro/smoke.yaml` now runs green on hardware
+  (19/19 steps: sign in → Home → My work → Chat → Notifications → back → Profile → sign out).
+  Two flow defects were fixed on the way: the IME covered "Sign in", and `text: Home` resolved to
+  Android's system home button (tabs and sign-out now have test ids).
+  Still open, blocked on owner-provisioned accounts: real FCM push delivery (Firebase),
+  store-signed builds and submission (`P2-T20`), mobile Google sign-in (`P2-T24`). They are listed
+  with unblock conditions in §4 of the acceptance file; the pass closes once those rows can run.
 - [ ] **P2-T22** P2 retrospective + P3 kickoff.
 - [x] **P2-T23** Admin user-maintenance UI (ADR-024): invitations list with resend/revoke,
   enable/disable users with session revocation, and a role-assignment editor on

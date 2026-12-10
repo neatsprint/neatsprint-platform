@@ -109,6 +109,22 @@ Maestro runs on an emulator or USB device against a preview build:
 maestro test -e DEMO_EMAIL=owner@acme-labs.com -e DEMO_PASSWORD='NeatSprint!2026' maestro/smoke.yaml
 ```
 
+Prerequisites: Maestro CLI (`brew install maestro` on macOS; on Windows download `maestro.zip` from
+the [releases page](https://github.com/mobile-dev-inc/maestro/releases), unpack it to
+`%USERPROFILE%\.maestro` and add `%USERPROFILE%\.maestro\bin` to `PATH`), a JDK 11+, the phone over
+USB with `adb reverse tcp:8000 tcp:8000`, and the app **not** signed in (the flow starts with
+`clearState: true`). The flow addresses the tabs by test id (`tab-home`, `tab-work`, `tab-chat`,
+`tab-profile`) because the visible "Home" label also matches Android's system home button.
+
+On MIUI/HyperOS the CLI's own `adb install` of its driver is refused with
+`INSTALL_FAILED_USER_RESTRICTED`. It writes the APK to `%TEMP%\maestro-app<id>.apk` before trying;
+push that file and install it from the device shell once, then rerun:
+
+```bash
+adb push "$TEMP/maestro-app*.apk" /data/local/tmp/maestro-driver.apk
+adb shell pm install -r /data/local/tmp/maestro-driver.apk
+```
+
 It is not wired into CI yet: a hosted Android emulator plus Maestro adds roughly ten minutes and a
 new runner image, which is not worth it before the first store build. Run it as the release gate
 and rerun it at `P2-T21`.
