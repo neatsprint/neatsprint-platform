@@ -38,6 +38,26 @@ the privacy review honest (no silent code swaps).
    `neatsprint/neatsprint-mobile` (and in the platform repo if a release is triggered there).
 3. EAS generates and holds the Android keystore on the first production build. Read the release
    **SHA-1** with `npx eas-cli credentials` — `P2-T24` binds the Google Android OAuth client to it.
+
+### Android signing fingerprint (recorded 2026-12-10)
+
+The first EAS preview build (`ac0a8dc7`, app version `0.1.0`, build `1`, commit `b3dc9f5`) is signed
+with the project keystore. Its certificate fingerprint, which the Google Android OAuth client must
+carry (`P2-T24`):
+
+```
+SHA-1:   DE:B8:CE:82:0D:EA:18:3D:D9:33:FB:56:55:63:C2:96:C6:3B:28:03
+SHA-256: 34:15:ED:30:56:BE:6E:C7:A3:BF:92:74:BF:BA:EF:23:38:2A:FB:DF:F8:4D:9C:FC:77:E3:E8:6F:8D:F1:6C:17
+```
+
+Re-derive it from any built APK with the Android build tools:
+
+```bash
+apksigner verify --print-certs path/to/app.apk
+```
+
+If Play App Signing is enabled at `P2-T20`, the Play console shows a **second** (app signing) SHA-1;
+add both to the Google OAuth client, because Play re-signs the uploaded bundle.
 4. Apple: add the App Store Connect API key to EAS when the developer account exists.
 
 ## 4. Build a preview (also the build where push is verified)

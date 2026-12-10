@@ -1107,6 +1107,10 @@ Kept here so the design does not accidentally preclude it.
   Android OAuth client (`com.neatsprint.app` + release SHA-1), iOS OAuth client
   (`com.neatsprint.app`), optional Web client for Expo Go testing. Missing credentials block the
   task; they do not descope it.
+  **Release fingerprint is now available**: the first EAS preview build is signed with the project
+  keystore; `DE:B8:CE:82:0D:EA:18:3D:D9:33:FB:56:55:63:C2:96:C6:3B:28:03` (SHA-1) is recorded in
+  `RELEASE_PIPELINES.md` with the re-derivation command. The remaining blocker is the Google Cloud
+  project and its OAuth clients.
 
 ---
 
