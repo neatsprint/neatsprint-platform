@@ -573,6 +573,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-10 - **Unreleased**: the timer card's stop poll restarted on every 2-second refetch
+  (the effect depended on the session object, whose identity changes each fetch), so the attempt
+  counter never reached 10 and "Your desktop is offline" never appeared after **Stop timer**. The
+  effect now keys on the session id. Found on the first physical-device preview build; mobile
+  `8e8c375`.
 - 2026-12-10 - **Unreleased**: the first Android preview build could not reach the local gateway
   ("Cannot reach NeatSprint") because release manifests block cleartext traffic by default. The
   Expo config is now dynamic (`app.config.js`): the `preview` profile opts into cleartext with

@@ -1025,8 +1025,14 @@ Kept here so the design does not accidentally preclude it.
   E2E matrix and rollback.
   Verified with `version:check` (identity checks pass; EAS project id reports TODO), JSON/YAML
   parsing of `eas.json`, the release workflow and the Maestro flow, `tsc`/eslint, 76 unit tests, an
-  Android bundle export, and mobile CI now running `version:check`. Signed builds, submission and the
-  on-device Maestro run need the Expo/Apple/Google accounts and land at `P2-T20`/`P2-T21`.
+  Android bundle export, and mobile CI now running `version:check`.
+  **2026-12-10 - first signed preview build on the physical phone** (EAS `7e94f07e`, `9f8f24c`):
+  installed as a standalone APK (`com.neatsprint.app`), biometric unlock, live Home data, Chat with
+  the ticket socket showing "Live" and real messages, Notifications, and the Home timer card. Two
+  build-blocking issues were found and fixed: release manifests blocked cleartext to the local
+  gateway (now a preview-only manifest plugin, `plugins/with-cleartext.js`) and the stop poll reset
+  its attempt counter on every refetch (`8e8c375`). Signed store builds, submission and the Maestro
+  run still need the Apple/Google accounts and land at `P2-T20`/`P2-T21`.
 - [x] **P2-T14** Public API keys + webhooks for tenants.
   **Done 2026-12-08** (ADR-029): IAM `api_keys` (SHA-256 hash only) with `GET`/`POST`/revoke under
   `core:apikey:manage`, and the public `POST /auth/api-key/exchange` returning a 15-minute token
