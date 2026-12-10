@@ -3250,3 +3250,60 @@ prepare the store graphics or the Google Cloud walkthrough next.
 
 - OpenCade
 
+
+# AI Message: 20261210143651
+
+## Timer visibility, ownership and the one-desktop rule
+
+### The intended behaviour (confirmed)
+
+- Home shows **only the signed-in user's own open session** from `GET /work/current` (tenant + user,
+  `RUNNING`/`PAUSED` only; a unique index allows one). It shows elapsed time, the item and origin:
+  "On your desktop" when the session has a desktop device id, "On the web app" otherwise,
+  "Paused" when paused. No session, no card.
+- **Stop timer** asks the owning desktop to stop (`STOP_TIMER`, entry keeps idle segments), or
+  stops server-side for web-started timers.
+- **Desktop and mobile must be the same user.** A manager cannot see or stop someone else's timer;
+  this is enforced by the session query, not by the UI.
+
+### Three real defects found while verifying on the phone (now fixed)
+
+1. **Desktop sessions had no `device_id`.** The agent signs with `X-Device-ID` and a `did` token,
+   but `/work/start` only read the request body. Result: the phone said "On the web app" and
+   `stop-remote` answered `409 no_device` — the sync issue you noticed. Start now derives the device
+   from the authenticated device.
+2. **A caller could name any device.** A body device contradicting the signed device is now
+   `422 invalid_device`, the named device must belong to the caller in Monitoring, and Monitoring's
+   internal command endpoint requires the device's own `user_id`.
+3. **A second desktop silently took over.** The agent used to stop `session_exists` and restart.
+   Now another device gets `409 session_on_other_device` and the first timer keeps running; only a
+   same-device retry keeps `session_exists` (crash restart). The agent shows
+   "Timer already running. …" instead of stopping it.
+
+### Commits
+
+| Repo | Commit | PR |
+| :--- | :--- | :--- |
+| worklog | `340b8bb` | #6 - device from principal, ownership check, `session_on_other_device` |
+| monitoring | `a9e1629` | #7 - internal command requires `user_id` |
+| desktop | `caeafa6` | #23 - surface a timer running elsewhere, never stop it |
+| platform | `f56e4b9` | pins + ADR-040 amendment + docs |
+
+### Evidence
+
+- Worklog 45 tests (new `test_start_rules.py`: device derivation, payload mismatch, web timer,
+  cross-device refusal, same-device retry, ownership), 4 monitoring tests, `cargo check`.
+- Live: start on A `201` with the device stored; start on B `409 session_on_other_device` with A
+  still `RUNNING`; retry on A `409 session_exists`; owner claiming a member's device `422
+  invalid_device`; `stop-remote` `202` with exactly one `PENDING STOP_TIMER`. Rows cleaned up.
+- Phone (preview `8e8c375`): biometric unlock, live Home data, Chat with "Live" socket, notifications,
+  timer card, and "Stop sent" with one pending command. Also found and fixed: release cleartext
+  (preview-only manifest plugin) and a stop-poll that reset forever.
+
+### Note
+
+Real desktop↔phone sync still needs the agent running and signed in as the same user; the demo I
+used was a synthetic device, so the card correctly fell back to "your desktop is offline".
+
+- OpenCade
+
