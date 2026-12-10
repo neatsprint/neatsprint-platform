@@ -160,6 +160,9 @@ The phone is read-mostly and can lose connectivity; writes must never double-app
 - Chat is online-only for sending: a failed send keeps the draft and shows an inline error.
 - Remote timer stop semantics when the desktop is offline (queue vs fail) - `P2-T11`.
 - HTTPS universal links after the production domain exists; today only `neatsprint://`.
+- A preview build reaches the dev gateway over `http://localhost:8000` through adb reverse; the
+  `preview` EAS profile opts into cleartext (`EXPO_PUBLIC_ALLOW_HTTP=1`), while production builds
+  keep cleartext off and need an HTTPS `EXPO_PUBLIC_API_URL`.
 - Owner-provisioned accounts: Expo (EAS project id + `EXPO_TOKEN`), Google Play, Apple Developer,
   plus legal policy URLs. Build profiles and the submission checklist are ready in
   [`RELEASE_PIPELINES.md`](RELEASE_PIPELINES.md); signed builds start at `P2-T20`.

@@ -27,8 +27,12 @@ build cannot run before `eas init`.
 | `preview` | Device testing, push verification, QA | Internal APK (Android), ad-hoc iOS |
 | `production` | Store binaries | AAB (Android), App Store build, versions auto-incremented |
 
-There is no OTA update channel in Phase 2: every change ships through a store build, which keeps
-the privacy review honest (no silent code swaps).
+`preview` sets `EXPO_PUBLIC_ALLOW_HTTP=1`. `app.config.js` turns that into
+`android.usesCleartextTraffic: true`, which a local preview build needs to reach the Compose
+gateway over `http://localhost:8000` (adb reverse). **Production builds keep Android's secure
+default (cleartext off) and must point `EXPO_PUBLIC_API_URL` at the HTTPS API.** A release build
+against a plain-HTTP URL fails with "Cannot reach NeatSprint" — that is the platform working as
+intended, not an app defect.
 
 ## 3. One-time owner setup
 
