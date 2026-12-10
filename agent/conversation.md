@@ -3307,3 +3307,65 @@ used was a synthetic device, so the card correctly fell back to "your desktop is
 
 - OpenCade
 
+
+# AI Message: 20261210234935
+
+## P2-T21 - acceptance pass run on hardware
+
+### What was done
+
+- New `docs/P2_ACCEPTANCE.md`: a requirement matrix for every P2 scope item (FR-CHT-01…03,
+  FR-NOT-01, FR-MOB-01…05, GitHub linking, API keys/webhooks, admin maintenance, the security
+  review), a 10-row device checklist, a section for blocked rows and the Maestro record.
+- Installed the Maestro CLI (2.13.0) and ran `maestro/smoke.yaml` against the standalone preview
+  build on the phone: **19/19 steps pass** — launch with cleared state → "Welcome back" →
+  email/password → Home ("Assigned to you", "Logged today") → My work ("All") → Chat ("Team chat",
+  socket "Live") → bell → Notifications → back → Profile ("Security") → scroll → Sign out →
+  "Welcome back". Build `87324c5c`.
+- Fixed two flow defects the hardware run exposed (mobile `f805c28`):
+  1. the keyboard covered "Sign in", so the tap pressed a key instead of the button — the flow now
+     calls `hideKeyboard`;
+  2. `text: Home` resolved to Android's **system** home button
+     (`com.android.systemui:id/home`), which backgrounded the app mid-run — the tabs now expose
+     `tabBarButtonTestID` (`tab-home`, `tab-work`, `tab-chat`, `tab-profile`) and sign-out has
+     `testID="sign-out"`, and the flow addresses them by id.
+- Recorded the MIUI workaround in `RELEASE_PIPELINES.md`: MIUI refuses the CLI's own `adb install`
+  of its driver (`INSTALL_FAILED_USER_RESTRICTED`); pushing the extracted `maestro-app*.apk` and
+  running `pm install -r` on the device works.
+
+### Decisions
+
+- `P2-T21` stays **unticked**. Everything that can run today passes, but three acceptance rows
+  cannot be exercised without owner-provisioned accounts (real FCM push delivery, store-signed
+  builds, mobile Google sign-in). The file records them with their unblock conditions rather than
+  closing the task on a partial pass. Say the word if you would rather close it now with those rows
+  as documented waivers.
+
+### Evidence
+
+- Mobile `f805c28` (PR #10, CI lint/types/tests/bundle green), preview build `87324c5c`,
+  platform `6472e89`; `platform-ci` and `e2e` green on this commit.
+- Device rows already verified earlier in the same session: biometric unlock, live Home, timer
+  card origin, phone stop acknowledged by the real agent (58/96/73 s entries), second desktop
+  refused, deep links, chat socket, queue and sign-out wipe.
+
+### Blocked
+
+- **Real push delivery**: Firebase `google-services.json` + `FCM_SERVICE_ACCOUNT_JSON` +
+  `PUSH_ENABLED`, then a preview build.
+- **`P2-T20` store submissions**: Play Console ($25), Apple Developer ($99/yr), published privacy,
+  terms and support URLs.
+- **`P2-T24` Google sign-in**: Google Cloud OAuth clients (Android `com.neatsprint.app` + release
+  SHA-1 `DE:B8:CE:82:…:28:03`, iOS bundle id, optional Web client). Free, but only you can create
+  them.
+
+### Next
+
+1. `P2-T24` Google sign-in once the OAuth clients exist (small, self-contained).
+2. `P2-T20` submissions when the accounts and legal URLs are ready, then close `P2-T21` and run
+   `P2-T22` (retrospective + P3 kickoff).
+3. Optional in the meantime: verify FCM once Firebase is configured, or a second Maestro flow that
+   covers item detail → status change → manual time.
+
+- OpenCade
+
