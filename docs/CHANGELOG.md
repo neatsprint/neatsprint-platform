@@ -573,6 +573,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-10 - **Unreleased**: the timer stop flow lost track of a real desktop stop. The agent's
+  command poll runs every 20 seconds, so acknowledgements take up to ~21 seconds, while the card
+  gave up after 20 and then kept showing "Ask again" — including for the next timer, because the
+  state was not tied to the session. Stop is now a per-session state machine (`lib/timer.ts`):
+  sending → waiting (20 s) → slow (still watching) → failed at 45 s, resets automatically when a
+  different timer starts, and "Timer stopped." clears after six seconds. Mobile `0bf4956`.
 - 2026-12-10 - **Unreleased**: timer ownership and the one-desktop rule (`P2-T11` follow-up).
   Desktop sessions were stored without a `device_id` (the agent signs with `X-Device-ID` and a
   `did` token, but `/work/start` only read the body), so the phone showed "On the web app" and

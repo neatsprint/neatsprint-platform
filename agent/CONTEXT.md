@@ -20,7 +20,7 @@
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
 | platform | `f56e4b9` | Timer ownership + single-device rule |
-| mobile | `8e8c375` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, preview cleartext, stop poll fix |
+| mobile | `0bf4956` | Expo client: auth, writes + queue, chat, push, deep links, timer card (state machine), EAS release |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `340b8bb` | idle review; remote timer stop; device ownership + one-desktop rule |
 | monitoring | `a9e1629` | devices, captures, privacy; internal STOP_TIMER (owner-checked) |
