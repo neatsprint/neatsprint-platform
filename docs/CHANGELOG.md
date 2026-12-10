@@ -573,6 +573,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-10 - **Unreleased**: timer ownership and the one-desktop rule (`P2-T11` follow-up).
+  Desktop sessions were stored without a `device_id` (the agent signs with `X-Device-ID` and a
+  `did` token, but `/work/start` only read the body), so the phone showed "On the web app" and
+  remote stop answered `no_device`. Start now uses the authenticated device, rejects a body device
+  that contradicts it, and verifies the device belongs to the caller in Monitoring; Monitoring's
+  internal command endpoint also requires the device's own `user_id`. A start from a **second
+  desktop** answers `409 session_on_other_device` and leaves the first timer running instead of
+  silently taking it over; only a same-device retry keeps `session_exists`. Worklog `340b8bb`,
+  monitoring `a9e1629`, desktop `caeafa6`.
 - 2026-12-10 - **Unreleased**: the timer card's stop poll restarted on every 2-second refetch
   (the effect depended on the session object, whose identity changes each fetch), so the attempt
   counter never reached 10 and "Your desktop is offline" never appeared after **Stop timer**. The

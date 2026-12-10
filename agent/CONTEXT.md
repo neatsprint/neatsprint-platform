@@ -19,14 +19,14 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | Preview build on device + fixes |
+| platform | `PENDING` | Timer ownership + single-device rule |
 | mobile | `8e8c375` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, preview cleartext, stop poll fix |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
-| worklog | `0f7e801` | idle review; remote timer stop endpoint |
-| monitoring | `8c10149` | devices, captures, privacy; internal STOP_TIMER command |
+| worklog | `340b8bb` | idle review; remote timer stop; device ownership + one-desktop rule |
+| monitoring | `a9e1629` | devices, captures, privacy; internal STOP_TIMER (owner-checked) |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
 | chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
-| desktop | `f0ae59a` | idle segments v4; NS tile icons; remote STOP_TIMER |
+| desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
 | web | `938aa54` | Chat, prefs, NS tile icon + lockup, scrum UI; GitHub E2E selector |
 | contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |

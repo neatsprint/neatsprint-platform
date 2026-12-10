@@ -939,6 +939,24 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   expire the command and offer a "force stop" that closes the session server-side with an explicit
   `STOPPED_REMOTELY` marker.
 
+### Amendment (2026-12-10) - the timer belongs to a user on one owned device
+
+Field testing showed three gaps, now closed:
+
+- **Device identity comes from the authenticated device.** The agent never sends `device_id` in the
+  body; it holds a device-bound token (`did`) and signs requests with `X-Device-ID`. `/work/start`
+  now uses the principal's device, so real desktop sessions carry a `device_id` (without this the
+  phone said "On the web app" and stop-remote answered `no_device`).
+- **A caller can only name its own device.** A body device that contradicts the signed device is
+  rejected (`422 invalid_device`), and the named device must exist in Monitoring under the same
+  tenant **and** user. Monitoring's internal command endpoint also requires `user_id`, so a command
+  can never be queued on somebody else's machine.
+- **One timer per user, on one device.** The database already allows one open session per user; a
+  start from a second desktop now answers `409 session_on_other_device` and leaves the first timer
+  running. Only a same-device start (the agent re-opening after a crash) keeps `session_exists`,
+  which the agent handles by stopping its own session and starting again. To move to a second
+  desktop, the user stops the first timer there or from the phone.
+
 ## ADR-041 - Mobile releases build with EAS; credentials and stores stay owner-provisioned
 
 - **Status**: Accepted (2026-12-09)

@@ -459,6 +459,14 @@ Outsiders return `422 assignee_not_eligible`; an unreachable IAM returns
 recorded at `/work/start`, is stored on the work session and becomes the `comment` of the created
 time entry; omitting it keeps the session comment.
 
+**Timer ownership (ADR-040 amendment).** `/work/start` binds the session to the authenticated
+device: a device-bound token always uses its own `did`, a body `device_id` that contradicts it is
+`422 invalid_device`, and the named device must belong to the caller in Monitoring (`422
+invalid_device` otherwise). One open session per user is enforced: a start from a **second desktop**
+answers `409 session_on_other_device` and leaves the first timer untouched; the same device retry
+keeps `409 session_exists` (the crash-restart path). To move to another desktop, stop the first
+timer there or from the phone.
+
 **Remote timer stop (ADR-040).** `POST /work/timer/stop-remote` answers `202 Accepted` and queues a
 `STOP_TIMER` device command in Monitoring for the agent that owns the open session. The desktop
 stops its own timer on its next 20-second poll, so the entry keeps the idle segments and client id a

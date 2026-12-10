@@ -998,7 +998,17 @@ Kept here so the design does not accidentally preclude it.
   request shape, token fallback, transport failure), clean ruff/mypy, `cargo check`, an Android
   bundle export and 9 live assertions (202 + single pending command after a double tap, session
   still running until the agent acts, `409 no_device` for a web timer, `404` with nothing running);
-  test rows were removed. Applying the command inside a real signed-in agent is on the desktop
+  test rows were removed.
+  **Follow-up 2026-12-10** (worklog `340b8bb`, monitoring `a9e1629`, desktop `caeafa6`, ADR-040
+  amendment): device identity now comes from the authenticated device (real agent sessions were
+  stored without a `device_id` because only the body was read), a caller can only name its own
+  device (Monitoring checks user + tenant, `422 invalid_device`), and a start from a **second
+  desktop** answers `409 session_on_other_device` and leaves the first timer running instead of
+  silently taking over. Same-device retry keeps `session_exists` for the crash-restart path. 45
+  worklog tests (new `test_start_rules.py`), 4 monitoring tests and `cargo check` pass; live checks:
+  201 with device stored, 409 `session_on_other_device` with the first session still `RUNNING`,
+  409 `session_exists` on retry, 422 for a member's device, 202 with one pending command; rows
+  cleaned up. Applying the command inside a real signed-in agent is on the desktop
   manual checklist (`P2-T21`).
 - [x] **P2-T12** GitHub App: link commits/PRs to item keys, status sync.
   **Done 2026-12-08** (ADR-028: repository webhooks instead of a GitHub App): task `f1d6cc7` adds
