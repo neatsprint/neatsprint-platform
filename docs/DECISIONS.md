@@ -1093,6 +1093,13 @@ Field testing showed three gaps, now closed:
     applies its own permission check and audit. The AI service holds no write credential.
   - **Output budget of 1600 tokens.** An 800-token cap was exhausted by reasoning on a summary,
     returning an empty answer; the cap is now explicit and configurable.
+  - **Numbers are computed, never generated** (amendment, same day). A question that asks for
+    hours or a ranking (for example "who worked most this week in FLOWX") is answered from
+    `GET /internal/projects/{id}/time` in Worklog — per-user totals over a half-open window — with
+    names from IAM's internal lookup. The model receives the figures as authoritative facts and
+    only phrases them; it cannot recalculate them. Reading team time requires `work:log:view_team`
+    for the caller **and** the service account. Retrieval stays for text ("what is blocking
+    AUTH-12"), because a `SUM` is not a passage.
 - **Consequences**: The vendor decision is configuration, and development is unblocked without a
   new account. The development endpoint is not covered by any SLA and is intended for coding
   agents, so it must not be treated as the production path; its ZDR agreement is also renewed

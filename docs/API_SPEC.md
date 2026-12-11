@@ -683,7 +683,7 @@ writes one append-only audit row per call. Answers are grounded in retrieved sou
 `POST /ai/ask` takes `{"question": "...", "prompt_id": "ask"}` and answers
 `{"answer", "action", "prompt_version", "provider", "model", "usage": {"prompt_tokens",
 "completion_tokens", "cost_micros"}, "redactions", "tools", "sources", "citations", "audit_id",
-"latency_ms"}`. `citations` lists the retrieved sources the model was given (`index`, `document_id`,
+"latency_ms"}`. `facts` appears when the question asks for time totals: the platform computes the numbers (per-user hours and entries for the named project over the implied period) and the model only phrases them; `citations` lists the retrieved sources the model was given (`index`, `document_id`,
 `source`, `source_id`, `title`, `snippet`, `score`, `permission`); `sources` carries the same
 document ids onto the audit row. `tools` lists only what the caller **and** the service account may
 use. The model is instructed to answer only from those sources and to say what is missing, so an

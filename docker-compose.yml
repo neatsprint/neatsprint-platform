@@ -270,6 +270,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       TASK_INTERNAL_URL: http://neatsprint-task:8000
+      IAM_INTERNAL_URL: http://neatsprint-iam:8000
       TEAM_INTERNAL_URL: http://neatsprint-team:8000
       MONITORING_INTERNAL_URL: http://neatsprint-monitoring:8000
       OUTBOX_ENABLED: "true"
@@ -358,6 +359,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       TASK_INTERNAL_URL: http://neatsprint-task:8000
+      IAM_INTERNAL_URL: http://neatsprint-iam:8000
       WORKLOG_INTERNAL_URL: http://neatsprint-worklog:8000
       MONITORING_INTERNAL_URL: http://neatsprint-monitoring:8000
       RUN_MIGRATIONS: "true"
@@ -397,9 +399,10 @@ services:
       AI_ENABLED: ${AI_ENABLED:-true}
       AI_DAILY_REQUESTS_PER_USER: ${AI_DAILY_REQUESTS_PER_USER:-100}
       AI_MONTHLY_TOKENS_PER_TENANT: ${AI_MONTHLY_TOKENS_PER_TENANT:-2000000}
-      AI_SERVICE_PERMISSIONS: "ai:use,task:item:view,task:item:create,team:team:view,work:log:view_own,chat:channel:view"
+      AI_SERVICE_PERMISSIONS: "ai:use,task:item:view,task:item:create,team:team:view,work:log:view_own,work:log:view_team,chat:channel:view"
       WORKLOG_INTERNAL_URL: http://neatsprint-worklog:8000
       TASK_INTERNAL_URL: http://neatsprint-task:8000
+      IAM_INTERNAL_URL: http://neatsprint-iam:8000
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       SERVICE_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-stub}

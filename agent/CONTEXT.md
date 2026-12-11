@@ -19,16 +19,16 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `438fd66` | P3 assistant web surface |
+| platform | `PENDING` | P3 time facts (computed aggregates) |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
-| worklog | `f500269` | idle review; remote timer stop; device ownership; internal entry window |
+| worklog | `df9d8e6` | idle review; remote timer stop; device ownership; internal entry window |
 | monitoring | `a9e1629` | devices, captures, privacy; internal STOP_TIMER (owner-checked) |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
-| ai | `71f4277` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval |
+| ai | `18d47de` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval |
 | chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
-| web | `a43ec1d` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
+| web | `756e0cd` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
 | contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 

@@ -1202,6 +1202,13 @@ Kept here so the design does not accidentally preclude it.
   (`/api/session/ai/[...path]`) proxies GET/POST and passes `text/event-stream` through unbuffered;
   the SSE parser lives in `src/lib/assistant.ts` as pure functions. Verified with 11 new unit tests
   (83 web total), `tsc`, and live calls through the BFF (200 with 2 citations; 10 SSE frames).
+  **Time questions 2026-12-11** (ai `18d47de`, worklog `df9d8e6`, web `756e0cd`, ADR-044
+  amendment): aggregates are computed, not retrieved. `GET /internal/projects/{id}/time` returns
+  per-user totals for a half-open window (validated, capped at a year); the assistant detects a
+  time question, resolves the project by key or name, requires `work:log:view_team` on both sides,
+  resolves names through IAM, and passes the figures as authoritative facts. Live: "FLOWX last
+  week" ranked Suran Fernando 1.25 h over Laksiri Fernando 0.25 h (1.5 h total, matching the
+  database); "this week" correctly reported no time; zero-score hits are no longer cited.
 - [x] **P3-T06** Work summary + standup draft generation.
   **Done 2026-12-11** (ai `71f4277`, worklog `f500269`): `/ai/summaries/work` (default last 7 days)
   and `/ai/summaries/standup` read the caller's own entries through Worklog's internal API, which
