@@ -85,6 +85,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-11 - **Unreleased**: task text is indexed for the assistant and purged on delete
+  (`P3-T08`). The task service pushes items and comments to the AI ingestion endpoint as background
+  tasks after the response, so an unavailable assistant never blocks a write; documents carry
+  `task:item:view` and the project, edits re-index, and deleting an item or comment purges the
+  document and its vectors immediately. Screenshots are never indexed. Task `84dac8b`.
 - 2026-12-11 - **Unreleased**: the assistant answers time questions with computed facts rather than
   retrieved prose (`P3-T05`, ADR-044 amendment). Worklog gains
   `GET /internal/projects/{id}/time` (per-user totals over a half-open window, capped at a year);

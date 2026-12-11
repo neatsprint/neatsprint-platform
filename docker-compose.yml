@@ -215,8 +215,12 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-neatsprint-iam}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
+      SERVICE_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       TEAM_INTERNAL_URL: http://neatsprint-team:8000
       IAM_INTERNAL_URL: http://neatsprint-iam:8000
+      # Index task text for the assistant (P3-T08); best effort, never blocks the write.
+      AI_INDEX_ENABLED: ${AI_INDEX_ENABLED:-true}
+      AI_INTERNAL_URL: http://neatsprint-ai:8000
       RUN_MIGRATIONS: "true"
       S3_ENDPOINT: http://minio:9000
       S3_PUBLIC_ENDPOINT: http://localhost:${MINIO_API_PORT:-9000}

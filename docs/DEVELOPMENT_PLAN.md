@@ -30,7 +30,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
-| P3 Intelligence | 16 | 10 | In progress (T01-T07, T09-T11) |
+| P3 Intelligence | 16 | 11 | In progress (T01-T11) |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -1222,7 +1222,15 @@ Kept here so the design does not accidentally preclude it.
   caller's own token (the task service applies its own permission check) and `/discard` closes it.
   Live: draft → confirm created `AUTH-20` in "Authentication" with five acceptance criteria, a
   second confirm answered `409 action_confirmed`, and the probe item and action were removed.
-- [ ] **P3-T08** Deletion hooks: purge embeddings on screenshot/task deletion.
+- [x] **P3-T08** Deletion hooks: purge embeddings on screenshot/task deletion.
+  **Done 2026-12-11** (task `84dac8b`): the task service pushes items and comments to the AI
+  ingestion endpoint as **background tasks after the response**, so a slow or unavailable assistant
+  never blocks a write (NFR-REL-05). Each document carries `task:item:view` and its project, and an
+  edit re-indexes (the AI side skips unchanged content by hash). Deleting an item or comment calls
+  the AI delete endpoint, which soft-deletes the document and drops its chunks immediately (FR-AI-05);
+  screenshots are never indexed at all, so there is nothing to leak there by design - the monitoring
+  policy is the control, and this task records that. Live: creating `FLOWX-4` made it answerable
+  within three seconds (cited as `[1]`), and deleting it removed it from retrieval.
 - [x] **P3-T09** AI audit log (prompt, tools, sources, response) with admin viewer.
   **Done 2026-12-11** (ai `2d6b16c`): `ai_audit_entries` stores the scrubbed prompt, tools, sources,
   scrubbed answer, provider, model, token counts, micro-USD cost, latency and redaction count per
