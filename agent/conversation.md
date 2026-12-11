@@ -3608,3 +3608,66 @@ across two reads, a keep-alive, an incomplete trailing frame) are unit-tested ra
 
 - OpenCade
 
+
+# AI Message: 20261211182549
+
+## "Who worked most in FLOWX" now has an answer, and it is computed
+
+### Why it answered the way it did
+
+Three things, all visible in the database rather than guessed:
+
+1. The retrieval library held **exactly two documents** - my ingestion probes for AUTH-12 and
+   AUTH-13. No FLOWX item, comment or entry had ever been indexed, because the ingestion endpoint
+   exists but no producer calls it yet.
+2. "Who worked most" is a `SUM ... GROUP BY user`, not a passage. Retrieval could not have answered
+   it even with FLOWX indexed.
+3. Team time needs `work:log:view_team`; the AI service account only held `view_own`.
+
+So the model refused to invent FlowX data. That part was working; the gap was ours.
+
+### What changed
+
+- **Aggregates are computed, not generated.** Worklog gains
+  `GET /internal/projects/{id}/time?tenant_id&started_from&started_before` - per-user totals over a
+  half-open window, validated and capped at a year, ordered largest first.
+- The assistant detects a time/ranking question, resolves the project by **key or name** from the
+  caller's own project list, requires `work:log:view_team` on the caller **and** the service
+  account, then hands the figures to the model as authoritative facts. The model phrases them; it
+  never recalculates.
+- **Names**: the totals are user ids, so the assistant resolves display names through IAM's
+  existing internal lookup, with the id as fallback.
+- **Honesty fixes**: zero-score retrieval hits are dropped (they were giving the model unrelated
+  documents to cite), and when the library has nothing the answer now says "no project data has been
+  indexed" instead of listing two unrelated sources. Citation markers are only used when numbered
+  sources exist.
+- The web panel renders the ranking under the answer (person, hours, entries).
+
+### Live
+
+- "Who worked most on FLOWX last week?" -> **Suran Fernando 1.25 h (2 entries)**, Laksiri
+  Fernando 0.25 h (6 entries), 1.5 h total - matching the database exactly.
+- "How many hours did we log on AUTH this month?" -> 1.09 h across 8 entries, with the AUTH document
+  citations alongside.
+- "Who worked most this week in FLOWX?" -> correctly reports **no logged time** in that window
+  (the entries are from 4-5 December), instead of inventing a person.
+- An unknown project name -> "no project data has been indexed that matches this question."
+
+### Verification
+
+- AI 94 tests (8 new: intent detection, period windows, project matching, facts rendering, and the
+  display payloads), worklog 50 (6 new, including the grouped query shape), web 83, `tsc` clean,
+  ruff and mypy strict clean. Three service PRs green and merged; platform `7cda314`, `755e5e2`;
+  `platform-ci` and `e2e` green.
+- ADR-044 gained an amendment: numbers are computed, retrieval is for text.
+
+### Next
+
+1. **Ingestion producers** - task and worklog should call `/internal/documents` on create/update and
+   `/internal/documents/...` on delete. That is what makes "what is blocking FLOWX" work, and it is
+   the other half of `P3-T08`.
+2. **Team-wide summaries** (`work:log:view_team` already added to the service account) so a manager
+   can ask for a sprint summary, not just their own.
+
+- OpenCade
+

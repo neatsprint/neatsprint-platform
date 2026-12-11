@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | P3 time facts (computed aggregates) |
+| platform | `755e5e2` | P3 time facts (computed aggregates) |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `df9d8e6` | idle review; remote timer stop; device ownership; internal entry window |
