@@ -1196,6 +1196,12 @@ Kept here so the design does not accidentally preclude it.
   (`LLM_BASE_URL`/`LLM_MODEL`/key), which is what makes the vendor a configuration value.
   Live (development endpoint, DeepSeek V4.1 Flash): a grounded answer citing AUTH-12 with the
   correct owner and blocker, and 9 token frames through the gateway.
+  **Surface 2026-12-11** (web `a43ec1d`): the board gains an assistant panel (`S-08a` in
+  `UI_UX_DESIGN.md`) with a question box, streamed answer, source chips, `Summarise my week`, and a
+  draft review block whose only write is `Create item`. One BFF catch-all
+  (`/api/session/ai/[...path]`) proxies GET/POST and passes `text/event-stream` through unbuffered;
+  the SSE parser lives in `src/lib/assistant.ts` as pure functions. Verified with 11 new unit tests
+  (83 web total), `tsc`, and live calls through the BFF (200 with 2 citations; 10 SSE frames).
 - [x] **P3-T06** Work summary + standup draft generation.
   **Done 2026-12-11** (ai `71f4277`, worklog `f500269`): `/ai/summaries/work` (default last 7 days)
   and `/ai/summaries/standup` read the caller's own entries through Worklog's internal API, which

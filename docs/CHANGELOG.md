@@ -85,6 +85,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-11 - **Unreleased**: the assistant's web surface (`P3-T05`..`T07`, `S-08a`). A board panel
+  (only with `ai:use`) offers a question box, **Ask** with a streamed answer and the sources it used,
+  **Summarise my week**, and — with `task:item:create` — **Draft an item from this**. Drafts open an
+  editable review block; nothing is written until **Create item**, which confirms through the
+  caller's own session. One BFF catch-all proxies the AI service and streams SSE unbuffered. Web
+  `a43ec1d`.
 - 2026-12-11 - **Unreleased**: the AI assistant's core value (`P3-T05`, `P3-T06`, `P3-T07`,
   ADR-044). `POST /ai/ask` now retrieves first and answers only from numbered sources, returning
   `citations` and recording them on the audit row; `POST /ai/ask/stream` streams the same answer as

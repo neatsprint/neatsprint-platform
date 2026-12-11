@@ -341,6 +341,25 @@ Each screen lists its purpose, primary action, key components, permissions and s
   item hidden by filter (toast "1 item moved out of view").
 - **Performance**: virtualised columns over 200 cards.
 
+### S-08a Assistant panel (board, P3)
+
+Shown above the board only when the profile holds `ai:use`.
+
+- **Header**: `Assistant` + the single line *"Answers only from work you can see, and cites it."*
+- **Input**: one question box, placeholder *"What is blocking AUTH-12? Who worked on the release
+  last week?"*.
+- **Actions**: `Ask` (primary, streams), `Summarise my week` (secondary), `Draft an item from this`
+  (secondary, only with `task:item:create`). Cost appears right-aligned once known (`Cost $0.0001`,
+  or `cost free` for the stub).
+- **Answer**: streamed text, then a `Sources` list where each chip reads `[n] title` and its
+  tooltip carries source, permission and score. No sources means the answer explains what is
+  missing — never a guess.
+- **Draft review**: `Draft item — review before creating`, editable title/description/priority/
+  estimate, the acceptance criteria, `Create item`, `Discard`, and the line *"Nothing is written
+  until you create it. This draft expires in one hour."*
+- **Errors**: the service's own sentence (for example *"Pilot paused"* for a switched-off
+  workspace), never a generic failure.
+
 ### S-09 Sprint planning
 
 - **Layout**: two-pane. Left: backlog with filters and estimate sum. Right: sprint basket with

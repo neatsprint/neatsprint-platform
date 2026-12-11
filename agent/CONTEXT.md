@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `44cfb1f` | P3 assistant: grounded answers, summaries, drafts |
+| platform | `PENDING` | P3 assistant web surface |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `f500269` | idle review; remote timer stop; device ownership; internal entry window |
@@ -28,7 +28,7 @@
 | ai | `71f4277` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval |
 | chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
-| web | `938aa54` | Chat, prefs, NS tile icon + lockup, scrum UI; GitHub E2E selector |
+| web | `a43ec1d` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
 | contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
