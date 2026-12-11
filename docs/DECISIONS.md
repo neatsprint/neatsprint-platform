@@ -984,6 +984,49 @@ Field testing showed three gaps, now closed:
   Native app, so leaving EAS later means recreating the keystore and CI steps. Store accounts and
   legal URLs remain explicit blockers for `P2-T20`, not hidden assumptions.
 
+## ADR-042 - The AI assistant mirrors the caller's permissions, audits everything and can be switched off
+
+- **Status**: Accepted (2026-12-11)
+- **Date**: 2026-12-11
+- **Context**: `P3-T01/T04/T09/T10/T11` must land before any AI feature, because permission
+  mirroring, auditability, PII handling and spend control cannot be retrofitted onto a working
+  assistant. The vendor is not chosen yet, and the choice carries cost, latency and data-processing
+  terms (risk `R-09`/`R-10`), so the service cannot hard-code one provider.
+- **Decision**:
+  - **Provider adapter with a first-class stub.** `LLM_PROVIDER` selects `stub` (default),
+    `openai`, `anthropic` or `gemini`. `stub` is deterministic, in-process and free, so
+    development, tests and CI exercise scrubbing, quotas and audit without a key. A cloud provider
+    without its key fails with `provider_not_configured`; a keyed provider whose client is not built
+    fails with `provider_not_implemented`. There is no silent fallback between vendors.
+  - **Zero retention is enforced.** `LLM_ALLOW_TRAINING` must stay `false`; setting it to `true`
+    makes the service refuse to build a cloud provider rather than quietly accept weaker terms.
+    The concrete clients land with the vendor decision (open question 1 in `RETROSPECTIVE_P2.md`).
+  - **On-behalf-of is an intersection, not a union.** A tool is usable only when the caller *and*
+    the AI service account hold its permission (`TOOL_PERMISSIONS` + `AI_SERVICE_PERMISSIONS`). The
+    prompt itself declares the permission it needs, so a prompt cannot be used by someone without
+    the underlying right.
+  - **Audit before the answer is returned.** One row per request records the scrubbed prompt, tools,
+    sources, scrubbed response, provider, model, tokens, micro-USD cost, latency and redaction
+    count. The table is append-only: a trigger rejects `UPDATE` and `DELETE`, so a bug cannot
+    rewrite history (NFR-SEC-05), and rows are kept for `AI_AUDIT_RETENTION_DAYS`.
+  - **PII and secrets are redacted twice** — on every supplied prompt variable and on the answer
+    before it is stored or returned — with category markers (`[email]`, `[phone]`, `[api_key]`,
+    `[card_number]`, `[url_credentials]`, `[ip_address]`).
+  - **Quotas and switches**: `AI_ENABLED` is a platform switch; `ai_tenant_state` holds a per-tenant
+    switch with a reason plus optional `daily_requests`/`monthly_tokens` overrides, where `0` means
+    "blocked" and `null` means "use the default". A daily per-user request cap and a monthly
+    per-tenant token cap are checked before the provider is called, using local token estimates, so
+    a refused request costs nothing. Cost is stored as integer micro-USD, never a float.
+  - **Status codes respect the gateway.** A disabled assistant answers `409 ai_disabled` (not 503),
+    because the gateway rewrites 5xx bodies into a generic problem page and the reason would be
+    lost. Quota refusals stay `429`; the gateway renders its rate-limit page there, so clients read
+    `GET /ai/usage` for which limit was hit and what is left.
+- **Consequences**: No AI feature can bypass permissions, audit, redaction or quotas, and the
+  vendor decision becomes a configuration change plus one client module. The stub produces
+  obviously synthetic text, so it is unusable as a "demo AI" — a deliberate trade to avoid
+  shipping an answer that looks real. Quota and cost figures rely on provider-reported token
+  counts; the local estimate only guards the pre-call check.
+
 ---
 
 ## Decision Log Summary
@@ -1029,6 +1072,7 @@ Field testing showed three gaps, now closed:
 | 037 | Mobile offline writes use SecureStore, not a SQLCipher database | Accepted | Phase 2 |
 | 038 | Mobile Google sign-in (`P2-T24`) ships after release signing, before store submission | Accepted | Phase 2 |
 | 039 | Push delivery is direct FCM from IAM, disabled without a service account | Accepted | Phase 2 |
+| 042 | AI mirrors the caller's permissions, audits everything, and has provider/quota/kill switches | Accepted | Phase 3 |
 | 040 | Remote timer stop queues a `STOP_TIMER` device command instead of writing the entry | Accepted | Phase 2 |
 | 041 | Mobile releases build with EAS; credentials and stores stay owner-provisioned | Accepted | Phase 2 |
 
@@ -1056,6 +1100,7 @@ Field testing showed three gaps, now closed:
 | 2026-12-09 | ADR-039 added and accepted: mobile push delivers directly through FCM HTTP v1 from the IAM event consumer, disabled without `PUSH_ENABLED` + a service account; Expo push service avoided, APNs deferred to `P2-T13` (`P2-T10`) |
 | 2026-12-09 | ADR-040 added and accepted: the phone stops a desktop timer by queueing a `STOP_TIMER` device command, so the agent writes the entry with its idle segments; web-started timers fall back to `/work/stop` (`P2-T11`) |
 | 2026-12-09 | ADR-041 added and accepted: mobile builds and submission use EAS (preview APK, production store binary, EAS-managed keystore/versions); the release workflow is manual and gated on `EXPO_TOKEN`; store metadata lives in the repo, accounts and legal URLs stay owner blockers (`P2-T13`) |
+| 2026-12-11 | ADR-042 added and accepted: the AI service uses a provider adapter with a deterministic stub, enforces on-behalf-of permissions as an intersection, writes an append-only audit row per request, redacts PII twice, and gates spend with quotas plus platform and tenant switches (`P3-T01/T04/T09/T10/T11`) |
 
 ---
 

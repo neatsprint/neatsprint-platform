@@ -658,17 +658,37 @@ replicas cannot double-post. Prompt messages are `system: true` with `author_id:
 be edited or reported (`403 system_message`) and only `chat:message:moderate` holders may delete
 them. Delivery is the channel prompt only — no per-member nudges (deferred).
 
-### 2.10 AI (P3) — `/api/v1/ai`
+### 2.10 AI (P3) - `/api/v1/ai`
 
-| Method | Path | Purpose |
-| :--- | :--- | :--- |
-| POST | `/ai/ask` | Ask a question (SSE stream) |
-| POST | `/ai/summaries/work` | Work summary for a period |
-| POST | `/ai/summaries/standup` | Standup draft |
-| POST | `/ai/drafts/backlog-item` | Draft item (no write) |
-| POST | `/ai/actions/{id}/confirm` | Confirm a drafted action |
-| GET | `/ai/conversations` | My conversations |
-| GET | `/ai/audit` | AI audit (admin) |
+Implemented in the safety-rails slice (`P3-T01/T04/T09/T10/T11`, ADR-042). Every route declares a
+permission; the answer pipeline redacts PII, enforces quotas before spending, and writes one
+append-only audit row per call.
+
+| Method | Path | Permission | Purpose |
+| :--- | :--- | :--- | :--- |
+| POST | `/ai/ask` | `ai:use` + the prompt's permission | Answer a question from permitted data |
+| GET | `/ai/prompts` | `ai:use` | Prompts this caller may use (no template text) |
+| GET | `/ai/usage` | `ai:use` | My requests/tokens today and the workspace month, with limits |
+| GET | `/ai/audit` | `ai:audit:view` | Audit log, newest first (`limit`, `offset`, `meta.total`) |
+| GET | `/ai/admin/state` | `core:tenant:update` | Workspace switch and quota overrides |
+| POST | `/ai/admin/state` | `core:tenant:update` | Enable/disable the assistant with a reason |
+
+`POST /ai/ask` takes `{"question": "...", "prompt_id": "ask"}` and answers
+`{"answer", "action", "prompt_version", "provider", "model", "usage": {"prompt_tokens",
+"completion_tokens", "cost_micros"}, "redactions", "tools", "sources", "audit_id", "latency_ms"}`.
+`tools` lists only what the caller **and** the service account may use.
+
+Error codes: `409 ai_disabled` (platform or workspace switch; the detail carries the reason —
+`503` would be replaced by the gateway's generic page), `429 ai_quota_exceeded` (daily per-user
+requests or monthly per-tenant tokens; the gateway renders its rate-limit page, so clients read
+`/ai/usage` for the limit and remaining allowance), `403 ai_scope_denied`, `404 prompt_unknown`,
+`422 question_required` / `question_too_long` / `prompt_variables_missing`,
+`503 provider_not_configured` / `provider_terms_rejected` / `provider_not_implemented`.
+
+Deferred to the core-value wave (`P3-T02`…`T07`): retrieval and citations, SSE streaming,
+`/ai/summaries/work`, `/ai/summaries/standup`, `/ai/drafts/backlog-item`, `/ai/actions/{id}/confirm`
+and `/ai/conversations`. The prompt registry already carries `work_summary` and `standup` entries,
+but no route selects them yet.
 
 ### 2.11 Platform endpoints
 

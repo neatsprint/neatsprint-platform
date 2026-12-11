@@ -85,6 +85,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-11 - **Unreleased**: AI service safety rails (`P3-T01`, `P3-T04`, `P3-T09`, `P3-T10`,
+  `P3-T11`, ADR-042). A provider adapter with a deterministic in-process `stub` (and named cloud
+  providers that fail clearly rather than fall back), a code prompt registry carrying version and
+  required permission, on-behalf-of authorisation as the **intersection** of caller and service
+  account, an append-only audit row per request (prompt, tools, sources, answer, model, tokens,
+  micro-USD cost, latency, redactions) with an admin viewer, PII/secrets redaction on every prompt
+  variable and on the answer, and daily per-user / monthly per-tenant quotas plus platform and
+  tenant kill switches. `GET /ai/usage` reports consumption and limits. AI service `2d6b16c`.
 - 2026-12-11 - **Unreleased**: P2 retrospective and P3 kickoff plan (`P2-T22`). New
   `docs/RETROSPECTIVE_P2.md` records what shipped, delivery numbers per repository, what worked,
   the seven field incidents and the rule each produced, the hygiene debt carried forward, and a

@@ -30,7 +30,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
-| P3 Intelligence | 16 | 0 | Deferred |
+| P3 Intelligence | 16 | 5 | In progress (T01, T04, T09, T10, T11 - safety rails) |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -1152,17 +1152,54 @@ Kept here so the design does not accidentally preclude it.
 
 ## 10. Phase 3 — Intelligence (deferred)
 
-- [ ] **P3-T01** AI service scaffold, provider adapter (OpenAI/Anthropic/Gemini), prompt registry.
+- [x] **P3-T01** AI service scaffold, provider adapter (OpenAI/Anthropic/Gemini), prompt registry.
+  **Done 2026-12-11** (ai `2d6b16c`, ADR-042): the service scaffold (auth, migrations, Docker
+  entrypoint, compose/gateway already wired) gains a provider adapter with a **deterministic
+  `stub`** that runs in-process and free, plus `openai`/`anthropic`/`gemini` names that fail with
+  `provider_not_configured` (missing key) or `provider_not_implemented` (client not built yet) —
+  never a silent fallback. A code prompt registry carries id, version, required variables and the
+  permission each prompt needs (`ask`, `work_summary`, `standup`). `LLM_ALLOW_TRAINING=true`
+  refuses to build a cloud provider (zero retention only). **Cloud clients are the follow-up that
+  needs the vendor decision** (ADR-042 open question 1); the adapter contract and the whole
+  pipeline are exercised by the stub. Verified with 47 tests, ruff, mypy strict and live calls.
 - [ ] **P3-T02** pgvector schema + embedding pipeline for permitted text (items, comments, logs).
 - [ ] **P3-T03** RAG retrieval with strict tenant + permission filters.
-- [ ] **P3-T04** On-behalf-of auth so AI never exceeds the caller's permissions.
+- [x] **P3-T04** On-behalf-of auth so AI never exceeds the caller's permissions.
+  **Done 2026-12-11** (ai `2d6b16c`): `TOOL_PERMISSIONS` maps each tool to the permission it needs
+  and `CallScope.has` requires **both** the caller's and the AI service account's permission — the
+  intersection, never the union. A caller with `report:productivity:view` still cannot use the
+  reports tool because the service account lacks it; a tool the service holds but the caller does
+  not is equally unavailable (`403 ai_scope_denied`). Prompts declare their own permission, so
+  `work_summary` is refused without `work:log:view_own`. Tools are recorded on the audit row.
+
 - [ ] **P3-T05** `POST /ai/ask` with streaming (SSE) and citations.
 - [ ] **P3-T06** Work summary + standup draft generation.
 - [ ] **P3-T07** Backlog assistant: draft item, estimate suggestion, confirmation-gated write.
 - [ ] **P3-T08** Deletion hooks: purge embeddings on screenshot/task deletion.
-- [ ] **P3-T09** AI audit log (prompt, tools, sources, response) with admin viewer.
-- [ ] **P3-T10** PII scrubbing before provider calls; zero-retention provider settings.
-- [ ] **P3-T11** Quotas, cost tracking per tenant, kill switch.
+- [x] **P3-T09** AI audit log (prompt, tools, sources, response) with admin viewer.
+  **Done 2026-12-11** (ai `2d6b16c`): `ai_audit_entries` stores the scrubbed prompt, tools, sources,
+  scrubbed answer, provider, model, token counts, micro-USD cost, latency and redaction count per
+  request, written before the answer is returned. A PL/pgSQL trigger rejects `UPDATE` and `DELETE`
+  (verified live — both raise `ai_audit_entries is append-only`), RLS is forced per tenant, and
+  `GET /ai/audit` pages newest-first with `meta.total` behind `ai:audit:view`. Retention is
+  `AI_AUDIT_RETENTION_DAYS` (365), a policy rather than a delete job.
+- [x] **P3-T10** PII scrubbing before provider calls; zero-retention provider settings.
+  **Done 2026-12-11** (ai `2d6b16c`): every supplied prompt variable is scrubbed before the provider
+  call and the answer is scrubbed before storage and return, with category markers (`[email]`,
+  `[phone]`, `[api_key]`, `[card_number]`, `[url_credentials]`, `[ip_address]`) and a count.
+  Ordering keeps secrets ahead of generic digit runs and removes URL credentials before the email
+  they contain. `LLM_ALLOW_TRAINING` must stay false: `true` refuses to build any cloud provider.
+  Live: a question containing an email stored `[email]` in the audit row and the answer came back
+  redacted.
+- [x] **P3-T11** Quotas, cost tracking per tenant, kill switch.
+  **Done 2026-12-11** (ai `2d6b16c`): `ai_usage_daily` tracks requests, tokens and micro-USD cost
+  per tenant/user/day; the monthly figure is a `SUM`. A daily per-user request cap and a monthly
+  per-tenant token cap are enforced **before** the provider call using local estimates, so a
+  refused request costs nothing. `AI_ENABLED` is the platform switch; `ai_tenant_state` holds a
+  per-tenant switch with a reason and optional quota overrides where `0` means blocked and `NULL`
+  means "use the default" (a live probe caught `or`-based code silently ignoring `0`).
+  `GET /ai/usage` reports consumption and limits; admins toggle via `/ai/admin/state`.
+
 - [ ] **P3-T12** Voice push-to-talk (local STT first, Whisper fallback).
 - [ ] **P3-T13** Custom role builder UI.
 - [ ] **P3-T14** Legal hold + SIEM export.
