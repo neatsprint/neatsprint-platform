@@ -3488,3 +3488,78 @@ ADR-042). The four guarantees that cannot be added later now exist:
 
 - OpenCade
 
+
+# AI Message: 20261211160415
+
+## P3-T05/T06/T07: the assistant answers from your data, and never writes without you
+
+### What was done
+
+Three tasks, on the safety rails and retrieval library from earlier today (ADR-044).
+
+**`P3-T05` - grounded answers, streaming, citations.** `POST /ai/ask` retrieves first and the model
+is instructed to answer *only* from numbered sources and cite them; the response carries
+`citations` and the audit row records the document ids. `POST /ai/ask/stream` returns the same
+answer as server-sent events (`meta` -> `token`* -> `done`/`error`), with anything that can be a
+normal status code raised before the stream opens, so a client never parses an error out of an
+event body.
+
+**`P3-T06` - summaries.** `/ai/summaries/work` (default last 7 days) and `/ai/summaries/standup`
+read the caller's own entries through Worklog's internal API, which gained a half-open
+`started_from`/`started_before` window. The model is told to name what the data does not contain -
+and did: it noted the entries carry item ids, not titles.
+
+**`P3-T07` - drafts with a confirmation gate.** `/ai/drafts/backlog-item` asks for JSON, parses it
+leniently (code fences, prose around it) and validates strictly, then stores an `ai_actions` row
+with an expiry. `/ai/actions/{id}` reads your own draft; `/confirm` creates the item **with your own
+token**, so the task service applies its own permission check; `/discard` closes it. A second
+confirm is `409 action_confirmed`, an expired draft is `409 action_expired`, someone else's draft is
+`404`.
+
+### The one thing that did not work as planned
+
+The development endpoint answered `400`: OpenCode Go requires coding-agent clients to send
+`x-opencode-session` and their own user agent. That is documented, so the client now sends both (a
+per-conversation id), configured rather than hard-coded. **It is still development-only**: the docs
+say Go is built for coding agents and monitors traffic for abuse, so production uses the separate
+vendor we agreed - and that stays a `.env` change (`LLM_PROVIDER`, `LLM_BASE_URL`, `LLM_MODEL`,
+`OPENAI_API_KEY`, two prices).
+
+### Live evidence on DeepSeek V4.1 Flash
+
+- Grounded answer: *"The SSO login failure (AUTH-12) is owned by Priya and is blocked on IdP
+  metadata [1]"* - with two citations - and an ungrounded question was refused rather than
+  answered.
+- Streaming through the gateway: `200 text/event-stream`, 9 token frames with real text.
+- Work summary over 23 entries; standup draft with Yesterday / Today / Blockers.
+- Draft -> confirm created `AUTH-20` in the "Authentication" project with five acceptance
+  criteria; a second confirm answered `409 action_confirmed`; the probe item and action were then
+  deleted.
+
+### Two defects found while testing
+
+1. The 800-token output cap was consumed by reasoning on a summary, returning an **empty answer**
+   with `completion_tokens: 800`. The cap is now 1600 and configurable.
+2. The stub embedder scores far below a real model, so the production score floor (0.15) filtered
+   out every document. `.env` now sets `AI_SEARCH_MIN_SCORE=0` for development; a real embedding
+   model needs a real floor.
+
+### Verification
+
+- 88 AI tests (citations, SSE frames, draft parsing, confirm rules, entry formatting, plus all
+  earlier suites), ruff, mypy strict; worklog 49 tests. Service CI and CodeQL green on both PRs.
+- Platform `44cfb1f` (pins, ADR-044, `API_SPEC` 2.10, plan ticks to 10/16, changelog);
+  `platform-ci` and `e2e` green.
+
+### Next
+
+1. **The web surface** - the assistant currently exists as an API only. A project-board ask panel,
+   a "summarise my week" button and a draft review dialog are the obvious next slice, and they are
+   the first place a reviewer can judge the feature.
+2. **`P3-T08`** - close the loop: services must call the delete endpoint when an item, comment or
+   screenshot disappears.
+3. **Production provider** - still your call; everything since ADR-042 was built so that decision
+   costs no code.
+
+- OpenCade
+

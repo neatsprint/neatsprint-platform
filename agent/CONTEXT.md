@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | P3 assistant: grounded answers, summaries, drafts |
+| platform | `44cfb1f` | P3 assistant: grounded answers, summaries, drafts |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `f500269` | idle review; remote timer stop; device ownership; internal entry window |
