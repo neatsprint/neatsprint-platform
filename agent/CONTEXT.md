@@ -19,16 +19,16 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `8d098f4` | P3-T08 task indexing + delete |
+| platform | `PENDING` | Neat AI drawer + backfill |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `df9d8e6` | idle review; remote timer stop; device ownership; internal entry window |
 | monitoring | `a9e1629` | devices, captures, privacy; internal STOP_TIMER (owner-checked) |
-| task | `84dac8b` | sprint/comment edits, GitHub linking, AI indexing + delete purge |
+| task | `be29b93` | sprint/comment edits, GitHub linking, AI indexing + delete purge |
 | ai | `18d47de` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval |
 | chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
-| web | `756e0cd` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
+| web | `b1a2672` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
 | contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 

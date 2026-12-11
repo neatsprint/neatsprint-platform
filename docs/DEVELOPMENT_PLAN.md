@@ -1209,6 +1209,15 @@ Kept here so the design does not accidentally preclude it.
   resolves names through IAM, and passes the figures as authoritative facts. Live: "FLOWX last
   week" ranked Suran Fernando 1.25 h over Laksiri Fernando 0.25 h (1.5 h total, matching the
   database); "this week" correctly reported no time; zero-score hits are no longer cited.
+  **Drawer 2026-12-11** (web `b1a2672`, task `be29b93`): the top-bar placeholder became the real
+  button - it opens the assistant in a right-hand drawer on every page (`S-00` in
+  `UI_UX_DESIGN.md`), with a project picker for drafts taken from a new `/api/session/projects`
+  BFF route. The board no longer carries its own copy. `scripts/ai-backfill.mjs` indexes items that
+  predate the assistant (23 in the demo tenant), because indexing otherwise only happens on write.
+  Verified in a real browser: button opens the labelled dialog, and asking "What does AUTH-1
+  cover?" answered with its title, TODO status, HIGH priority and 5-point estimate, citing five
+  sources. While verifying, a route-level `loading.tsx` left every page on "Loading…" in the
+  production build - the regression `v1.0.2` fixed by removing it - so it was removed again.
 - [x] **P3-T06** Work summary + standup draft generation.
   **Done 2026-12-11** (ai `71f4277`, worklog `f500269`): `/ai/summaries/work` (default last 7 days)
   and `/ai/summaries/standup` read the caller's own entries through Worklog's internal API, which

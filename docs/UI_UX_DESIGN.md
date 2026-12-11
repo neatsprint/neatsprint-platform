@@ -341,25 +341,33 @@ Each screen lists its purpose, primary action, key components, permissions and s
   item hidden by filter (toast "1 item moved out of view").
 - **Performance**: virtualised columns over 200 cards.
 
-### S-08a Assistant panel (board, P3)
+### S-00 Neat AI drawer (global, P3)
 
-Shown above the board only when the profile holds `ai:use`.
+The top bar shows a **Neat AI** button (sparkle icon + label, `aria-haspopup="dialog"`) for every
+signed-in user holding `ai:use`. Pressing it opens the assistant in a right-hand drawer on whatever
+page you are on; Escape, the close button and the backdrop dismiss it, and the drawer unmounts so an
+answer is not kept around.
 
-- **Header**: `Assistant` + the single line *"Answers only from work you can see, and cites it."*
-- **Input**: one question box, placeholder *"What is blocking AUTH-12? Who worked on the release
-  last week?"*.
-- **Actions**: `Ask` (primary, streams), `Summarise my week` (secondary), `Draft an item from this`
-  (secondary, only with `task:item:create`). Cost appears right-aligned once known (`Cost $0.0001`,
-  or `cost free` for the stub).
-- **Answer**: streamed text, then a `Sources` list where each chip reads `[n] title` and its
-  tooltip carries source, permission and score. No sources means the answer explains what is
-  missing — never a guess.
-- **Draft review**: `Draft item — review before creating`, editable title/description/priority/
+- **Drawer**: `Neat AI` + the single line *"Answers only from work you can see, and cites it."*
+- **Input**: one question box, placeholder *"What is blocking AUTH-12? Who worked most on FlowX last
+  week?"*.
+- **Actions**: `Ask` (primary, streams), `Summarise my week` (secondary), `Draft an item`
+  (secondary, only with `task:item:create`). Cost appears once known (`Cost $0.0001`, or `cost free`
+  for the stub).
+- **Drafting outside a board** carries a `Project for the draft` picker, defaulting to the first
+  project the user can see.
+- **Answer**: streamed text; when the question asks for hours, a small table (person, hours,
+  entries) sits under it; then a `Sources` list where each chip reads `[n] title` and its tooltip
+  carries source, permission and score. No sources means the answer explains what is missing -
+  never a guess.
+- **Draft review**: `Draft item - review before creating`, editable title/description/priority/
   estimate, the acceptance criteria, `Create item`, `Discard`, and the line *"Nothing is written
   until you create it. This draft expires in one hour."*
 - **Errors**: the service's own sentence (for example *"Pilot paused"* for a switched-off
   workspace), never a generic failure.
 
+Route-level `loading.tsx` is intentionally absent: in the Next 16 production build its fallback
+never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…".
 ### S-09 Sprint planning
 
 - **Layout**: two-pane. Left: backlog with filters and estimate sum. Right: sprint basket with

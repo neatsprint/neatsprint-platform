@@ -85,6 +85,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-11 - **Unreleased**: the assistant lives in a **Neat AI drawer** opened from the top bar
+  (`S-00`). One dialog on every page: ask with streamed, cited answers, summarise the week, and
+  draft an item with a project picker (drafts are only offered with `task:item:create`). The board
+  panel was folded into it. `scripts/ai-backfill.mjs` indexes items that predate the assistant,
+  because indexing only happens on write. Web `b1a2672`, task `be29b93`.
 - 2026-12-11 - **Unreleased**: task text is indexed for the assistant and purged on delete
   (`P3-T08`). The task service pushes items and comments to the AI ingestion endpoint as background
   tasks after the response, so an unavailable assistant never blocks a write; documents carry
@@ -628,6 +633,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-11 - **Unreleased**: every page was stuck on "Loading…" in the Next 16 production build.
+  The route-level `src/app/loading.tsx` fallback never resolves with the standalone build - the same
+  regression `v1.0.2` fixed by removing it, reintroduced in `IMP-T19`. Removed again, with the reason
+  recorded in `UI_UX_DESIGN.md` and `RETROSPECTIVE.md`. Web `b1a2672`.
 - 2026-12-10 - **Unreleased**: the mobile smoke flow could not drive the app on a real phone. The
   keyboard covered "Sign in", so the tap pressed a key; and `text: Home` matched Android's system
   home button (`com.android.systemui:id/home`), which backgrounded the app mid-flow. Fixed with
