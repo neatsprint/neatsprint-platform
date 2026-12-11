@@ -1112,6 +1112,14 @@ Kept here so the design does not accidentally preclude it.
   store-signed builds and submission (`P2-T20`), mobile Google sign-in (`P2-T24`). They are listed
   with unblock conditions in §4 of the acceptance file; the pass closes once those rows can run.
 - [ ] **P2-T22** P2 retrospective + P3 kickoff.
+  **Draft recorded 2026-12-11** (`docs/RETROSPECTIVE_P2.md`): delivery numbers per repo, what worked
+  (ADRs before code, live assertions, vertical slices, evidence tables), the seven incidents that
+  hurt with the rule each one produced (release-build verification, identity from the principal,
+  timeouts derived from remote cadence, per-entity state machines, test ids in flows), the hygiene
+  debt carried into P3, and a three-wave P3 plan (safety rails → core value → commercial) over
+  `P3-T01…T15`. Closing needs six owner decisions (first provider and its data terms, embedding
+  model, quota/kill-switch defaults, sequencing against the store launch, billing timing, enterprise
+  scope) so `P3-T01` starts on agreed ground rather than assumptions.
 - [x] **P2-T23** Admin user-maintenance UI (ADR-024): invitations list with resend/revoke,
   enable/disable users with session revocation, and a role-assignment editor on
   Admin → Users (`UI_UX_DESIGN.md` S-22). The IAM APIs already exist; this task is UI only.

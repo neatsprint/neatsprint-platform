@@ -85,6 +85,10 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-11 - **Unreleased**: P2 retrospective and P3 kickoff plan (`P2-T22`). New
+  `docs/RETROSPECTIVE_P2.md` records what shipped, delivery numbers per repository, what worked,
+  the seven field incidents and the rule each produced, the hygiene debt carried forward, and a
+  three-wave P3 plan over `P3-T01…T15` with the six decisions needed before the AI service starts.
 - 2026-12-10 - **Unreleased**: P2 acceptance record and a hardware-verified mobile smoke
   (`P2-T21`). New `docs/P2_ACCEPTANCE.md` maps every P2 requirement to named evidence and keeps a
   10-row device checklist plus the blocked rows with their unblock conditions. The tabs expose
