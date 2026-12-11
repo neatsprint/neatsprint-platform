@@ -3369,3 +3369,67 @@ used was a synthetic device, so the card correctly fell back to "your desktop is
 
 - OpenCade
 
+
+# AI Message: 20261211081244
+
+## P3 safety rails shipped: the assistant cannot exceed the caller, and everything is audited
+
+### What was done
+
+`P3-T01`, `P3-T04`, `P3-T09`, `P3-T10`, `P3-T11` are complete in `neatsprint-ai` (`2d6b16c`,
+ADR-042). The four guarantees that cannot be added later now exist:
+
+- **Provider adapter with a real stub.** `LLM_PROVIDER` picks `stub` (deterministic, in-process,
+  free), `openai`, `anthropic` or `gemini`. A missing key answers `provider_not_configured`, an
+  unbuilt client answers `provider_not_implemented` - there is no silent vendor fallback, and
+  `LLM_ALLOW_TRAINING=true` refuses to build a cloud provider at all. The prompt registry carries
+  the id, version, variables and the permission each prompt needs.
+- **On-behalf-of is an intersection.** A tool needs the caller's permission *and* the AI service
+  account's. The desktop/phone user's rights are the ceiling, never a floor.
+- **Append-only audit.** One row per request: scrubbed prompt, tools, sources, scrubbed answer,
+  provider, model, tokens, micro-USD cost, latency, redactions. A trigger rejects `UPDATE`/`DELETE`
+  (verified live), RLS is forced per tenant, and `GET /ai/audit` pages it for admins.
+- **PII and spend control.** Every prompt variable and every answer is redacted; daily per-user
+  requests and monthly per-tenant tokens are checked before the provider is called; a platform
+  switch and a per-tenant switch (with reason) turn the assistant off, and `GET /ai/usage` explains
+  what is left.
+
+### Decisions
+
+- ADR-042 records the whole shape, including two consequences worth knowing: the stub produces
+  obviously synthetic text on purpose (no "fake AI" demos), and a disabled assistant answers
+  `409 ai_disabled` because the gateway rewrites 5xx bodies and the reason would be lost. Quota
+  refusals stay `429`; clients read `/ai/usage` for detail.
+- The cloud clients stay unbuilt until you pick a provider and accept its data-processing terms
+  (ADR-042 open question 1). Nothing else in P3 depends on that choice.
+
+### Two defects found by testing the live service
+
+1. A tenant quota override of `0` was ignored (`x or default` treats `0` as unset), so "block this
+   workspace" silently meant "use the default". Overrides now distinguish `None` from `0`.
+2. `audit_id` came back as `None` because a column default only materialises on flush. The store
+   now flushes before returning, and the response id matches the audit row.
+
+### Evidence
+
+- 47 service tests (scrubbing rules, prompt registry, provider registry, quota maths, scope
+  intersection, and the full answer pipeline against a fake store), ruff clean, mypy strict clean;
+  service CI and CodeQL green on PR #3.
+- Live through the gateway: ask `200` with `redactions=2` and a matching `audit_id`; the stored
+  prompt shows `[email]`; viewer `403`; switch off `409 ai_disabled` with "Pilot paused";
+  `daily_requests=0` gives `429` (direct call: `ai_quota_exceeded`); `UPDATE` and `DELETE` on the
+  audit table both rejected.
+- Platform `26d6ae4` (pin + ADR-042 + `API_SPEC` §2.10 + plan ticks + changelog); `platform-ci` and
+  `e2e` green. Probe audit rows are intentionally left in place - the table is append-only.
+
+### Next
+
+1. **`P3-T02`/`T03`** (pgvector + permission-filtered retrieval) can start with a deterministic
+   stub embedding provider on the same pattern, so no vendor is needed yet.
+2. **`P3-T05`/`T06`/`T07`** need a real model to be worth building; they wait on your provider
+   choice, which is one env var plus one client module.
+3. Still open from P2: `P2-T21` sign-off (three blocked rows), `P2-T24` Google sign-in and
+   `P2-T20` store submissions, all owner-provisioned.
+
+- OpenCade
+
