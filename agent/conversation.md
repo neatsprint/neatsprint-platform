@@ -3719,3 +3719,63 @@ data" is closed from the producing side:
 
 - OpenCade
 
+
+# AI Message: 20261211211246
+
+## Neat AI is a drawer now, opened from the top bar
+
+### What was done
+
+The placeholder badge in the top bar is a real button (web `b1a2672`). Pressing it opens the
+assistant in a right-hand drawer on **every** page - not just the board:
+
+- **Ask** with a streamed, cited answer; when the question asks for hours, the computed facts table
+  appears under it.
+- **Summarise my week**.
+- **Draft an item**, only with `task:item:create`, with a **project picker** because the drawer has
+  no board context (new BFF route `/api/session/projects`).
+- Escape, the close button and the backdrop dismiss it; the drawer unmounts so an answer is not
+  kept around.
+
+The board's inline panel is gone - one assistant, one place. `Drawer` also gained an accessible
+`label`, because a JSX title (sparkle + "Neat AI") previously fell back to "Details" for screen
+readers.
+
+### The backfill, because indexing only happens on write
+
+Opening the drawer on the demo tenant produced "no project data has been indexed": items created
+before the assistant existed were never pushed. `scripts/ai-backfill.mjs` walks the task service's
+internal item facts and posts each one to the ingestion endpoint (idempotent by content hash), and
+the internal payload gained `key`, `description`, `type` and `priority` (task `be29b93`) so a
+document is worth retrieving. It indexed 23 items in one run.
+
+### A regression found while verifying in a real browser
+
+Every page sat on "Loading…" in the production build. The cause was the route-level
+`src/app/loading.tsx` fallback, which Next 16's standalone build never replaces with the streamed
+content - the exact regression `v1.0.2` fixed by removing that file, reintroduced in `IMP-T19`.
+Removed again, recorded in `UI_UX_DESIGN.md` and the changelog as a fix.
+
+### Verification
+
+- 5 new drawer tests (closed renders nothing; labelled dialog with the assistant; Escape and close;
+  project picker populated; drafting hidden without the permission), 88 web tests, `tsc` clean, web
+  CI and CodeQL green (PR #21); task CI green (PR #8).
+- In a real browser: logged in, clicked **Neat AI**, drawer opened with the question box and both
+  actions, asked "What does AUTH-1 cover, and what is its status?" and got
+  *"AUTH-1 covers `Implement device-bound sessions`. Its status is TODO, with HIGH priority, type
+  TASK, and an estimate of 5…"* with five source chips (`[1] AUTH-1 … [5] PLANX-1`).
+- Screenshot could not be taken: the desktop window was not visible in this session, so the drawer
+  was checked through the accessibility tree and live DOM instead.
+- Platform `764da51`; `platform-ci` and `e2e` green.
+
+### Next
+
+1. **Worklog and chat ingestion** - the corpus is task items only; entries and channel messages
+   would make "what did we discuss about FlowX" answerable (chat needs a team id in the document
+   contract first).
+2. **Assistant entry points** - a "draft this from the item drawer" button, and a summary button on
+   the timesheet.
+
+- OpenCade
+

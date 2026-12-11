@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | Neat AI drawer + backfill |
+| platform | `764da51` | Neat AI drawer + backfill |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `df9d8e6` | idle review; remote timer stop; device ownership; internal entry window |
