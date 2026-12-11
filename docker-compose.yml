@@ -24,7 +24,7 @@ x-healthcheck: &healthcheck
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     restart: unless-stopped
     networks: [neatsprint]
     mem_limit: 1g
@@ -391,6 +391,12 @@ services:
       AI_DAILY_REQUESTS_PER_USER: ${AI_DAILY_REQUESTS_PER_USER:-100}
       AI_MONTHLY_TOKENS_PER_TENANT: ${AI_MONTHLY_TOKENS_PER_TENANT:-2000000}
       AI_SERVICE_PERMISSIONS: "ai:use,task:item:view,team:team:view,work:log:view_own,chat:channel:view"
+      BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
+      SERVICE_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-stub}
+      EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-384}
+      AI_SEARCH_LIMIT: ${AI_SEARCH_LIMIT:-8}
+      AI_SEARCH_MIN_SCORE: ${AI_SEARCH_MIN_SCORE:-0.15}
       RUN_MIGRATIONS: "true"
     ports:
       - "${AI_PORT:-8009}:8000"

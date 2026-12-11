@@ -85,6 +85,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-11 - **Unreleased**: retrieval library for the AI assistant (`P3-T02`, `P3-T03`,
+  ADR-043). Documents arrive through an internal, service-token-only API and are stored in
+  `ai_documents` / `ai_chunks` with a **pgvector HNSW cosine** index; ingestion scrubs, chunks with
+  overlap and is idempotent by content hash. `POST /ai/search` filters
+  `required_permission IN (caller ∩ service)` in SQL, so a passage is only ever returned to someone
+  who could open it in the product, and returns citations with the score and applied permissions.
+  A delete purges the chunks immediately (`P3-T08` hook). The local database image becomes
+  `pgvector/pgvector:pg16`. AI service `17f135c`.
 - 2026-12-11 - **Unreleased**: AI service safety rails (`P3-T01`, `P3-T04`, `P3-T09`, `P3-T10`,
   `P3-T11`, ADR-042). A provider adapter with a deterministic in-process `stub` (and named cloud
   providers that fail clearly rather than fall back), a code prompt registry carrying version and

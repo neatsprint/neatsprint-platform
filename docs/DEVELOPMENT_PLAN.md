@@ -30,7 +30,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
-| P3 Intelligence | 16 | 5 | In progress (T01, T04, T09, T10, T11 - safety rails) |
+| P3 Intelligence | 16 | 7 | In progress (T01-T04, T09-T11; retrieval shipped) |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -1162,8 +1162,23 @@ Kept here so the design does not accidentally preclude it.
   refuses to build a cloud provider (zero retention only). **Cloud clients are the follow-up that
   needs the vendor decision** (ADR-042 open question 1); the adapter contract and the whole
   pipeline are exercised by the stub. Verified with 47 tests, ruff, mypy strict and live calls.
-- [ ] **P3-T02** pgvector schema + embedding pipeline for permitted text (items, comments, logs).
-- [ ] **P3-T03** RAG retrieval with strict tenant + permission filters.
+- [x] **P3-T02** pgvector schema + embedding pipeline for permitted text (items, comments, logs).
+  **Done 2026-12-11** (ai `17f135c`, ADR-043): `ai_documents` + `ai_chunks` with a pgvector HNSW
+  cosine index (384 dims) and RLS per tenant; the local image moves to `pgvector/pgvector:pg16`
+  (same PostgreSQL 16, existing data preserved and verified). Documents arrive through
+  `POST /internal/documents` with the single permission a reader needs; ingestion scrubs, hashes,
+  chunks (900/120 on sentence then word boundaries), embeds and is **idempotent by content hash**,
+  so re-saving an unchanged item costs nothing. `EMBEDDING_PROVIDER=stub` hashes tokens into a
+  fixed vector — deterministic, offline and free — behind the same adapter pattern as the chat
+  provider, with cloud embedders answering `embedding_not_implemented` until chosen.
+- [x] **P3-T03** RAG retrieval with strict tenant + permission filters.
+  **Done 2026-12-11** (ai `17f135c`): `POST /ai/search` embeds the query and filters
+  `required_permission IN (caller ∩ service)` **in SQL**, joined to live documents only, ordered by
+  cosine distance with a score floor and a limit; it returns the best chunk per document with
+  citations (`source`, `source_id`, `title`, `snippet`, `score`) and the permission set actually
+  applied. Unknown sources are refused against an allow-list. Live: an ingested
+  `report:productivity:view` document was invisible because the service account lacks that right,
+  while task and worklog documents matched; deleting a document purged its chunk (3 → 2).
 - [x] **P3-T04** On-behalf-of auth so AI never exceeds the caller's permissions.
   **Done 2026-12-11** (ai `2d6b16c`): `TOOL_PERMISSIONS` maps each tool to the permission it needs
   and `CallScope.has` requires **both** the caller's and the AI service account's permission — the

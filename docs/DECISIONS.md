@@ -1027,6 +1027,41 @@ Field testing showed three gaps, now closed:
   shipping an answer that looks real. Quota and cost figures rely on provider-reported token
   counts; the local estimate only guards the pre-call check.
 
+## ADR-043 - Retrieval is a permission-filtered vector library fed by internal ingestion
+
+- **Status**: Accepted (2026-12-11)
+- **Date**: 2026-12-11
+- **Context**: `P3-T02`/`T03` add retrieval over project text. The AI service may not read another
+  service's database (`ADR-002`), and every retrieved passage must be something the caller could
+  have opened themselves (`FR-AI-01`, `FR-AI-04`). Deletions must never leave a stale vector behind
+  (`FR-AI-05`, `P3-T08`).
+- **Decision**:
+  - **Documents arrive through an internal API**, `POST /internal/documents`, guarded by the shared
+    service token and mounted outside `/api/v1` so the gateway never exposes it. Ownership services
+    push `{tenant, source, source_id, title, content, required_permission, project_id, owner_id}`
+    and call `DELETE /internal/documents/{source}/{source_id}` when the record disappears; deletes
+    remove the chunks immediately.
+  - **One permission per document, enforced in SQL.** Retrieval filters
+    `required_permission IN (caller ∩ service)`, so a document is reachable only with a right both
+    sides hold; there is no post-filtering in the prompt layer.
+  - **Chunking is fixed-window with overlap** (900/120 by default) split on sentence then word
+    boundaries, because chunk size affects retrieval quality more than the model does.
+  - **pgvector with an HNSW cosine index**, embedding `vector(384)`, `pgvector/pgvector:pg16` as the
+    local image (same PG 16, existing data preserved). The embedding model name is stored per
+    document and per chunk, so a model change is detectable and a re-embed is a job, not a guess.
+  - **Idempotent ingestion by content hash**: re-pushing an unchanged document does no embedding
+    work, which keeps "save on every edit" cheap.
+  - **Embedding adapter mirrors the chat adapter**: `EMBEDDING_PROVIDER=stub` hashes tokens into a
+    fixed vector (deterministic, offline, free); `openai`/`gemini`/`cohere` answer
+    `embedding_not_implemented` until chosen. Changing the embedding provider means re-embedding the
+    library and a new dimension in the schema.
+  - **Sources are an allow-list** (`AI_DOCUMENT_SOURCES`), so a caller cannot invent a source that
+    bypasses a permission mapping.
+- **Consequences**: No cross-service database access and no unpermissioned retrieval. Two
+  operational costs: producers must call the two internal endpoints (which lands with each
+  feature's integration), and a model change requires a re-embed job. The stub embedder makes
+  ranking demonstrable but not production-quality; it is clearly labelled by its model name.
+
 ---
 
 ## Decision Log Summary
@@ -1073,6 +1108,7 @@ Field testing showed three gaps, now closed:
 | 038 | Mobile Google sign-in (`P2-T24`) ships after release signing, before store submission | Accepted | Phase 2 |
 | 039 | Push delivery is direct FCM from IAM, disabled without a service account | Accepted | Phase 2 |
 | 042 | AI mirrors the caller's permissions, audits everything, and has provider/quota/kill switches | Accepted | Phase 3 |
+| 043 | Retrieval is a permission-filtered vector library fed by internal ingestion | Accepted | Phase 3 |
 | 040 | Remote timer stop queues a `STOP_TIMER` device command instead of writing the entry | Accepted | Phase 2 |
 | 041 | Mobile releases build with EAS; credentials and stores stay owner-provisioned | Accepted | Phase 2 |
 
@@ -1101,6 +1137,7 @@ Field testing showed three gaps, now closed:
 | 2026-12-09 | ADR-040 added and accepted: the phone stops a desktop timer by queueing a `STOP_TIMER` device command, so the agent writes the entry with its idle segments; web-started timers fall back to `/work/stop` (`P2-T11`) |
 | 2026-12-09 | ADR-041 added and accepted: mobile builds and submission use EAS (preview APK, production store binary, EAS-managed keystore/versions); the release workflow is manual and gated on `EXPO_TOKEN`; store metadata lives in the repo, accounts and legal URLs stay owner blockers (`P2-T13`) |
 | 2026-12-11 | ADR-042 added and accepted: the AI service uses a provider adapter with a deterministic stub, enforces on-behalf-of permissions as an intersection, writes an append-only audit row per request, redacts PII twice, and gates spend with quotas plus platform and tenant switches (`P3-T01/T04/T09/T10/T11`) |
+| 2026-12-11 | ADR-043 added and accepted: retrieval uses pgvector with an HNSW cosine index over internally ingested documents, one `required_permission` per document filtered in SQL against the caller ∩ service intersection, idempotent ingestion by content hash, and an embedding adapter whose stub keeps CI vendor-free (`P3-T02/T03`) |
 
 ---
 

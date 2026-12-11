@@ -19,13 +19,13 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `26d6ae4` | P3 safety rails (AI service) |
+| platform | `PENDING` | P3 retrieval library (pgvector) |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `340b8bb` | idle review; remote timer stop; device ownership + one-desktop rule |
 | monitoring | `a9e1629` | devices, captures, privacy; internal STOP_TIMER (owner-checked) |
 | task | `f1d6cc7` | sprint/comment edits, GitHub linking |
-| ai | `2d6b16c` | AI service: provider adapter + stub, on-behalf-of scope, audit, PII, quotas |
+| ai | `17f135c` | AI service: provider + embedding adapters (stub), scope, audit, PII, quotas, pgvector retrieval |
 | chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
 | web | `938aa54` | Chat, prefs, NS tile icon + lockup, scrum UI; GitHub E2E selector |

@@ -667,6 +667,7 @@ append-only audit row per call.
 | Method | Path | Permission | Purpose |
 | :--- | :--- | :--- | :--- |
 | POST | `/ai/ask` | `ai:use` + the prompt's permission | Answer a question from permitted data |
+| POST | `/ai/search` | `ai:use` | Vector search over indexed text, filtered by permission |
 | GET | `/ai/prompts` | `ai:use` | Prompts this caller may use (no template text) |
 | GET | `/ai/usage` | `ai:use` | My requests/tokens today and the workspace month, with limits |
 | GET | `/ai/audit` | `ai:audit:view` | Audit log, newest first (`limit`, `offset`, `meta.total`) |
@@ -685,10 +686,20 @@ requests or monthly per-tenant tokens; the gateway renders its rate-limit page, 
 `422 question_required` / `question_too_long` / `prompt_variables_missing`,
 `503 provider_not_configured` / `provider_terms_rejected` / `provider_not_implemented`.
 
-Deferred to the core-value wave (`P3-T02`…`T07`): retrieval and citations, SSE streaming,
-`/ai/summaries/work`, `/ai/summaries/standup`, `/ai/drafts/backlog-item`, `/ai/actions/{id}/confirm`
-and `/ai/conversations`. The prompt registry already carries `work_summary` and `standup` entries,
-but no route selects them yet.
+`POST /ai/search` takes `{"query": "...", "limit"?: 1-50, "min_score"?: 0-1, "sources"?: [...]}`
+and returns `{"results": [{"document_id", "source", "source_id", "title", "snippet", "score",
+"permission", "project_id"}], "permissions": [...]}` where `permissions` is the intersection of
+caller and service actually applied. Only documents whose `required_permission` is in that
+set are candidates, and the best chunk per document is returned.
+
+Ingestion is internal only (`POST /internal/documents`, `DELETE /internal/documents/{source}/{id}`,
+`X-Service-Token`, mounted outside `/api/v1`): producers push permitted text with the permission a
+reader needs, and a delete purges the chunks immediately (`P3-T08`).
+
+Deferred to the core-value wave (`P3-T05` through `T07`): SSE streaming, `/ai/summaries/work`,
+`/ai/summaries/standup`, `/ai/drafts/backlog-item`, `/ai/actions/{id}/confirm` and
+`/ai/conversations`. The prompt registry already carries `work_summary` and `standup` entries, but
+no route selects them yet.
 
 ### 2.11 Platform endpoints
 
