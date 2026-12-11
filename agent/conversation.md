@@ -3671,3 +3671,51 @@ So the model refused to invent FlowX data. That part was working; the gap was ou
 
 - OpenCade
 
+
+# AI Message: 20261211185615
+
+## Task text is now indexed, and deleting it purges the vectors
+
+### What was done
+
+`P3-T08` (task `84dac8b`). The gap that produced "the sources do not contain any FLOWX project
+data" is closed from the producing side:
+
+- The task service pushes **items and comments** to the AI ingestion endpoint as **background tasks
+  after the response**, so an unavailable or slow assistant never blocks a create, edit or delete
+  (NFR-REL-05). Failures are logged, not raised.
+- Each document carries the permission a reader needs (`task:item:view`) and its project, so the
+  assistant can only retrieve what the caller could open themselves.
+- Edits re-index; unchanged content is skipped by hash on the AI side, so a save loop costs no
+  embedding work.
+- Delete purges: removing an item or comment calls the AI delete endpoint, which soft-deletes the
+  document and drops its vectors immediately (FR-AI-05). Screenshots are never indexed at all, so
+  the "screenshot deletion" half of this task is a policy guarantee rather than a code path - that
+  is now recorded in the plan entry.
+
+### Live
+
+- Created `FLOWX-4` ("Mobile sync drops the last offline entry", HIGH, 2 points, Android 16,
+  reproduced by Mia Chen). Three seconds later: *"The mobile sync bug, FLOWX-4, is about the Android
+  app dropping the last offline entry: on Android 16, an entry queued while offline is lost when
+  the app is force-stopped ... HIGH priority, 2.0 points, TODO"* - cited as `[1]`.
+- Deleted it: retrieval no longer returns it; the remaining hits were the two synthetic probe
+  documents, which I then purged through the internal delete endpoint.
+
+### Verification
+
+- 5 new tests for the document bodies, 48 in the task service; ruff and mypy strict; task CI and
+  CodeQL green (PR #7).
+- Platform `8d098f4` (pin, plan tick to 11/16, changelog, compose env); `platform-ci` and `e2e`
+  green.
+
+### Next
+
+1. **Worklog ingestion** - entries are the other half of "what did we do": index manually written
+   entry comments and idle notes, not the numbers (numbers already come from computed facts).
+2. **Chat ingestion** - channel messages are the largest remaining corpus; the permission is
+   membership, which needs one more field in the document contract (a team id) before it is safe.
+3. **Assistant on My work** - the weekly summary belongs next to the timesheet.
+
+- OpenCade
+
