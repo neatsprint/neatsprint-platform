@@ -85,6 +85,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-11 - **Unreleased**: the assistant answers time questions with computed facts rather than
+  retrieved prose (`P3-T05`, ADR-044 amendment). Worklog gains
+  `GET /internal/projects/{id}/time` (per-user totals over a half-open window, capped at a year);
+  the assistant detects an hours/ranking question, resolves the project the user names, requires
+  `work:log:view_team` for the caller **and** the service account, resolves display names through
+  IAM's internal lookup, and passes the figures to the model as authoritative. Zero-score retrieval
+  hits are no longer cited, and the panel renders the ranking. AI `18d47de`, worklog `df9d8e6`,
+  web `756e0cd`.
 - 2026-12-11 - **Unreleased**: the assistant's web surface (`P3-T05`..`T07`, `S-08a`). A board panel
   (only with `ai:use`) offers a question box, **Ask** with a streamed answer and the sources it used,
   **Summarise my week**, and — with `task:item:create` — **Draft an item from this**. Drafts open an
