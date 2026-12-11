@@ -3563,3 +3563,48 @@ vendor we agreed - and that stays a `.env` change (`LLM_PROVIDER`, `LLM_BASE_URL
 
 - OpenCade
 
+
+# AI Message: 20261211172641
+
+## P3-T05..T07 now have a face: the assistant panel
+
+### What was done
+
+The assistant existed as an API; that is not something anyone can review. The board now carries an
+assistant panel (web `a43ec1d`, `S-08a` in `UI_UX_DESIGN.md`), shown only when the profile holds
+`ai:use`:
+
+- a question box and **Ask**, with the answer *streamed* and the sources it used listed as
+  `[n] title` chips (source, permission and score in the tooltip);
+- **Summarise my week**, which reads your own entries and reports what the data does not contain;
+- **Draft an item from this** (only with `task:item:create`), which opens an editable review block —
+  title, description, priority, estimate, acceptance criteria — with **Create item** and
+  **Discard**, and the line *"Nothing is written until you create it. This draft expires in one
+  hour."*
+
+Under it, one BFF catch-all (`/api/session/ai/[...path]`) proxies GET/POST to the AI service and
+passes `text/event-stream` through unbuffered, so the browser never holds the access token. The SSE
+parser is a pure function in `src/lib/assistant.ts`, which is why the awkward cases (a frame split
+across two reads, a keep-alive, an incomplete trailing frame) are unit-tested rather than hoped for.
+
+### Verification
+
+- 11 new web tests (SSE parsing across boundaries, incomplete frame, error frame, cost/citation
+  labels, panel streaming, service error surface, permission gating, draft review), 83 total,
+  `tsc` clean, eslint unchanged; web CI and CodeQL green on PR #19.
+- Live: the panel renders on the board for the owner (header, subtitle and draft action present);
+  `POST /api/session/ai/ask` through the BFF answered `200` with 2 citations — *"Priya owns the SSO
+  login failure [1]"* — and `/api/session/ai/ask/stream` returned `text/event-stream` with 10
+  frames, beginning `event: meta`.
+- Platform `438fd66` (web pin, `S-08a`, plan note, changelog); `platform-ci` and `e2e` green.
+
+### Next
+
+1. **`P3-T08`** — the deletion half of retrieval: item/comment/screenshot services must call
+   `/internal/documents/...` on delete, so a deleted record cannot be cited afterwards.
+2. **Assistant on My work** — the weekly summary currently lives in the board panel; the natural
+   home is the timesheet page, one click from "log time".
+3. **Production provider** — unchanged and still yours; six environment values, no code.
+
+- OpenCade
+
