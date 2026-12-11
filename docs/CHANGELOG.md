@@ -85,6 +85,16 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-11 - **Unreleased**: the AI assistant's core value (`P3-T05`, `P3-T06`, `P3-T07`,
+  ADR-044). `POST /ai/ask` now retrieves first and answers only from numbered sources, returning
+  `citations` and recording them on the audit row; `POST /ai/ask/stream` streams the same answer as
+  server-sent events. `POST /ai/summaries/work` and `/ai/summaries/standup` read the caller's own
+  entries through Worklog's internal API (which gained a half-open time window). `POST
+  /ai/drafts/backlog-item` stores a validated draft with an expiry, and
+  `POST /ai/actions/{id}/confirm` creates the item with the **caller's own token**, so the task
+  service still applies its own permission check; discard and re-confirm are explicit. One
+  `openai-compatible` client (base URL + model + key) makes the vendor a configuration value; the
+  development endpoint is wired via `.env` only. AI service `71f4277`, worklog `f500269`.
 - 2026-12-11 - **Unreleased**: retrieval library for the AI assistant (`P3-T02`, `P3-T03`,
   ADR-043). Documents arrive through an internal, service-token-only API and are stored in
   `ai_documents` / `ai_chunks` with a **pgvector HNSW cosine** index; ingestion scrubs, chunks with

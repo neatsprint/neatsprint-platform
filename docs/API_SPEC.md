@@ -660,30 +660,60 @@ them. Delivery is the channel prompt only — no per-member nudges (deferred).
 
 ### 2.10 AI (P3) - `/api/v1/ai`
 
-Implemented in the safety-rails slice (`P3-T01/T04/T09/T10/T11`, ADR-042). Every route declares a
-permission; the answer pipeline redacts PII, enforces quotas before spending, and writes one
-append-only audit row per call.
+Implemented across the safety-rails, retrieval and core-value slices (`P3-T01`..`T07`, ADR-042..044).
+Every route declares a permission; the pipeline redacts PII, enforces quotas before spending and
+writes one append-only audit row per call. Answers are grounded in retrieved sources with citations.
 
 | Method | Path | Permission | Purpose |
 | :--- | :--- | :--- | :--- |
-| POST | `/ai/ask` | `ai:use` + the prompt's permission | Answer a question from permitted data |
+| POST | `/ai/ask` | `ai:use` | Grounded answer with citations |
+| POST | `/ai/ask/stream` | `ai:use` | The same answer as SSE (`meta`, `token`, `done`, `error`) |
+| POST | `/ai/summaries/work` | `work:log:view_own` | Summary of my own logged work |
+| POST | `/ai/summaries/standup` | `work:log:view_own` | My daily scrum draft (Yesterday/Today/Blockers) |
+| POST | `/ai/drafts/backlog-item` | `task:item:create` | Draft an item; nothing is written |
+| GET | `/ai/actions/{id}` | `ai:use` | My own draft |
+| POST | `/ai/actions/{id}/confirm` | `task:item:create` | Create the item with my own token |
+| POST | `/ai/actions/{id}/discard` | `ai:use` | Drop my draft |
 | POST | `/ai/search` | `ai:use` | Vector search over indexed text, filtered by permission |
 | GET | `/ai/prompts` | `ai:use` | Prompts this caller may use (no template text) |
 | GET | `/ai/usage` | `ai:use` | My requests/tokens today and the workspace month, with limits |
 | GET | `/ai/audit` | `ai:audit:view` | Audit log, newest first (`limit`, `offset`, `meta.total`) |
 | GET | `/ai/admin/state` | `core:tenant:update` | Workspace switch and quota overrides |
-| POST | `/ai/admin/state` | `core:tenant:update` | Enable/disable the assistant with a reason |
 
 `POST /ai/ask` takes `{"question": "...", "prompt_id": "ask"}` and answers
 `{"answer", "action", "prompt_version", "provider", "model", "usage": {"prompt_tokens",
-"completion_tokens", "cost_micros"}, "redactions", "tools", "sources", "audit_id", "latency_ms"}`.
-`tools` lists only what the caller **and** the service account may use.
+"completion_tokens", "cost_micros"}, "redactions", "tools", "sources", "citations", "audit_id",
+"latency_ms"}`. `citations` lists the retrieved sources the model was given (`index`, `document_id`,
+`source`, `source_id`, `title`, `snippet`, `score`, `permission`); `sources` carries the same
+document ids onto the audit row. `tools` lists only what the caller **and** the service account may
+use. The model is instructed to answer only from those sources and to say what is missing, so an
+empty library produces an honest refusal rather than a guess.
 
-Error codes: `409 ai_disabled` (platform or workspace switch; the detail carries the reason —
+`POST /ai/ask/stream` returns `text/event-stream`: one `meta` event (`action`, `prompt_version`,
+`citations`), then `token` events (`{"text": "..."}`), then `done` with the same body as `/ai/ask`,
+or `error` (`{"code", "detail"}`). Anything that can be a normal status code (auth, quota, switch,
+provider configuration) is raised **before** the stream starts.
+
+`POST /ai/summaries/work` takes `{"from_date"?, "to_date"?, "focus"?}` (default: last 7 days) and
+reads the caller's own entries through Worklog's internal API; the response adds `period` and
+`entries`. `POST /ai/summaries/standup` reads the last two days and answers with exactly three
+headings (Yesterday, Today, Blockers).
+
+`POST /ai/drafts/backlog-item` takes `{"brief", "project_id"?}` and returns
+`{"action_id", "status": "DRAFT", "expires_at", "draft": {"title", "description",
+"acceptance_criteria", "estimate_points", "priority"}, "audit_id"}`. Nothing is written to the
+backlog. `POST /ai/actions/{id}/confirm` creates the item with the **caller's own token** (so the
+task service applies its own permission check) and marks the action `CONFIRMED`; a second confirm is
+`409 action_confirmed`, an expired draft is `409 action_expired`, and another user's draft is
+`404 not_found`. `POST /ai/actions/{id}/discard` closes it without writing.
+
+Error codes: `409 ai_disabled` (platform or workspace switch; the detail carries the reason -
 `503` would be replaced by the gateway's generic page), `429 ai_quota_exceeded` (daily per-user
 requests or monthly per-tenant tokens; the gateway renders its rate-limit page, so clients read
 `/ai/usage` for the limit and remaining allowance), `403 ai_scope_denied`, `404 prompt_unknown`,
-`422 question_required` / `question_too_long` / `prompt_variables_missing`,
+`409 action_confirmed` / `action_expired` / `action_discarded` / `action_not_draft`,
+`422 question_required` / `question_too_long` / `prompt_variables_missing` / `unknown_source` /
+`project_required` / `invalid_period`, `502 draft_unusable` (the model did not return usable JSON),
 `503 provider_not_configured` / `provider_terms_rejected` / `provider_not_implemented`.
 
 `POST /ai/search` takes `{"query": "...", "limit"?: 1-50, "min_score"?: 0-1, "sources"?: [...]}`

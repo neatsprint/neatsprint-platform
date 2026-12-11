@@ -1,4 +1,4 @@
-# NeatSprint — Development Plan
+  `meta` -> `token`* -> `done`/`error` over SSE with `X-Accel-Buffering: no`, raising anything that
 
 > **Status**: Approved v1.0 · **Version**: 1.0 · **Last updated**: 2026-11-21
 > **Owner**: Laksiri Fernando · **Executor**: OpenCade (AI)
@@ -30,7 +30,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M4 Reports & Console | 26 | 26 | 26 done · M4 complete |
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
-| P3 Intelligence | 16 | 7 | In progress (T01-T04, T09-T11; retrieval shipped) |
+| P3 Intelligence | 16 | 10 | In progress (T01-T07, T09-T11) |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -1187,9 +1187,28 @@ Kept here so the design does not accidentally preclude it.
   not is equally unavailable (`403 ai_scope_denied`). Prompts declare their own permission, so
   `work_summary` is refused without `work:log:view_own`. Tools are recorded on the audit row.
 
-- [ ] **P3-T05** `POST /ai/ask` with streaming (SSE) and citations.
-- [ ] **P3-T06** Work summary + standup draft generation.
-- [ ] **P3-T07** Backlog assistant: draft item, estimate suggestion, confirmation-gated write.
+- [x] **P3-T05** `POST /ai/ask` with streaming (SSE) and citations.
+  **Done 2026-12-11** (ai `71f4277`, ADR-044): `ask` prompt v2 takes a numbered `{context}` block
+  built from the retrieval library and is instructed to cite `[n]`; the response carries
+  `citations` and the audit row records the document ids. `POST /ai/ask/stream` emits
+  `meta` -> `token`* -> `done`/`error` over SSE, with `X-Accel-Buffering: no`; anything that
+  can be a normal status code is raised before the stream opens. The cloud client is `openai-compatible`
+  (`LLM_BASE_URL`/`LLM_MODEL`/key), which is what makes the vendor a configuration value.
+  Live (development endpoint, DeepSeek V4.1 Flash): a grounded answer citing AUTH-12 with the
+  correct owner and blocker, and 9 token frames through the gateway.
+- [x] **P3-T06** Work summary + standup draft generation.
+  **Done 2026-12-11** (ai `71f4277`, worklog `f500269`): `/ai/summaries/work` (default last 7 days)
+  and `/ai/summaries/standup` read the caller's own entries through Worklog's internal API, which
+  gained a half-open `started_from`/`started_before` window; the model is told to name what the
+  data does not contain, and templates say the entry list is item ids only. Live: a summary over 23
+  entries and a standup draft with Yesterday/Today/Blockers.
+- [x] **P3-T07** Backlog assistant: draft item, estimate suggestion, confirmation-gated write.
+  **Done 2026-12-11** (ai `71f4277`): `/ai/drafts/backlog-item` asks for JSON, parses it leniently
+  (fences, prose, trailing text) and validates strictly, then stores an `ai_actions` row with an
+  expiry; `/ai/actions/{id}` reads the caller's own draft, `/confirm` creates the item with the
+  caller's own token (the task service applies its own permission check) and `/discard` closes it.
+  Live: draft → confirm created `AUTH-20` in "Authentication" with five acceptance criteria, a
+  second confirm answered `409 action_confirmed`, and the probe item and action were removed.
 - [ ] **P3-T08** Deletion hooks: purge embeddings on screenshot/task deletion.
 - [x] **P3-T09** AI audit log (prompt, tools, sources, response) with admin viewer.
   **Done 2026-12-11** (ai `2d6b16c`): `ai_audit_entries` stores the scrubbed prompt, tools, sources,
@@ -1250,3 +1269,4 @@ Kept here so the design does not accidentally preclude it.
 | 2026-11-23 | Board drag-and-drop transitions with optimistic rollback, item drawer with comments and status moves | 16/33 tasks done |
 | 2026-11-23 | Sprint planning UI and teams admin | 18/33 tasks done |
 | 2026-11-23 | RLS tenant isolation on Task/Team tables; M1 complete 34/34 | M1 gate closed |
+  `citations` and the audit row records the document ids. `POST /ai/ask/stream` emits

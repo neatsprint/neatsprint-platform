@@ -1062,6 +1062,44 @@ Field testing showed three gaps, now closed:
   feature's integration), and a model change requires a re-embed job. The stub embedder makes
   ranking demonstrable but not production-quality; it is clearly labelled by its model name.
 
+## ADR-044 - One OpenAI-compatible client; the development vendor is OpenCode Go, production stays open
+
+- **Status**: Accepted (2026-12-11)
+- **Date**: 2026-12-11
+- **Context**: `P3-T05`–`T07` need real model output to be worth building, but the production
+  vendor is undecided and every candidate bills, holds data and words its terms differently. The
+  owner subscribes to **OpenCode Go**, whose inference endpoint is OpenAI-compatible at
+  `https://opencode.ai/inference/go/openai/v1` (DeepSeek V4.1 Flash, $0.15/$0.60 per Mtok, 0-day
+  retention under a ZDR agreement renewed monthly). Its documentation says Go is built for coding
+  agents and asks clients to identify themselves and send a stable `x-opencode-session`; embedding
+  and decision endpoints need neither.
+- **Decision**:
+  - **One client, configured not coded.** The cloud provider is `openai-compatible` with
+    `LLM_BASE_URL`, `LLM_MODEL`, `OPENAI_API_KEY` and the two price values. OpenAI, Azure, DeepSeek,
+    a local vLLM/Ollama server and the development endpoint are therefore the same code. Native
+    Anthropic/Gemini clients stay unbuilt until a vendor is chosen.
+  - **OpenCode Go is development and testing only.** It is wired through `.env` (gitignored) with
+    `OPENCODE_API_KEY`, a product user agent and a per-conversation session id. No customer data
+    belongs there: production uses a separate vendor, and switching is those environment values
+    plus, if the vendor is not OpenAI-shaped, one client module.
+  - **Grounded answers.** `POST /ai/ask` retrieves first and instructs the model to answer only
+    from numbered sources, returning the citations it was given; an empty library yields an honest
+    "no source matched" answer rather than a guess.
+  - **Streaming is additive.** `POST /ai/ask/stream` speaks SSE (`meta`, `token`, `done`, `error`)
+    with `X-Accel-Buffering: no`; anything that can be a normal status code is raised before the
+    stream opens, so clients never parse errors out of an event body. `/ai/ask` stays JSON.
+  - **Writes stay confirm-gated.** A draft is stored in `ai_actions` with an expiry and belongs to
+    its creator; confirming creates the item with the **caller's own token**, so the task service
+    applies its own permission check and audit. The AI service holds no write credential.
+  - **Output budget of 1600 tokens.** An 800-token cap was exhausted by reasoning on a summary,
+    returning an empty answer; the cap is now explicit and configurable.
+- **Consequences**: The vendor decision is configuration, and development is unblocked without a
+  new account. The development endpoint is not covered by any SLA and is intended for coding
+  agents, so it must not be treated as the production path; its ZDR agreement is also renewed
+  monthly, which is another reason production data never goes there. Streaming token counts are
+  estimates when the provider omits usage on the final chunk; quota enforcement still relies on the
+  pre-call estimate.
+
 ---
 
 ## Decision Log Summary
@@ -1109,6 +1147,7 @@ Field testing showed three gaps, now closed:
 | 039 | Push delivery is direct FCM from IAM, disabled without a service account | Accepted | Phase 2 |
 | 042 | AI mirrors the caller's permissions, audits everything, and has provider/quota/kill switches | Accepted | Phase 3 |
 | 043 | Retrieval is a permission-filtered vector library fed by internal ingestion | Accepted | Phase 3 |
+| 044 | One OpenAI-compatible client; OpenCode Go for development, production vendor still open | Accepted | Phase 3 |
 | 040 | Remote timer stop queues a `STOP_TIMER` device command instead of writing the entry | Accepted | Phase 2 |
 | 041 | Mobile releases build with EAS; credentials and stores stay owner-provisioned | Accepted | Phase 2 |
 
@@ -1138,6 +1177,7 @@ Field testing showed three gaps, now closed:
 | 2026-12-09 | ADR-041 added and accepted: mobile builds and submission use EAS (preview APK, production store binary, EAS-managed keystore/versions); the release workflow is manual and gated on `EXPO_TOKEN`; store metadata lives in the repo, accounts and legal URLs stay owner blockers (`P2-T13`) |
 | 2026-12-11 | ADR-042 added and accepted: the AI service uses a provider adapter with a deterministic stub, enforces on-behalf-of permissions as an intersection, writes an append-only audit row per request, redacts PII twice, and gates spend with quotas plus platform and tenant switches (`P3-T01/T04/T09/T10/T11`) |
 | 2026-12-11 | ADR-043 added and accepted: retrieval uses pgvector with an HNSW cosine index over internally ingested documents, one `required_permission` per document filtered in SQL against the caller ∩ service intersection, idempotent ingestion by content hash, and an embedding adapter whose stub keeps CI vendor-free (`P3-T02/T03`) |
+| 2026-12-11 | ADR-044 added and accepted: one OpenAI-compatible client configured by base URL/model/key makes the vendor a config value; OpenCode Go (DeepSeek V4.1 Flash, ZDR monthly) is development/testing only, production uses a separate vendor; answers are grounded with citations, streaming is additive SSE, and writes stay confirm-gated with the caller's own token (`P3-T05/T06/T07`) |
 
 ---
 
