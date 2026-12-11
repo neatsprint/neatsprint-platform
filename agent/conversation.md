@@ -3433,3 +3433,58 @@ ADR-042). The four guarantees that cannot be added later now exist:
 
 - OpenCade
 
+
+# AI Message: 20261211083706
+
+## P3 retrieval shipped: pgvector library, permission-filtered, vendor-free
+
+### What was done
+
+`P3-T02` and `P3-T03` are complete in `neatsprint-ai` (`17f135c`, ADR-043).
+
+- **Storage**: `ai_documents` + `ai_chunks` with a pgvector **HNSW cosine** index (384 dims), RLS
+  per tenant. The local database image is now `pgvector/pgvector:pg16` - same PostgreSQL 16, and I
+  verified the existing `db_ai` data survived the switch.
+- **Ingestion**: `POST /internal/documents` (service token, mounted outside `/api/v1` so the
+  gateway never exposes it) takes one document with the **single permission a reader needs**.
+  Ingestion scrubs, hashes, chunks (900/120, sentence then word boundaries) and embeds. It is
+  **idempotent by content hash**, so pushing an unchanged item on every save costs no embedding
+  work. `DELETE /internal/documents/{source}/{id}` soft deletes and purges the chunks immediately -
+  the `P3-T08` deletion hook.
+- **Retrieval**: `POST /ai/search` filters `required_permission IN (caller ∩ service)` **in SQL**,
+  joins live documents only, orders by cosine distance with a score floor, and returns the best
+  chunk per document with citations plus the permission set actually applied.
+- **Embeddings**: the same adapter pattern as the chat provider. `EMBEDDING_PROVIDER=stub` hashes
+  tokens into a fixed vector - deterministic, offline, free - so CI and local work need no vendor;
+  `openai`/`gemini`/`cohere` answer `embedding_not_implemented` until you choose one, and changing
+  provider means a re-embed plus a new dimension.
+
+### Verification
+
+- 74 unit tests: chunk boundaries and overlap, embedder determinism and similarity ordering, ingest
+  scrubbing/idempotency/chunking, the permission intersection, empty and unknown inputs. Ruff and
+  mypy strict clean; service CI and CodeQL green on PR #4.
+- Live: three documents ingested (1 chunk, an email redacted, re-ingest `changed=false`); search
+  returned the task and worklog matches and **excluded** a `report:productivity:view` document the
+  service account cannot see; deleting a document purged its chunk (3 → 2); probe rows removed.
+- Platform `ef38af7` (pin, ADR-043, `API_SPEC` §2.10, plan ticks, changelog); `platform-ci` and
+  `e2e` green.
+
+### Notes
+
+- A Windows checkout had CRLF in `docker/entrypoint.sh`, so the container failed with "no such
+  file or directory". Added `.gitattributes` (`docker/*.sh text eol=lf`) as the other services do.
+- Producers still have to call the two internal endpoints; that wiring lands with each feature
+  (`P3-T05`..`T07`) rather than being invented now.
+
+### Next
+
+1. **`P3-T05`/`T06`/`T07`** (ask with citations and streaming, work summaries, backlog drafts) are
+   the visible features; they need a real model to be worth building, which is your provider
+   decision - one env var plus one client module.
+2. **`P3-T08`** is half done: deletion works, upstream services still need to call it on delete.
+3. Or continue on P3 infrastructure that needs no vendor: `P3-T13` custom role builder UI (web) or
+   `P3-T14` legal hold + SIEM export.
+
+- OpenCade
+
