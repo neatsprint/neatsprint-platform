@@ -223,6 +223,7 @@ approval. Argo is introduced at M5; before that, a scripted deploy to a single V
 | Postgres (logical) | `pg_dump` to object storage | nightly | 30 days | 24 h / 8 h |
 | Object storage (uploads, exports) | Versioning + cross-region copy (prod) | continuous | 30 days | 15 min / 4 h |
 | Screenshot blobs | **not backed up** (privacy decision) | — | — | — |
+| Tenant snapshot (`NSBK`) | Core `POST /internal/tenants/{id}/backup`, AES-256-GCM under `BACKUP_PASSPHRASE`, stored in `BACKUP_DIR` | on demand today; nightly per-tenant automation is `IMP-BKP-01/08` | operator policy (encrypted storage, 30 days suggested) | 24 h / 2 h |
 | Secrets | Vault/secret manager backup | daily | 30 days | 1 h / 4 h |
 | Config/IaC | Git | continuous | forever | minutes |
 
@@ -233,6 +234,18 @@ Restore drill (quarterly, and before release):
 3. Verify row counts, latest timestamps, and a sample of cross-service references.
 4. Run the smoke suite against the restored environment.
 5. Record actual RTO and any manual steps in `docs/RUNBOOKS.md`.
+
+Tenant-scoped maintenance (ADR-047) is separate from database DR: `scripts/tenant.py backup|restore|
+suspend|resume|purge` drives Core, which orchestrates the services. Production requirements:
+
+- Set `BACKUP_PASSPHRASE` in the secret manager and `BACKUP_DIR` to a mounted encrypted volume; the
+  Compose default mounts `./backups`. Never commit an archive: it contains password hashes.
+- Ensure the operator runs from a host that can reach the internal API only (VPN/bastion); the
+  endpoints are not routed by the gateway.
+- A failed leg reports the service and status in `tenant_operations.error`; fix it and re-run, since
+  restore rolls the tenant back rather than leaving a partial copy.
+- v1 exports six services; Monitoring, AI and Reports are purged but not exported (`IMP-BKP-08`), so
+  include re-ingestion in the restore runbook until that lands.
 
 ---
 

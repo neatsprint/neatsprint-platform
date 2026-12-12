@@ -338,6 +338,33 @@ are tracked in [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md) §3.
 
 ---
 
+### 3.14 Tenant lifecycle operations - *ADR-047*
+
+Provisioning, backup, restore, suspension and purge are **operator-only**. They live on the internal
+API (container network, never routed by the gateway) and require `X-Bootstrap-Token` in Core or
+`X-Service-Token` between services; a tenant user cannot trigger or download a backup.
+
+- **Archive confidentiality**: `NSBK` archives are encrypted with AES-256-GCM under a key derived by
+  scrypt from `BACKUP_PASSPHRASE` (never stored, never in git). Frames are bound to their index, and
+  the manifest is written last with a SHA-256 per part, so truncation, reordering or tampering fails
+  closed. If the passphrase is missing, backup and restore refuse rather than write plaintext.
+- **Archive contents are credential material**: password hashes, sessions, API keys and audit rows
+  are included so a restore is usable. Treat archives like a secrets backup: encrypted storage, least
+  privilege, delete local copies after transfer.
+- **Screenshot pixels are excluded** from every archive, and purge deletes the tenant's object
+  prefix. A restore cannot resurrect a screenshot inside or outside the privacy window.
+- **Suspension** sets the tenant status, revokes sessions and makes IAM refuse sign-in
+  (`tenant_suspended`). The status cache stores only positive answers, so a suspension cannot
+  outlive a restore.
+- **Purge** requires a suspended tenant and the slug as confirmation, deletes rows in all nine
+  services plus object prefixes, and writes a tombstone (slug hash, counts, archive name). The
+  append-only `audit_log` trigger permits DELETE only under `app.allow_audit_purge`, which the purge
+  endpoint sets for its own transaction; normal writes still cannot mutate audit rows.
+- **Isolation**: every export, import and purge binds the session to the target tenant, so RLS
+  applies without a user; a wrong tenant id cannot read or delete another tenant's rows.
+
+---
+
 ## 4. Authorisation
 
 ### 4.1 Model

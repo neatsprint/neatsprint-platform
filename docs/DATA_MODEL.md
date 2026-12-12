@@ -123,8 +123,10 @@ CREATE TRIGGER trg_audit_no_update BEFORE UPDATE OR DELETE ON audit_log
 | `applications` | `code`, `name`, `description`, `is_global` | `TASK_MGMT`, `MONITORING`, `REPORTS`, `CHAT`, `AI_ASSISTANT` |
 | `application_features` | `application_code`, `feature_code`, `name` | catalogue |
 | `tenant_applications` | `tenant_id`, `application_code`, `enabled`, `enabled_at`, `disabled_at` | PK `(tenant_id, application_code)` |
+| `tenant_operations` | `id`, `tenant_id`, `kind`, `status`, `step`, `detail jsonb`, `error`, `artifact`, `requested_by`, `created_at`, `finished_at` | one row per BACKUP/RESTORE/PURGE run (ADR-047); operator-only, no RLS policy needed |
+| `tenant_tombstones` | `id`, `tenant_id`, `slug_hash`, `purged_at`, `counts jsonb`, `artifact`, `requested_by` | immutable record written by purge; `tenant_id` deliberately survives the tenant row |
 
-Indexes: `ix_tenants_status`, `ux_tenant_apps_pk` (composite PK).
+Indexes: `ix_tenants_status`, `ux_tenant_apps_pk` (composite PK), `ix_tenant_operations_tenant` (`tenant_id`, `created_at`).
 
 ---
 
@@ -382,9 +384,14 @@ acting.
 | Project/task data | life of tenant + 30 days after closure | DB backup |
 | Deleted entities (`deleted_at`) | purged 30 days after soft delete | DB backup |
 | AI conversations | 90 days default | DB backup |
+| Tenant archive (`NSBK`) | operator policy; encrypted with `BACKUP_PASSPHRASE` | tenant-scoped export of Core, IAM, Team, Task, Chat, Worklog; screenshots excluded; restore keeps the tenant id |
 
 Screenshot blobs are deliberately excluded from backups: restoring a deleted image would violate
 the privacy promise. This is recorded as a product decision (ADR-006).
+
+Tenant purge (ADR-047) removes rows in every service, the `tenant/{id}/` object prefix and the
+tenant row itself, then writes a tombstone; `audit_log` rows are removed through the sanctioned
+`app.allow_audit_purge` exception rather than by weakening the append-only trigger.
 
 ---
 

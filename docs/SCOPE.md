@@ -64,7 +64,7 @@ planning) without redesign.
 
 | Area | Included |
 | :--- | :--- |
-| Tenancy | Tenant provisioning, plan assignment, tenant settings, application enablement |
+| Tenancy | Tenant provisioning with an owner, plan assignment, tenant settings, application enablement, tenant-scoped encrypted backup/restore, suspension and irreversible purge with a tombstone (ADR-047) |
 | Identity | Email/password, Google OAuth2/OIDC, invitations, password reset, session refresh |
 | Authorization | System roles, custom roles, feature permissions, server-side enforcement |
 | Projects | Project CRUD, project settings, project ↔ team mapping |
@@ -112,6 +112,11 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | FR-TEN-04 | Plan limits (max users, max active projects, screenshot retention) are enforced at the API layer. | M |
 | FR-TEN-05 | Tenant settings include timezone, week start, screenshot interval, privacy window, retention days, aggregation mode. | M |
 | FR-TEN-06 | The Owner can transfer ownership and close the tenant; closure schedules data erasure per retention policy. | S |
+| FR-TEN-07 | An operator can provision a tenant and its Owner in one action through the internal operator API/CLI. | M |
+| FR-TEN-08 | An operator can back up one tenant to a single encrypted archive (data, identity, credentials, settings) without touching other tenants; screenshot pixels are excluded. | M |
+| FR-TEN-09 | An operator can restore a tenant archive into an empty slot, reusing the tenant id, after checksum and row-count verification; a failed restore leaves no partial tenant. | M |
+| FR-TEN-10 | An operator can suspend a tenant (sign-in refused, sessions revoked) and resume it; suspension is reversible and data is retained. | M |
+| FR-TEN-11 | An operator can purge a suspended tenant: rows in every service, tenant-prefixed objects and sessions are removed, and an immutable tombstone records slug hash, counts and time. | M |
 
 ### 4.2 Identity, Onboarding & Session
 
@@ -302,6 +307,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | NFR-REL-03 | Offline capture supports ≥ 7 days / 5,000 events without data loss. |
 | NFR-REL-04 | All write endpoints are idempotent on a client-supplied key; retries never duplicate entries. |
 | NFR-REL-05 | Graceful degradation: if reports or AI are down, core planning and tracking still work. |
+| NFR-REL-06 | Tenant-scoped backup/restore: RPO 24 h and RTO 2 h for one tenant, verified by a round-trip rehearsal before onboarding external tenants. |
 
 ### 5.3 Security & Privacy
 
@@ -314,6 +320,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | NFR-SEC-05 | Audit log is append-only and retained ≥ 1 year. |
 | NFR-SEC-06 | Personal data minimisation: no keystroke contents, no audio, no camera, no clipboard capture. |
 | NFR-SEC-07 | GDPR: access, export, erasure and restriction requests supported within 30 days. |
+| NFR-SEC-08 | Tenant archives are encrypted with an operator passphrase, reachable only through token-guarded internal endpoints, and exclude screenshot pixels; because they carry password hashes, archives are treated as credential material. |
 
 ### 5.4 Usability & Accessibility
 
@@ -333,6 +340,7 @@ Priority: **M** = must (MVP), **S** = should (MVP if time allows), **C** = could
 | NFR-MNT-03 | All services emit structured JSON logs with correlation/trace IDs. |
 | NFR-MNT-04 | One-command local stack (`docker compose up`) with seeded demo data. |
 | NFR-MNT-05 | Reproducible builds; pinned dependency lockfiles for every component. |
+| NFR-MNT-06 | Tenant lifecycle operations are available as one documented operator command and procedure (`scripts/tenant.py`, `RUNBOOKS.md`). |
 
 ### 5.6 Compliance & Licensing
 

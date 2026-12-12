@@ -49,3 +49,9 @@ and the orchestrator. A second fresh clone produced an LF entrypoint and the ful
 - [ ] **IMP-ONB-02**: Have `scripts/bootstrap.ps1` and `scripts/bootstrap.sh` check for host port
   conflicts (`8000`, `3000`, `5432`, `6379`, `9000`, `9090`) up front and print the owning PID and
   the `.env` override variable before invoking `docker compose up`.
+## Operator note (2026-12-12)
+
+The dry run used the demo seed, which provisions one fixed tenant. For a real customer, provision
+with `python scripts/tenant.py create --name ... --slug ... --email ... --password ...` and keep a
+`python scripts/tenant.py backup --slug ...` archive before any destructive change; suspension and
+purge are covered in `docs/RUNBOOKS.md` (ADR-047).

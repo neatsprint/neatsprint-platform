@@ -472,7 +472,8 @@ coverage, open defects, and evidence links.
 
 Evidence (2026-12-12): 25-check live round trip against the Compose stack, all passing, plus
 `neatsprint-lib` unit tests for value encoding, table discovery, FK children, chunked NDJSON parsing
-and predicate compilation.
+and predicate compilation. TS-12 is an operator rehearsal today; `IMP-BKP-02` (scripted verification
+inside CI) is still open, so these cases are not yet enforced on every PR.
 ## 10. Traceability
 
 | Requirement group | Suites | Milestone gate |
@@ -485,6 +486,7 @@ and predicate compilation.
 | NFR-UX | TS-07 | M4 |
 | FR-CHT, FR-MOB, FR-NOT | TS-09 | P2 |
 | FR-AI | TS-10 | P3 |
+| FR-TEN-07, FR-TEN-08, FR-TEN-09, FR-TEN-10, FR-TEN-11, NFR-MNT-06, NFR-SEC-08 | TS-12 (tenant lifecycle rehearsal, `TC-TEN-*`) | ADR-047 |
 
 ---
 

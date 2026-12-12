@@ -44,6 +44,12 @@ The script:
 If you already have the repository, just run `./scripts/bootstrap.ps1` (add `-NoBuild` for a fast
 start, `-NoSeed` to skip seeding).
 
+Tenant maintenance beyond the demo seed uses `scripts/tenant.py`
+(`create`, `list`, `backup`, `restore`, `suspend`, `resume`, `purge`). It drives Core's internal
+operator API and writes encrypted archives to `./backups`; set `BACKUP_PASSPHRASE` in `.env` first.
+The procedure and failure codes are in [`RUNBOOKS.md`](RUNBOOKS.md#tenant-scoped-maintenance-provision-backup-restore-suspend-purge)
+and the design in [`TENANT_LIFECYCLE.md`](TENANT_LIFECYCLE.md).
+
 ### 1.3 Open
 
 | Surface | URL |

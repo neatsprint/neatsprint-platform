@@ -257,6 +257,31 @@ A new application (e.g. APS, ERP module) must be addable without touching IAM or
 3. Ship a new service and gateway route; reuse the token, tenant context and audit.
 4. Add the module to plan definitions and the tenant application list.
 
+### 4.6 Tenant lifecycle - *ADR-047*
+
+Core owns provisioning and maintenance for a whole tenant. It never reads another service's
+database: it calls each service's internal `/internal/tenants/{id}/export`, `import` and `DELETE`
+with the service token, mirroring the existing per-user erasure call to Monitoring.
+
+```text
+scripts/tenant.py -> Core /internal/tenants/{id}/{backup|restore|suspend|resume|purge}
+                       |  operation row + tombstone (db_core)
+                       +-> IAM, Team, Task, Chat, Worklog   export/import/purge (NDJSON)
+                       +-> Monitoring, AI, Reports         purge (rows + object prefix)
+```
+
+- **States**: `ACTIVE` and `SUSPENDED` are meaningful now; `suspend` refuses sign-in (IAM checks
+  Core) and revokes sessions. `purge` is only allowed from `SUSPENDED` and requires the slug as
+  confirmation.
+- **Archive**: one encrypted `NSBK` file in `BACKUP_DIR` (scrypt + AES-256-GCM, framed AAD, manifest
+  last, SHA-256 per part). Screenshot pixels are never exported; the archive carries credentials and
+  is therefore credential material.
+- **Restore**: same tenant id into an empty slot; checksums and per-service row counts are verified,
+  and any failure purges the partially written tenant.
+- **Boundary**: Monitoring, AI and Reports are purged but not exported in v1 (`IMP-BKP-08`), so a
+  restored tenant re-ingests those sources. The generic table selection lives in
+  `neatsprint_lib.tenancy`, including FK children without `tenant_id` (credentials, role
+  assignments) and excluding the transient `outbox_events`.
 ---
 
 ## 5. Work Management Flow

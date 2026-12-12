@@ -199,6 +199,51 @@ docker compose exec -T postgres pg_restore -U neatsprint -d db_task_restore < db
 RTO target 2 h, RPO 24 h (MVP). Validate row counts and a login before switching traffic.
 Screenshot blobs are deliberately excluded from backups.
 
+### Tenant-scoped maintenance (provision, backup, restore, suspend, purge)
+
+Full-database dumps cannot restore one tenant. Use the operator CLI (`scripts/tenant.py`), which
+drives Core's internal endpoints (ADR-047, `docs/TENANT_LIFECYCLE.md`). See also
+`docs/RUNBOOKS.md` for the incident side of suspension and purge.
+
+**Prerequisites**: stack healthy; `BACKUP_PASSPHRASE` set in `.env` (never committed); `./backups`
+exists (Compose mounts it at `/var/lib/neatsprint/backups`). The passphrase is required: without it,
+backup and restore refuse with `409 backup_not_configured` rather than writing plaintext PII.
+
+```bash
+python scripts/tenant.py list
+python scripts/tenant.py create --name "Acme" --slug acme --email owner@acme.com --password "..."
+python scripts/tenant.py backup  --slug acme      # writes backups/acme-<UTC>.nsbk
+python scripts/tenant.py suspend --slug acme      # blocks sign-in, revokes sessions
+python scripts/tenant.py resume  --slug acme
+python scripts/tenant.py purge   --slug acme --yes   # needs a suspended tenant
+python scripts/tenant.py restore --file acme-20261212T101500Z.nsbk [--slug acme-2]
+```
+
+**Order matters**: always `backup` before `purge`. `purge` refuses an active tenant and writes an
+immutable tombstone (slug hash, counts, archive name). `restore` reuses the archived tenant id and
+refuses if that id exists or the slug is taken; it verifies the manifest checksums and per-service
+row counts, then purges the whole tenant again on any failure.
+
+**Expected errors**
+
+| Response | Meaning |
+| :--- | :--- |
+| `409 backup_not_configured` | `BACKUP_PASSPHRASE` is unset |
+| `409 tenant_exists` / `409 slug_taken` | restore target is occupied; purge first or pass `--slug` |
+| `409 tenant_active` | suspend before purging |
+| `409 confirmation_mismatch` | `?confirm=` must equal the tenant slug |
+| `422 validation_failed` | archive name is not a plain `*.nsbk` name |
+| `502 backup_failed` / `restore_failed` / `purge_failed` | a service leg failed; `tenant_operations.error` names it |
+
+**Coverage and limits (v1)**: backup/restore covers Core, IAM, Team, Task, Chat and Worklog.
+Monitoring, AI and Reports are purged (rows plus `tenant/{id}/` objects) but are not exported yet, so
+a restored tenant starts without devices, screenshots, AI documents or report history. Screenshot
+pixels are never exported. Archive access is operator-only; archives contain password hashes, so
+treat them as credential material and move them to encrypted storage outside the repo. The status
+cache is positive-only, so a restored tenant signs in immediately; a suspension takes effect on the
+next request because Core invalidates the cache.
+
+
 ## Screenshot deletion incident
 
 1. Verify the row is `DELETED` and `storage_key IS NULL`.
