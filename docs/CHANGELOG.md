@@ -85,6 +85,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-12 - **Unreleased**: the **Neat AI** button in the top bar is emphasised and no longer
+  hugs the user menu. It becomes a primary-tinted pill (indigo background, border and semibold
+  label, white on hover) with a little more padding, and the header action gap doubles from 8px to
+  16px. The border colour is set inline because Tailwind v4 reads an arbitrary `border-[var(...)]`
+  as a width. Web `acffe56`.
 - 2026-12-12 - **Unreleased**: authorized users can **delete a chat channel**. `DELETE
   /chat/channels/{id}` is now a real delete (soft, with history kept for audit) for
   `chat:channel:manage` holders, instead of the misleading archive it used to be; archive stays the

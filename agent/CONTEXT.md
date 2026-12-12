@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `d84cd09` | Chat channel delete |
+| platform | `PENDING` | Neat AI button emphasis |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `68b90be` | idle review; remote timer stop; device ownership; internal entry window |
@@ -29,7 +29,7 @@
 | ai | `ac8e2da` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval |
 | chat | `291b3c7` | channels, live WS, reports, presence, scrum, socket limits |
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
-| web | `ebcc718` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
+| web | `acffe56` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
 | contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 

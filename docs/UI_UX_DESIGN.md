@@ -344,7 +344,9 @@ Each screen lists its purpose, primary action, key components, permissions and s
 ### S-00 Neat AI drawer (global, P3)
 
 The top bar shows a **Neat AI** button (sparkle icon + label, `aria-haspopup="dialog"`) for every
-signed-in user holding `ai:use`. Pressing it opens the assistant in a right-hand drawer on whatever
+signed-in user holding `ai:use`. It is an emphasised primary-tinted pill (the product's feature,
+not a passive affordance) and sits 16px from the user menu so the two are not read as one control.
+Pressing it opens the assistant in a right-hand drawer on whatever
 page you are on; Escape, the close button and the backdrop dismiss it, and the drawer unmounts so an
 answer is not kept around.
 
