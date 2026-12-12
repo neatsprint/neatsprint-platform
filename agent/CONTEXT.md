@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | Assistant: projects + sprints indexed |
+| platform | `a34e543` | Assistant: projects + sprints indexed |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `df9d8e6` | idle review; remote timer stop; device ownership; internal entry window |

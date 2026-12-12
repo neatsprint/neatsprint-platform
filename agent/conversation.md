@@ -3779,3 +3779,56 @@ Removed again, recorded in `UI_UX_DESIGN.md` and the changelog as a fix.
 
 - OpenCade
 
+
+# AI Message: 20261212083339
+
+## The assistant now covers projects and sprints, not just tasks
+
+Your question - "is it only tasks, or projects too?" - was a fair criticism: projects existed only
+as a name used to fetch hours. They are now first-class documents.
+
+### What changed
+
+| Source | Fields | Permission | When it is indexed |
+|---|---|---|---|
+| `task.project` | key, name, status, start/end dates, description | `task:project:view` | create, update, archive |
+| `task.sprint` | project key, name, state, dates, committed points, goal | `task:sprint:view` | create, update, start, complete, scope change |
+
+Both run as background tasks after the response, exactly like items, so an unavailable assistant
+never blocks a write. Internal facts endpoints `/internal/projects` and `/internal/sprints` let the
+backfill cover rows that existed before this change; `scripts/ai-backfill.mjs` now walks all three
+resources.
+
+### Live answers
+
+- **"Which projects are active and what are they for?"** -> AUTH ("Login, sessions and device
+  binding") and PINVM with its dates, and it *says* that PINVM has no description recorded.
+- **"What is the current sprint in Authentication about?"** -> AUTH · Sprint 1, ACTIVE, 13 committed
+  points, goal "Ship identity", citing the sprint, the project and AUTH-1.
+- **"What is the FlowX project about?"** -> cites the FLOWX project and its sprint, then states that
+  no description, goal or scope text is recorded rather than inventing one.
+
+### Verification
+
+- 4 new document-body tests (52 in the task service), 94 in the AI service, ruff and mypy strict;
+  task PR #9 and AI PR #8 green and merged.
+- Backfill: 4 projects and 4 sprints indexed (23 items unchanged, so the content hash still matches
+  the write path - no re-embedding churn).
+- Platform `a34e543`; `platform-ci` and `e2e` green. Pins: task `678d624`, AI `1bf18b5`.
+
+### Still not covered
+
+- **Chat messages** - allowed as a source, nothing produces them; they need a team id in the
+  document contract so membership scoping stays safe.
+- **Worklog text** - manual entry comments and idle notes (numbers are already computed facts).
+- **Team membership** - it can resolve names, not answer "who is on this team".
+- **Reports** - productivity/agile aggregates are not exposed to the assistant.
+
+### Next
+
+Chat is the largest remaining corpus and the one that needs a design decision; worklog text is the
+cheapest. After that, the natural step is putting the assistant where the work happens: a "draft
+from this item" action inside the item drawer, and the summary button on the timesheet.
+
+- OpenCade
+
