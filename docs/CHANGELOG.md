@@ -85,6 +85,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-12 - **Unreleased**: authorized users can **delete a chat channel**. `DELETE
+  /chat/channels/{id}` is now a real delete (soft, with history kept for audit) for
+  `chat:channel:manage` holders, instead of the misleading archive it used to be; archive stays the
+  reversible option on the update payload. Deleted channels are 404 everywhere (history, read
+  receipts, standup config, repeat deletes). The web chat header gains a **Delete** action behind
+  the designed ConfirmDialog, with the channel leaving the rail and the next one selected. Chat
+  `291b3c7`, web `ebcc718`.
 - 2026-12-12 - **Unreleased**: the assistant covers **worklog text and team membership**
   (`P3-T05`, `P3-T08`, ADR-046). Time entries are indexed with their manual comment and idle note on
   timer stop, manual add, offline sync and edit, purged on delete, and marked **personal**: retrieval

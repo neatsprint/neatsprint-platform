@@ -571,7 +571,7 @@ The v1 catalogue's `GET /reports/exports/{id}` (single-job status) is not routed
 | GET | `/chat/channels` | My channels with unread counts | `chat:channel:view` |
 | POST | `/chat/channels` | Create a team channel | `chat:channel:manage` + team membership |
 | PATCH | `/chat/channels/{id}` | Rename, edit description, archive toggle | `chat:channel:manage` |
-| DELETE | `/chat/channels/{id}` | Archive | `chat:channel:manage` |
+| DELETE | `/chat/channels/{id}` | Delete the channel for everyone (soft delete; history kept for audit, archive is the `archived` field on PATCH) | `chat:channel:manage` |
 | GET | `/chat/channels/{id}/messages` | History (`before` cursor + `limit`) | `chat:channel:view` |
 | POST | `/chat/channels/{id}/messages` | Send (`body`, optional `client_id`, `mentions`) | `chat:message:send` + membership |
 | PATCH | `/chat/messages/{id}` | Edit own within the edit window | `chat:message:send` |

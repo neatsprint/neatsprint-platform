@@ -610,6 +610,13 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
   optional prompt; the header shows "Daily scrum prompt at HH:MM UTC" when enabled. The scheduled
   prompt is a dashed **Daily scrum** card with no author and no Report action; `**Section**` lines
   render as small caps labels.
+- **Delete a channel**: `chat:channel:manage` holders get **Delete** beside the channel name. It
+  opens the destructive ConfirmDialog titled `Delete #<name>?` with the copy *"This removes the
+  channel for everyone on the team. Messages are retained for audit but cannot be reopened from the
+  app."*, buttons `Cancel` / `Delete channel`. On success the channel leaves the rail, the next
+  channel is selected and a toast reads `Channel deleted` / *"Messages are retained for audit."*.
+  Archiving stays the reversible option (the `archived` field on update); the delete cannot be
+  undone from the app.
 - **States**: no channels; empty channel ("No messages yet. Say hello."); offline pill when the
   socket cannot connect; permission-limited composer for users without `chat:message:send`.
 
