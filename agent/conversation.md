@@ -3891,3 +3891,43 @@ the weekly summary on the timesheet.
 
 - OpenCade
 
+
+# AI Message: 20261212095243
+
+## Channel delete is real now, not a rename of archive
+
+`DELETE /chat/channels/{id}` used to set `archived_at`, so the channel stayed in every listing and
+the endpoint's name was a lie. Authorized users (`chat:channel:manage`) can now remove a channel.
+
+### What changed
+
+- `chat_channels.deleted_at` (migration `chat0004`, indexed by tenant) with a soft delete, so
+  history stays for audit while the channel disappears.
+- Every lookup answers `404` for a deleted channel: history, read receipts, standup configuration and
+  repeat deletes included.
+- **Archive remains the reversible option** - it is the `archived` field on the update payload, and an
+  archived channel is still reachable (tested).
+- Web: a **Delete** action beside the channel name for managers, behind the designed ConfirmDialog
+  (`Delete #name?` / *"This removes the channel for everyone on the team. Messages are retained for
+  audit but cannot be reopened from the app."*). On success the channel leaves the rail, the next one
+  is selected, and a toast confirms. The BFF gained `DELETE /api/session/chat/channels/[id]`.
+
+### Verified
+
+- Service: 4 new tests (deleted channel is 404, archived still resolves, foreign tenant is 404,
+  payload reports archive state), 38 total, ruff and mypy strict. Live: create `201`, member delete
+  `403`, owner delete `204`, gone from the listing, history `404`, second delete `404`, and the
+  deleted channel kept its message in the database.
+- Web: `tsc` clean, eslint 0 errors, 88 tests. In the browser: selected a seeded channel, clicked
+  Delete, saw the dialog with that exact copy, confirmed, and the channel vanished from the rail with
+  the selection moving to the next channel.
+
+### One honest note
+
+My first attempt also enqueued `chat.channel_deleted`, which failed with `500` because this service
+has **no `outbox_events` table** - chat never had an outbox. I removed the event rather than add an
+outbox inside a delete change; nothing consumes channel events today. If chat events are wanted, that
+is its own migration and consumer.
+
+- OpenCade
+
