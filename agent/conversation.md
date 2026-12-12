@@ -3832,3 +3832,62 @@ from this item" action inside the item drawer, and the summary button on the tim
 
 - OpenCade
 
+
+# AI Message: 20261212090813
+
+## Worklog text and team membership are covered - with a privacy rule that matters
+
+### What was done
+
+**Worklog text** (`worklog.entry`, worklog `68b90be`). Every time entry is indexed with its manual
+comment, its idle note, duration and links, on timer stop, manual add, offline sync and edit;
+deleting an entry purges its document.
+
+**Team membership** (`team.team`, team `aa6a158`). Each team is indexed with name, description,
+lead and members, re-indexed whenever the team or its membership changes. Member names come from
+IAM's internal lookup at index time, because the team service stores only ids.
+
+### The privacy decision I had to make
+
+A time entry's text belongs to the person who wrote it. Indexing it under a shared permission would
+have let any manager read it by asking the assistant - a new exposure that does not exist in the
+product today (managers see hours, not written notes).
+
+So retrieval now scopes by owner: **a document with `owner_id` is returned only to that user**;
+documents without an owner stay governed by their permission in the caller ∩ service intersection.
+That forced one correction: items and comments must carry **no** owner, even when assigned, or an
+item assigned to someone else would have disappeared from everyone else's answers. Managers keep
+aggregate hours through the computed facts endpoint; they do not read the text. Recorded as ADR-046.
+
+### Live verification
+
+- "Who is on the Platform team?" -> names the real teams with their members ("Team AI - Lead:
+  Laksiri Fernando; members: Laksiri Fernando (LEAD), Suran Fernando (MEMBER)") and says plainly that
+  no Platform team is indexed.
+- Ownership: the owner sees **23 of 52** indexed entries; a second account sees **none of them**; no
+  entry document is shared (all owner-scoped in the database).
+- "What did I write about the SSO callback in my time entries?" -> correctly says the entries exist
+  but no indexed comment mentions SSO - the honest answer rather than a plausible invention.
+- Backfill: 52 entries and 6 teams indexed; 83 documents unchanged, so the script's formatting still
+  matches the services' builders.
+
+### Verification
+
+- Tests: AI 95 (owner scope), task 52, worklog 54 (4 new), team 7 (3 new); ruff and mypy strict.
+  Four service PRs green and merged; platform `8b79165`; `platform-ci` and `e2e` green.
+- Pins: ai `ac8e2da`, task `d639c23`, worklog `68b90be`, team `aa6a158`.
+
+### What the assistant covers now
+
+Projects, sprints, items, comments, teams, personal worklog text, computed project hours, and your
+own summaries/standups. **Not covered:** chat messages (needs a team id in the document contract
+first), reports aggregates, and the Phase 3 enterprise items.
+
+### Next
+
+Chat is the last big corpus and the only one with a real design decision attached (membership
+scoping). Alternatively the product work: a "draft from this item" action in the item drawer, and
+the weekly summary on the timesheet.
+
+- OpenCade
+
