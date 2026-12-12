@@ -726,10 +726,19 @@ Ingestion is internal only (`POST /internal/documents`, `DELETE /internal/docume
 `X-Service-Token`, mounted outside `/api/v1`): producers push permitted text with the permission a
 reader needs, and a delete purges the chunks immediately (`P3-T08`).
 
-Deferred to the core-value wave (`P3-T05` through `T07`): SSE streaming, `/ai/summaries/work`,
-`/ai/summaries/standup`, `/ai/drafts/backlog-item`, `/ai/actions/{id}/confirm` and
-`/ai/conversations`. The prompt registry already carries `work_summary` and `standup` entries, but
-no route selects them yet.
+Indexed sources today: `task.item`, `task.comment`, `task.project`, `task.sprint`, `worklog.entry`
+and `team.team` (`worklog.entry` and `chat.message` are allowed; chat has no producer yet). A
+document with `owner_id` is returned **only to that user** - worklog text is personal - while
+documents without an owner are governed by their permission in the caller and service intersection.
+
+Internal facts endpoints used by `scripts/ai-backfill.mjs`: `GET /internal/items`,
+`GET /internal/projects`, `GET /internal/sprints` (task), `GET /internal/entries` (worklog, now
+with `comment` and `idle_note`), `GET /internal/teams` and `POST /internal/teams/{id}/reindex`
+(team, which reuses that service's own document formatting).
+
+Not covered yet: chat messages (allowed as a source, no producer, and they need a team id in the
+document contract before membership scoping is safe), reports aggregates, and the Phase 3
+enterprise items (`P3-T12`..`T15`).
 
 ### 2.11 Platform endpoints
 

@@ -1062,6 +1062,36 @@ Field testing showed three gaps, now closed:
   feature's integration), and a model change requires a re-embed job. The stub embedder makes
   ranking demonstrable but not production-quality; it is clearly labelled by its model name.
 
+## ADR-046 - Personal text is owner-scoped; projects, sprints and teams join the corpus
+
+- **Status**: Accepted (2026-12-12)
+- **Date**: 2026-12-12
+- **Context**: The assistant answered about tasks, then about projects and sprints (ADR-043 lineage). Two more sources were requested: worklog text (what a person wrote) and team membership.
+  Worklog text is *personal*: a manager may already read aggregate hours, but that must not imply
+  reading someone's written words. Team membership needs names, which the team service does not
+  store.
+- **Decision**:
+  - **Owner scoping in retrieval.** A document with `owner_id` is returned only to that user.
+    Documents without an owner (items, comments, projects, sprints, teams) remain governed by their
+    permission in the caller ∩ service intersection. Items and comments therefore carry **no**
+    owner, even when assigned: their visibility is the project, not the assignee.
+  - **Worklog entries are personal documents** (`worklog.entry`, `work:log:view_own`, `owner_id` =
+    the entry's user), containing the manual comment, the idle note, duration and links. They are
+    indexed on timer stop, manual add, offline sync and edit, and purged on delete. Managers keep
+    aggregate hours from the computed facts endpoint; they do not read the text.
+  - **Teams are shared documents** (`team.team`, `team:team:view`), containing name, description,
+    lead and members with roles. Member names are resolved through IAM's internal lookup at index
+    time (ids when it is unavailable), because the team service stores only ids. Re-indexed on team
+    update and on member add/remove, so membership answers stay current.
+  - **Backfill stays in one place per format.** Items, projects, sprints and entries are formatted by
+    `scripts/ai-backfill.mjs` mirroring the service builders; teams are reindexed through the team
+    service's own `POST /internal/teams/{id}/reindex`, because their document needs IAM lookups and
+    duplicating that in Node would let the formats drift.
+- **Consequences**: Personal text cannot leak to a manager through the assistant, and team answers
+  name people instead of ids. The cost is one more rule to remember when adding a source
+  (`owner_id` means personal; absence means permission-governed), and the assistant now returns
+  somewhat more documents per query, so the score floor and limit matter more.
+
 ## ADR-044 - One OpenAI-compatible client; the development vendor is OpenCode Go, production stays open
 
 - **Status**: Accepted (2026-12-11)
@@ -1155,6 +1185,7 @@ Field testing showed three gaps, now closed:
 | 042 | AI mirrors the caller's permissions, audits everything, and has provider/quota/kill switches | Accepted | Phase 3 |
 | 043 | Retrieval is a permission-filtered vector library fed by internal ingestion | Accepted | Phase 3 |
 | 044 | One OpenAI-compatible client; OpenCode Go for development, production vendor still open | Accepted | Phase 3 |
+| 046 | Personal documents are owner-scoped; projects, sprints and teams join the corpus | Accepted | Phase 3 |
 | 040 | Remote timer stop queues a `STOP_TIMER` device command instead of writing the entry | Accepted | Phase 2 |
 | 041 | Mobile releases build with EAS; credentials and stores stay owner-provisioned | Accepted | Phase 2 |
 
@@ -1185,6 +1216,7 @@ Field testing showed three gaps, now closed:
 | 2026-12-11 | ADR-042 added and accepted: the AI service uses a provider adapter with a deterministic stub, enforces on-behalf-of permissions as an intersection, writes an append-only audit row per request, redacts PII twice, and gates spend with quotas plus platform and tenant switches (`P3-T01/T04/T09/T10/T11`) |
 | 2026-12-11 | ADR-043 added and accepted: retrieval uses pgvector with an HNSW cosine index over internally ingested documents, one `required_permission` per document filtered in SQL against the caller ∩ service intersection, idempotent ingestion by content hash, and an embedding adapter whose stub keeps CI vendor-free (`P3-T02/T03`) |
 | 2026-12-11 | ADR-044 added and accepted: one OpenAI-compatible client configured by base URL/model/key makes the vendor a config value; OpenCode Go (DeepSeek V4.1 Flash, ZDR monthly) is development/testing only, production uses a separate vendor; answers are grounded with citations, streaming is additive SSE, and writes stay confirm-gated with the caller's own token (`P3-T05/T06/T07`) |
+| 2026-12-12 | ADR-046 added and accepted: retrieval hides owner-scoped documents from everyone but their owner, so worklog text (comment, idle note) is indexed as personal; items and comments carry no owner (project visibility); teams are shared documents with member names resolved through IAM at index time (`P3-T05`, `P3-T08`) |
 
 ---
 

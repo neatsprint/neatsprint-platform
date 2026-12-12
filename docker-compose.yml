@@ -242,6 +242,9 @@ services:
       context: ./services/neatsprint-team
     environment:
       SERVICE_NAME: team
+      AI_INDEX_ENABLED: ${AI_INDEX_ENABLED:-true}
+      AI_INTERNAL_URL: http://neatsprint-ai:8000
+      IAM_INTERNAL_URL: http://neatsprint-iam:8000
       ENVIRONMENT: local
       LOG_LEVEL: INFO
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-neatsprint}:${POSTGRES_PASSWORD:-neatsprint}@postgres:5432/db_team
@@ -263,6 +266,8 @@ services:
       context: ./services/neatsprint-worklog
     environment:
       SERVICE_NAME: worklog
+      AI_INDEX_ENABLED: ${AI_INDEX_ENABLED:-true}
+      AI_INTERNAL_URL: http://neatsprint-ai:8000
       ENVIRONMENT: local
       LOG_LEVEL: INFO
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-neatsprint}:${POSTGRES_PASSWORD:-neatsprint}@postgres:5432/db_worklog

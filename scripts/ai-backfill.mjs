@@ -19,6 +19,8 @@ const flag = (name, fallback) => {
 
 const tenant = flag("tenant");
 const taskUrl = flag("task", process.env.TASK_INTERNAL_URL ?? "http://localhost:8003");
+const worklogUrl = flag("worklog", process.env.WORKLOG_INTERNAL_URL ?? "http://localhost:8005");
+const teamUrl = flag("team", process.env.TEAM_INTERNAL_URL ?? "http://localhost:8004");
 const aiUrl = flag("ai", process.env.AI_INTERNAL_URL ?? "http://localhost:8009");
 const token = process.env.SERVICE_TOKEN ?? process.env.BOOTSTRAP_TOKEN ?? "";
 
@@ -33,8 +35,8 @@ if (!token) {
 
 const PAGE = 200;
 
-async function page(resource, offset) {
-  const url = `${taskUrl}/internal/${resource}?tenant_id=${tenant}&offset=${offset}&limit=${PAGE}`;
+async function page(baseUrl, resource, offset) {
+  const url = `${baseUrl}/internal/${resource}?tenant_id=${tenant}&offset=${offset}&limit=${PAGE}`;
   const response = await fetch(url, { headers: { "X-Service-Token": token } });
   if (!response.ok) {
     throw new Error(`task ${resource} ${response.status}`);
@@ -60,7 +62,7 @@ function document(item) {
     content: lines.join("\n"),
     required_permission: "task:item:view",
     project_id: item.project_id,
-    owner_id: item.assignee_id ?? null,
+    owner_id: null,
   };
 }
 
@@ -99,18 +101,46 @@ function sprintDocument(sprint) {
   };
 }
 
+function entryDocument(entry) {
+  const started = new Date(entry.started_at);
+  const stamp = `${started.toISOString().slice(0, 10)} ${started.toISOString().slice(11, 16)}`;
+  const minutes = Math.floor(entry.duration_seconds / 60);
+  const lines = [
+    `Work on ${stamp}`,
+    `Duration: ${minutes} minutes`,
+    `Source: ${entry.source}`,
+  ];
+  if (entry.project_id) lines.push(`Project: ${entry.project_id}`);
+  if (entry.item_id) lines.push(`Item: ${entry.item_id}`);
+  if (entry.comment) lines.push("", entry.comment.trim());
+  else lines.push("", "(no comment)");
+  if (entry.idle_note) lines.push(`Idle note: ${entry.idle_note}`);
+  return {
+    tenant_id: tenant,
+    source: "worklog.entry",
+    source_id: entry.entry_id,
+    title: [stamp.slice(0, 10), `${minutes}m`, (entry.comment || "").slice(0, 80)]
+      .filter(Boolean)
+      .join(" · "),
+    content: lines.join("\n"),
+    required_permission: "work:log:view_own",
+    project_id: entry.project_id,
+    owner_id: entry.user_id,
+  };
+}
 let indexed = 0;
 let unchanged = 0;
 let failed = 0;
 
-for (const [resource, toDocument] of [
-  ["items", document],
-  ["projects", projectDocument],
-  ["sprints", sprintDocument],
+for (const [baseUrl, resource, toDocument] of [
+  [taskUrl, "items", document],
+  [taskUrl, "projects", projectDocument],
+  [taskUrl, "sprints", sprintDocument],
+  [worklogUrl, "entries", entryDocument],
 ]) {
   let offset = 0;
   for (;;) {
-    const rows = await page(resource, offset);
+    const rows = await page(baseUrl, resource, offset);
     if (rows.length === 0) break;
     for (const row of rows) {
       const response = await fetch(`${aiUrl}/internal/documents`, {
@@ -130,6 +160,29 @@ for (const [resource, toDocument] of [
     if (rows.length < PAGE) break;
   }
 }
+// Teams are reindexed by the team service itself, because building the document needs member
+// display names from IAM - duplicating that here would let the two formats drift.
+let teamOffset = 0;
+for (;;) {
+  const response = await fetch(
+    `${teamUrl}/internal/teams?tenant_id=${tenant}&offset=${teamOffset}&limit=${PAGE}`,
+    { headers: { "X-Service-Token": token } },
+  ).catch(() => null);
+  if (!response?.ok) break;
+  const teams = (await response.json()).data ?? [];
+  if (teams.length === 0) break;
+  for (const team of teams) {
+    const reindexed = await fetch(
+      `${teamUrl}/internal/teams/${team.team_id}/reindex?tenant_id=${tenant}`,
+      { method: "POST", headers: { "X-Service-Token": token } },
+    ).catch(() => null);
+    if (reindexed?.ok) indexed += 1;
+    else failed += 1;
+  }
+  teamOffset += teams.length;
+  if (teams.length < PAGE) break;
+}
+
 console.log(
   `backfill complete: ${indexed} indexed, ${unchanged} unchanged, ${failed} failed (tenant ${tenant})`,
 );

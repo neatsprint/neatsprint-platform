@@ -1224,6 +1224,14 @@ Kept here so the design does not accidentally preclude it.
   `/internal/projects` and `/internal/sprints` so the backfill can index what already exists. The
   assistant can now explain a project, list what is active, and describe the current sprint; when a
   description is missing it says so rather than inventing one.
+  **Worklog text and teams 2026-12-12** (ai `ac8e2da`, task `d639c23`, worklog `68b90be`, team
+  `aa6a158`, ADR-046): entries are indexed with their comment and idle note as **personal**
+  documents - retrieval returns an owner-scoped document only to its owner, so managers keep
+  aggregate hours but not someone else's words; items and comments carry no owner (project
+  visibility). Teams are indexed with lead and members, names resolved through IAM, re-indexed on
+  membership changes. Backfill: 52 entries and 6 teams; live checks: owner sees 23 of 52 entries,
+  a second account sees none, "Who is on the Platform team?" names the real teams and says when a
+  team is not indexed.
 - [x] **P3-T06** Work summary + standup draft generation.
   **Done 2026-12-11** (ai `71f4277`, worklog `f500269`): `/ai/summaries/work` (default last 7 days)
   and `/ai/summaries/standup` read the caller's own entries through Worklog's internal API, which

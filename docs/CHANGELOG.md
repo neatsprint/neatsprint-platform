@@ -85,6 +85,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-12 - **Unreleased**: the assistant covers **worklog text and team membership**
+  (`P3-T05`, `P3-T08`, ADR-046). Time entries are indexed with their manual comment and idle note on
+  timer stop, manual add, offline sync and edit, purged on delete, and marked **personal**: retrieval
+  returns an owner-scoped document only to its owner, so a manager keeps aggregate hours but not
+  someone's written words. Items and comments carry no owner (project visibility). Teams are indexed
+  with name, description, lead and members, with names resolved through IAM at index time and
+  re-indexed on membership changes; new internal endpoints feed the backfill. AI `ac8e2da`, task
+  `d639c23`, worklog `68b90be`, team `aa6a158`.
 - 2026-12-12 - **Unreleased**: the assistant covers **projects and sprints**, not only items
   (`P3-T05`). The task service indexes each project (key, name, status, dates, description) and each
   sprint (project, name, state, dates, committed points, goal) on create, update, archive, start,
