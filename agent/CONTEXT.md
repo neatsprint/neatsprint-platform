@@ -19,15 +19,18 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `16a725b` | Neat AI button emphasis |
+| platform | `PENDING` | Tenant lifecycle (ADR-047) |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
-| iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
-| worklog | `68b90be` | idle review; remote timer stop; device ownership; internal entry window |
-| monitoring | `a9e1629` | devices, captures, privacy; internal STOP_TIMER (owner-checked) |
-| team | `aa6a158` | teams + members; AI team documents |
-| task | `d639c23` | sprint/comment edits, GitHub linking, AI indexing + delete purge |
-| ai | `ac8e2da` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval |
-| chat | `291b3c7` | channels, live WS, reports, presence, scrum, socket limits |
+| lib | `v0.8.1` | shared runtime; tenant snapshot primitives |
+| core | `6c986fc` | tenancy, settings, modules; tenant lifecycle orchestration + NSBK archives |
+| iam | `22d4367` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots + suspension|
+| worklog | `ef0b44f` | idle review; remote timer stop; device ownership; internal entry window; tenant export/import/purge|
+| monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
+| team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
+| task | `eca1e8b` | sprint/comment edits, GitHub linking, AI indexing + delete purge; tenant export/import/purge|
+| ai | `078e94e` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval; tenant purge|
+| reports | `60233ca` | agile/monitoring reports; tenant purge |
+| chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
 | web | `acffe56` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
 | contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |

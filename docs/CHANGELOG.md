@@ -85,7 +85,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
-- 2026-12-12 - **Unreleased**: the **Neat AI** button in the top bar is emphasised and no longer
+- 2026-12-12 - **Unreleased**: **tenant lifecycle** backend (ADR-047). Operators can provision a
+  tenant, write one encrypted `NSBK` archive of it, suspend it (sign-in refused, sessions revoked),
+  purge it (rows across all nine services, screenshot/export object prefixes, immutable tombstone)
+  and restore the archive into the empty slot with the same tenant id. Core orchestrates each
+  service's internal export/import/purge endpoints; screenshots are never exported; restore verifies
+  the manifest, per-part checksums and row counts and rolls the whole tenant back on failure. New
+  `scripts/tenant.py` CLI (`create`, `list`, `backup`, `restore`, `suspend`, `resume`, `purge`), and
+  `BACKUP_PASSPHRASE`/`BACKUP_DIR` documented in `.env.example` with `./backups` mounted into Core.
+  Shared primitives in `neatsprint-lib` v0.8.1.- 2026-12-12 - **Unreleased**: the **Neat AI** button in the top bar is emphasised and no longer
   hugs the user menu. It becomes a primary-tinted pill (indigo background, border and semibold
   label, white on hover) with a little more padding, and the header action gap doubles from 8px to
   16px. The border colour is set inline because Tailwind v4 reads an arbitrary `border-[var(...)]`

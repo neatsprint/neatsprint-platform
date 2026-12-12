@@ -1237,6 +1237,29 @@ unless `WEBHOOK_ALLOW_PRIVATE_HOSTS` is enabled for local development.
   generation from `docs/openapi.json` into `neatsprint-web` and CI so client types cannot drift from
   service schemas (§6 #4).
 
+## 9. Internal operator API - tenant lifecycle
+
+Internal only: bound to the container network, never routed by the gateway, and guarded by
+`X-Bootstrap-Token` (Core) or `X-Service-Token` (services). See `docs/TENANT_LIFECYCLE.md` and
+ADR-047.
+
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| GET | `/internal/tenants` | List tenants (operator) |
+| GET | `/internal/tenants/{id}` | Read one tenant and its status |
+| POST | `/internal/tenants/{id}/backup` | Write an encrypted `NSBK` archive to `BACKUP_DIR` |
+| POST | `/internal/tenants/restore` | Restore an archive into an empty slot (`filename`, optional `slug`) |
+| POST | `/internal/tenants/{id}/suspend` | Block sign-in and revoke sessions |
+| POST | `/internal/tenants/{id}/resume` | Undo a suspension |
+| DELETE | `/internal/tenants/{id}?confirm={slug}` | Purge a suspended tenant |
+| GET | `/internal/tenant-operations/{id}` | Read a lifecycle operation |
+| GET | `/internal/tenant-operations/{id}/artifact` | Download its archive |
+
+Per service, with `X-Service-Token`: `POST /internal/tenants/{id}/export` (NDJSON),
+`POST /internal/tenants/{id}/import`, `DELETE /internal/tenants/{id}`. Overall status codes: `200`
+success, `401` bad token, `404` unknown tenant, `409` wrong state (`tenant_exists`, `slug_taken`,
+`tenant_active`, `confirmation_mismatch`, `backup_not_configured`), `422` invalid archive name,
+`502` a service leg failed (the operation row carries the service and message).
 ---
 
 **End of API Specification**

@@ -1314,3 +1314,18 @@ Kept here so the design does not accidentally preclude it.
 | 2026-11-23 | Sprint planning UI and teams admin | 18/33 tasks done |
 | 2026-11-23 | RLS tenant isolation on Task/Team tables; M1 complete 34/34 | M1 gate closed |
   `citations` and the audit row records the document ids. `POST /ai/ask/stream` emits
+---
+
+## Tenant lifecycle (ADR-047, 2026-12-12)
+
+- [x] **IMP-BKP-04 (Encrypted per-tenant archive)**: `NSBK` v1 (scrypt + AES-256-GCM, framed AAD,
+  manifest last, SHA-256 per part), written to `BACKUP_DIR`; passphrase from `BACKUP_PASSPHRASE`,
+  refused when unset.
+- [x] **IMP-BKP-05 (Backup, restore and purge orchestration)**: Core calls each service's internal
+  export/import/purge endpoints; operation log and tombstones (`corelife0001`); restore verifies
+  checksums and row counts and rolls back on failure.
+- [x] **IMP-BKP-06 (Suspension)**: `suspend`/`resume`, IAM login refusal with positive-only status
+  cache, session revocation, and an audit-purge exception migration (`iampurge0001`).
+- [x] **IMP-BKP-07 (Operator CLI)**: `scripts/tenant.py create|list|backup|restore|suspend|resume|purge`.
+- [ ] **IMP-BKP-08 (Second pass)**: Monitoring, AI and Reports export/import (devices, screenshot
+  metadata, AI documents with re-embedding, report facts), plus a background worker for large tenants.

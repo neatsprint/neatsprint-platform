@@ -193,8 +193,14 @@ services:
       JWT_ISSUER: ${JWT_ISSUER:-neatsprint-iam}
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
+      SERVICE_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
+      # Tenant lifecycle archives (docs/TENANT_LIFECYCLE.md): encrypted, never in git.
+      BACKUP_DIR: /var/lib/neatsprint/backups
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
       OUTBOX_ENABLED: "true"
       RUN_MIGRATIONS: "true"
+    volumes:
+      - ./backups:/var/lib/neatsprint/backups
     ports:
       - "${CORE_PORT:-8002}:8000"
     healthcheck: *healthcheck

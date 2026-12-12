@@ -326,3 +326,6 @@ desktop.ini
 opencode.local.json
 CLAUDE.local.md
 
+
+# Tenant backup archives contain PII and are encrypted with BACKUP_PASSPHRASE.
+backups/

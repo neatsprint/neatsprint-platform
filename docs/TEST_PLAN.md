@@ -455,6 +455,24 @@ coverage, open defects, and evidence links.
 
 ---
 
+## 9.5 Tenant lifecycle (ADR-047)
+
+| ID | Case | Expected |
+| :--- | :--- | :--- |
+| TC-TEN-001 | Round trip: provision → populate → backup → purge → restore | owner signs in, project, backlog item, team, channel and message are present; row counts match the manifest |
+| TC-TEN-002 | Backup isolation | a second tenant's rows and blobs are untouched |
+| TC-TEN-003 | Wrong passphrase / tampered part | restore fails before any write; no partial tenant remains |
+| TC-TEN-004 | Restore into an existing tenant id or taken slug | `409 tenant_exists` / `409 slug_taken`; `--slug` overrides the slug only |
+| TC-TEN-005 | Suspend | sign-in answers `403 tenant_suspended`, including within the 30s status cache; sessions revoked |
+| TC-TEN-006 | Purge while active, or wrong confirmation | `409 tenant_active` / `409 confirmation_mismatch`; nothing deleted |
+| TC-TEN-007 | Purge completeness | zero rows in all nine databases for the tenant, object prefix absent, tombstone written |
+| TC-TEN-008 | Screenshot privacy | archive has no `.enc` blob; restore creates no screenshot content; `deletion_audit` survives |
+| TC-TEN-009 | Credentials survive restore | the owner's existing password still works (credentials are FK children of users) |
+| TC-TEN-010 | Backup without `BACKUP_PASSPHRASE` | `409 backup_not_configured`, no plaintext archive written |
+
+Evidence (2026-12-12): 25-check live round trip against the Compose stack, all passing, plus
+`neatsprint-lib` unit tests for value encoding, table discovery, FK children, chunked NDJSON parsing
+and predicate compilation.
 ## 10. Traceability
 
 | Requirement group | Suites | Milestone gate |

@@ -1217,10 +1217,38 @@ Field testing showed three gaps, now closed:
 | 2026-12-11 | ADR-043 added and accepted: retrieval uses pgvector with an HNSW cosine index over internally ingested documents, one `required_permission` per document filtered in SQL against the caller ∩ service intersection, idempotent ingestion by content hash, and an embedding adapter whose stub keeps CI vendor-free (`P3-T02/T03`) |
 | 2026-12-11 | ADR-044 added and accepted: one OpenAI-compatible client configured by base URL/model/key makes the vendor a config value; OpenCode Go (DeepSeek V4.1 Flash, ZDR monthly) is development/testing only, production uses a separate vendor; answers are grounded with citations, streaming is additive SSE, and writes stay confirm-gated with the caller's own token (`P3-T05/T06/T07`) |
 | 2026-12-12 | ADR-046 added and accepted: retrieval hides owner-scoped documents from everyone but their owner, so worklog text (comment, idle note) is indexed as personal; items and comments carry no owner (project visibility); teams are shared documents with member names resolved through IAM at index time (`P3-T05`, `P3-T08`) |
+| 2026-12-12 | ADR-047 added and accepted: tenant lifecycle is Core-orchestrated per-service snapshots (NDJSON in one NSBK encrypted archive), screenshots excluded, suspension then purge with a tombstone, restore into the same tenant id, and a positive-only tenant-status cache |
 
 ---
 
-## Required Improvements (Post-v1.0.2 Review)
+## ADR-047 - Tenant lifecycle is Core-orchestrated per-service snapshots, encrypted, and two-step to delete
+
+**Status**: Accepted (2026-12-12) · **Deciders**: Laksiri, OpenCade
+
+**Context**: Tenants can be onboarded but could not be backed up, removed or restored. Full-database
+dumps (the rehearsal in `BACKUP_REHEARSAL.md`) cannot be restored per tenant and require database
+credentials on the operator machine; the product also has no tenant-delete path.
+
+**Decision**:
+1. Core owns lifecycle operations and calls each service's internal `/internal/tenants/{id}/export`,
+   `import` and `DELETE` with the service token. No service reads another's database.
+2. Backups are one encrypted file (`NSBK` v1: scrypt + AES-256-GCM with framed AAD, manifest last,
+   SHA-256 per part) written to `BACKUP_DIR`; the passphrase comes from `BACKUP_PASSPHRASE` and is
+   never stored.
+3. Screenshot pixels are never exported, and purge removes the tenant's object prefix; deletion is
+   final and `deletion_audit` survives.
+4. Removal is `suspend` (sign-in refused, sessions revoked) then `purge` (requires the slug and a
+   suspended tenant), which writes an immutable tombstone with counts and the last archive name.
+5. Restore reuses the archived tenant id and refuses when it exists or the slug is taken; it verifies
+   manifest checksums and per-service row counts, and purges the whole tenant on any failure.
+6. Suspension uses a positive-only status cache (30s), so a suspension cannot outlive a restore.
+
+**Consequences**: objectionable scripts never hold database credentials; archives are portable across
+environments; Monitoring/AI/Reports are purged now and join backup in the second pass; lifecycle calls
+run synchronously in the request until a worker is justified; cross-service backup is per-service
+consistent, not transactionally global.
+
+
 
 - [ ] **IMP-ADR-01 (Update ADR-014 for Next.js 16 & npm)**: Record an amendment to ADR-014 noting
   the M5 upgrade from Next.js 15 to **Next.js 16.4.6** (Vitest 5 / Vite 7) to clear high/critical

@@ -36,3 +36,21 @@ docker compose exec -T postgres pg_restore -U neatsprint -d db_task_restore /tmp
   ID integrity, and one authenticated login before declaring success.
 - [ ] **IMP-BKP-03**: Rehearse PostgreSQL point-in-time recovery (PITR) on managed Postgres before
   onboarding external production tenants.
+## Tenant-scoped rehearsal (2026-12-12)
+
+Full-database dumps above cannot restore one tenant. The tenant lifecycle (ADR-047,
+`docs/TENANT_LIFECYCLE.md`) was rehearsed instead, on a disposable tenant (`lifecycle-test`) with a
+team, owner, project, backlog item, chat channel and message:
+
+| Step | Result |
+| :--- | :--- |
+| `POST /internal/tenants/{id}/backup` | archive written, parts: core 4, iam 205, team 2, task 2, chat 2, worklog 0 |
+| `suspend` | owner sign-in `403 tenant_suspended`, sessions revoked |
+| `DELETE ...?confirm=lifecycle-test` | rows removed in all nine services, object prefix deleted |
+| `POST /internal/tenants/restore` | same tenant id, checksums and counts verified |
+| Sign-in after restore | `200`, project/backlog/team/channel/message all present |
+| Second purge | zero rows, tombstone recorded |
+
+Archive size for this fixture was ~5 KB; screenshot pixels are excluded by design. Restore was
+seconds, well inside the RTO. Monitoring, AI and Reports are purged but not yet exported (second
+pass), so a restored tenant re-ingests those sources.
