@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | Tenant lifecycle (ADR-047) |
+| platform | `d4473e6` | Tenant lifecycle (ADR-047) |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.8.1` | shared runtime; tenant snapshot primitives |
 | core | `6c986fc` | tenancy, settings, modules; tenant lifecycle orchestration + NSBK archives |
