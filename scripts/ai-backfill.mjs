@@ -33,11 +33,11 @@ if (!token) {
 
 const PAGE = 200;
 
-async function page(offset) {
-  const url = `${taskUrl}/internal/items?tenant_id=${tenant}&offset=${offset}&limit=${PAGE}`;
+async function page(resource, offset) {
+  const url = `${taskUrl}/internal/${resource}?tenant_id=${tenant}&offset=${offset}&limit=${PAGE}`;
   const response = await fetch(url, { headers: { "X-Service-Token": token } });
   if (!response.ok) {
-    throw new Error(`task items ${response.status}`);
+    throw new Error(`task ${resource} ${response.status}`);
   }
   return (await response.json()).data ?? [];
 }
@@ -64,32 +64,72 @@ function document(item) {
   };
 }
 
-let offset = 0;
+function projectDocument(project) {
+  const lines = [`${project.key} · ${project.name}`, `Status: ${project.status}`];
+  if (project.start_date) lines.push(`Starts: ${project.start_date}`);
+  if (project.end_date) lines.push(`Ends: ${project.end_date}`);
+  lines.push("", (project.description || "").trim() || "(no description)");
+  return {
+    tenant_id: tenant,
+    source: "task.project",
+    source_id: project.project_id,
+    title: `Project ${project.key} ${project.name}`,
+    content: lines.join("\n"),
+    required_permission: "task:project:view",
+    project_id: project.project_id,
+    owner_id: null,
+  };
+}
+
+function sprintDocument(sprint) {
+  const lines = [`${sprint.project_key} · ${sprint.name}`, `State: ${sprint.state}`];
+  if (sprint.start_date) lines.push(`Starts: ${sprint.start_date}`);
+  if (sprint.end_date) lines.push(`Ends: ${sprint.end_date}`);
+  if (sprint.committed_points != null) lines.push(`Committed: ${sprint.committed_points} points`);
+  lines.push("", (sprint.goal || "").trim() || "(no goal recorded)");
+  return {
+    tenant_id: tenant,
+    source: "task.sprint",
+    source_id: sprint.sprint_id,
+    title: `Sprint ${sprint.name} (${sprint.project_key})`,
+    content: lines.join("\n"),
+    required_permission: "task:sprint:view",
+    project_id: sprint.project_id,
+    owner_id: null,
+  };
+}
+
 let indexed = 0;
 let unchanged = 0;
 let failed = 0;
 
-for (;;) {
-  const rows = await page(offset);
-  if (rows.length === 0) break;
-  for (const row of rows) {
-    const response = await fetch(`${aiUrl}/internal/documents`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Service-Token": token },
-      body: JSON.stringify(document(row)),
-    }).catch(() => null);
-    if (!response?.ok) {
-      failed += 1;
-      continue;
+for (const [resource, toDocument] of [
+  ["items", document],
+  ["projects", projectDocument],
+  ["sprints", sprintDocument],
+]) {
+  let offset = 0;
+  for (;;) {
+    const rows = await page(resource, offset);
+    if (rows.length === 0) break;
+    for (const row of rows) {
+      const response = await fetch(`${aiUrl}/internal/documents`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Service-Token": token },
+        body: JSON.stringify(toDocument(row)),
+      }).catch(() => null);
+      if (!response?.ok) {
+        failed += 1;
+        continue;
+      }
+      const payload = await response.json().catch(() => ({}));
+      if (payload?.data?.changed) indexed += 1;
+      else unchanged += 1;
     }
-    const payload = await response.json().catch(() => ({}));
-    if (payload?.data?.changed) indexed += 1;
-    else unchanged += 1;
+    offset += rows.length;
+    if (rows.length < PAGE) break;
   }
-  offset += rows.length;
-  if (rows.length < PAGE) break;
 }
-
 console.log(
   `backfill complete: ${indexed} indexed, ${unchanged} unchanged, ${failed} failed (tenant ${tenant})`,
 );

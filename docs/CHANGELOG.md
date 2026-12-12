@@ -85,6 +85,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-12 - **Unreleased**: the assistant covers **projects and sprints**, not only items
+  (`P3-T05`). The task service indexes each project (key, name, status, dates, description) and each
+  sprint (project, name, state, dates, committed points, goal) on create, update, archive, start,
+  complete and scope changes, with `task:project:view` / `task:sprint:view`; both are exposed on
+  internal facts endpoints so `scripts/ai-backfill.mjs` can index existing rows. Answers now explain
+  a project, list the active ones and describe the current sprint - and say when a description is
+  missing. Task `678d624`, AI `1bf18b5`.
 - 2026-12-11 - **Unreleased**: the assistant lives in a **Neat AI drawer** opened from the top bar
   (`S-00`). One dialog on every page: ask with streamed, cited answers, summarise the week, and
   draft an item with a project picker (drafts are only offered with `task:item:create`). The board

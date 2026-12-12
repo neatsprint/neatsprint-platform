@@ -1218,6 +1218,12 @@ Kept here so the design does not accidentally preclude it.
   cover?" answered with its title, TODO status, HIGH priority and 5-point estimate, citing five
   sources. While verifying, a route-level `loading.tsx` left every page on "Loading…" in the
   production build - the regression `v1.0.2` fixed by removing it - so it was removed again.
+  **Projects and sprints 2026-12-12** (task `678d624`, ai `1bf18b5`): the task service now indexes
+  projects (`task.project`, `task:project:view`) and sprints (`task.sprint`, `task:sprint:view`) on
+  create, update, archive, start, complete and scope changes, and exposes both through
+  `/internal/projects` and `/internal/sprints` so the backfill can index what already exists. The
+  assistant can now explain a project, list what is active, and describe the current sprint; when a
+  description is missing it says so rather than inventing one.
 - [x] **P3-T06** Work summary + standup draft generation.
   **Done 2026-12-11** (ai `71f4277`, worklog `f500269`): `/ai/summaries/work` (default last 7 days)
   and `/ai/summaries/standup` read the caller's own entries through Worklog's internal API, which

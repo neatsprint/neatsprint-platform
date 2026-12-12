@@ -19,13 +19,13 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `764da51` | Neat AI drawer + backfill |
+| platform | `PENDING` | Assistant: projects + sprints indexed |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | iam | `299b0ce` | API keys/webhooks, chat permissions, notification prefs, FCM push |
 | worklog | `df9d8e6` | idle review; remote timer stop; device ownership; internal entry window |
 | monitoring | `a9e1629` | devices, captures, privacy; internal STOP_TIMER (owner-checked) |
-| task | `be29b93` | sprint/comment edits, GitHub linking, AI indexing + delete purge |
-| ai | `18d47de` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval |
+| task | `678d624` | sprint/comment edits, GitHub linking, AI indexing + delete purge |
+| ai | `1bf18b5` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval |
 | chat | `ede4d2a` | channels, live WS, reports, presence, scrum, socket limits |
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
 | web | `b1a2672` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |
