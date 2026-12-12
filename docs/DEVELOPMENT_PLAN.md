@@ -1327,5 +1327,6 @@ Kept here so the design does not accidentally preclude it.
 - [x] **IMP-BKP-06 (Suspension)**: `suspend`/`resume`, IAM login refusal with positive-only status
   cache, session revocation, and an audit-purge exception migration (`iampurge0001`).
 - [x] **IMP-BKP-07 (Operator CLI)**: `scripts/tenant.py create|list|backup|restore|suspend|resume|purge`.
-- [ ] **IMP-BKP-08 (Second pass)**: Monitoring, AI and Reports export/import (devices, screenshot
-  metadata, AI documents with re-embedding, report facts), plus a background worker for large tenants.
+- [x] **IMP-BKP-08 (Second pass)**: Monitoring, AI and Reports export/import — devices and
+  screenshot metadata, AI documents and chunks with embeddings, report facts — verified by a live
+  round trip. A background worker for large tenants remains a follow-up, not this task.

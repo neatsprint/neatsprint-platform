@@ -19,17 +19,17 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `d4473e6` | Tenant lifecycle (ADR-047) |
+| platform | `PENDING` | Tenant lifecycle all nine services (ADR-047) |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
-| lib | `v0.8.1` | shared runtime; tenant snapshot primitives |
-| core | `6c986fc` | tenancy, settings, modules; tenant lifecycle orchestration + NSBK archives |
+| lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
+| core | `a9c4dfc` | tenancy, settings, modules; tenant lifecycle orchestration + NSBK archives (nine services) |
 | iam | `22d4367` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots + suspension|
 | worklog | `ef0b44f` | idle review; remote timer stop; device ownership; internal entry window; tenant export/import/purge|
 | monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
 | task | `eca1e8b` | sprint/comment edits, GitHub linking, AI indexing + delete purge; tenant export/import/purge|
 | ai | `078e94e` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval; tenant purge|
-| reports | `60233ca` | agile/monitoring reports; tenant purge |
+| reports | `96dca59` | agile/monitoring reports; tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
 | web | `acffe56` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review) |

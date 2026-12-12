@@ -208,7 +208,7 @@ Approved by Laksiri, all as recommended:
 4. **Restore target** — reuses the tenant id from the archive; refuses when it exists or the slug is
    taken (`--slug` overrides the slug only).
 5. **First build scope** — Core, IAM, Team, Task, Chat, Worklog for backup/restore; Monitoring, AI
-   and Reports expose purge now and gain export/import in the second pass.
+   and Reports joined the same snapshot endpoints in the second pass (`IMP-BKP-08`).
 
 ## 13. What was built
 
@@ -227,8 +227,9 @@ Approved by Laksiri, all as recommended:
 
 - Lifecycle calls run synchronously in the request; the operation row records counts, error and
   artifact. Moving to a background worker changes the API shape, not the archive.
-- Monitoring, AI and Reports are purged but not yet exported: a restored tenant starts with no
-  devices, screenshots, AI documents or report history until the second pass.
+- None on the data side: backup, restore and purge cover all nine tenant-data services. AI chunk
+  embeddings are included (384-dimension pgvector), so a restored assistant retrieves immediately;
+  screenshot pixels remain excluded by design.
 - Backup is tenant-consistent per service, not across services; writes made during a backup may land
   after the corresponding part. The manifest records per-service row counts so a restore can verify.
 

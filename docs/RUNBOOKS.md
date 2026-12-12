@@ -235,10 +235,10 @@ row counts, then purges the whole tenant again on any failure.
 | `422 validation_failed` | archive name is not a plain `*.nsbk` name |
 | `502 backup_failed` / `restore_failed` / `purge_failed` | a service leg failed; `tenant_operations.error` names it |
 
-**Coverage and limits (v1)**: backup/restore covers Core, IAM, Team, Task, Chat and Worklog.
-Monitoring, AI and Reports are purged (rows plus `tenant/{id}/` objects) but are not exported yet, so
-a restored tenant starts without devices, screenshots, AI documents or report history. Screenshot
-pixels are never exported. Archive access is operator-only; archives contain password hashes, so
+**Coverage (v1)**: backup/restore covers all nine tenant-data services: Core, IAM, Team, Task,
+Chat, Worklog, Monitoring (metadata), AI (documents and embeddings) and Reports (facts). Screenshot
+pixels are never exported, and Monitoring/Reports object prefixes are deleted on purge rather than
+restored. AI embeddings travel with the archive, so the assistant works immediately after restore. Archive access is operator-only; archives contain password hashes, so
 treat them as credential material and move them to encrypted storage outside the repo. The status
 cache is positive-only, so a restored tenant signs in immediately; a suspension takes effect on the
 next request because Core invalidates the cache.

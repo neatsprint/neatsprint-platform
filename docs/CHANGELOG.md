@@ -85,7 +85,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
-- 2026-12-12 - **Unreleased**: **tenant lifecycle** backend (ADR-047). Operators can provision a
+- 2026-12-12 - **Unreleased**: tenant **backup and restore now cover all nine services**
+  (`IMP-BKP-08`): Monitoring metadata, AI documents and their 384-dimension embeddings, and Reports
+  facts join Core, IAM, Team, Task, Chat and Worklog. Purge already covered all nine. A restored
+  tenant's assistant can retrieve without re-embedding; screenshot pixels and stored export objects
+  remain outside archives and are deleted on purge. `neatsprint-lib` v0.9.0 adds vector round-trip.- 2026-12-12 - **Unreleased**: **tenant lifecycle** backend (ADR-047). Operators can provision a
   tenant, write one encrypted `NSBK` archive of it, suspend it (sign-in refused, sessions revoked),
   purge it (rows across all nine services, screenshot/export object prefixes, immutable tombstone)
   and restore the archive into the empty slot with the same tenant id. Core orchestrates each

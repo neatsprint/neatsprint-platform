@@ -278,10 +278,11 @@ scripts/tenant.py -> Core /internal/tenants/{id}/{backup|restore|suspend|resume|
   is therefore credential material.
 - **Restore**: same tenant id into an empty slot; checksums and per-service row counts are verified,
   and any failure purges the partially written tenant.
-- **Boundary**: Monitoring, AI and Reports are purged but not exported in v1 (`IMP-BKP-08`), so a
-  restored tenant re-ingests those sources. The generic table selection lives in
-  `neatsprint_lib.tenancy`, including FK children without `tenant_id` (credentials, role
-  assignments) and excluding the transient `outbox_events`.
+- **Coverage**: all nine tenant-data services export, import and purge. Monitoring contributes
+  metadata only (pixels excluded); AI contributes documents and 384-dimension embeddings; Reports
+  contributes facts. The generic table selection lives in `neatsprint_lib.tenancy`, including FK
+  children without `tenant_id` (credentials, role assignments, chunks' parent documents) and
+  excluding the transient `outbox_events`.
 ---
 
 ## 5. Work Management Flow

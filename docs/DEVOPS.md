@@ -244,8 +244,9 @@ suspend|resume|purge` drives Core, which orchestrates the services. Production r
   endpoints are not routed by the gateway.
 - A failed leg reports the service and status in `tenant_operations.error`; fix it and re-run, since
   restore rolls the tenant back rather than leaving a partial copy.
-- v1 exports six services; Monitoring, AI and Reports are purged but not exported (`IMP-BKP-08`), so
-  include re-ingestion in the restore runbook until that lands.
+- All nine tenant-data services are exported. Monitoring contributes metadata only and AI ships its
+  embeddings; screenshot pixels and stored export objects stay out of archives and are deleted on
+  purge.
 
 ---
 
