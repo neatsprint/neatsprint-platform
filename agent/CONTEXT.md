@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `8af71ec` | Tenant lifecycle all nine services (ADR-047) |
+| platform | `a67d5dc` | Tenant lifecycle all nine services (ADR-047); web project-create fix |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `a9c4dfc` | tenancy, settings, modules; tenant lifecycle orchestration + NSBK archives (nine services) |
