@@ -19,7 +19,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `3e09eb4` | Tenant lifecycle all nine services (ADR-047); web project-create fix |
+| platform | `PENDING` | Tenant lifecycle all nine services (ADR-047); web project-create fix |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `a9c4dfc` | tenancy, settings, modules; tenant lifecycle orchestration + NSBK archives (nine services) |
@@ -32,7 +32,7 @@
 | reports | `96dca59` | agile/monitoring reports; tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `caeafa6` | idle segments v4; NS tile icons; remote STOP_TIMER; refuses other-device takeover |
-| web | `3f70d62` | Chat, prefs, scrum UI, admin maintenance, assistant panel (citations + draft review); project create restored |
+| web | `406fbc0` | Chat, prefs, scrum UI, admin maintenance, assistant panel; Project profile, brand lockup, richer create drawers |
 | contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 

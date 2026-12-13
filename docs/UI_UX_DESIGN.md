@@ -45,6 +45,8 @@ no gradients on data surfaces, no glassmorphism, no emoji in navigation.
   (`reference/neatsprint-app-icon-1024.png`) is kept as the high-legibility alternative for
   16-32 px surfaces. Derived assets come from `scripts/brand_assets.py`.
 - Sign-in lockup: the tile at 88 px with the wordmark and tagline **to its right**, not beneath.
+- App-shell lockup: the 28 px tile in the sidebar with the wordmark and tagline **beneath** each
+  other, to the tile's right; 25 px wordmark against the 8 px tagline, still width-matched.
 - Wordmark: **NeatSprint** in Inter SemiBold, tightened tracking (-1%), sized so its rendered
   width matches the tagline beneath it (currently 46 px against 11 px / 0.18em
   "AI-POWERED ENTERPRISE AGILE"). Always live text, never baked into the mark; re-fit the size if
@@ -205,11 +207,14 @@ Navigation rules:
 └──────────┴───────────────────────────────────────────────────┘
 ```
 
-- **Topbar** (56 px): tenant name + enabled apps switcher, global search (`Ctrl/⌘ K`), live timer
-  pill, notification bell, and — flush right — a **Neat AI** placeholder pill (dashed outline,
-  disabled, "Neat AI is coming soon") immediately left of the **avatar menu**. The avatar shows the
-  user's initials; clicking it opens a menu with the full name, email and **Sign out**. The name and
-  sign-out control live only in this menu, not inline in the topbar.
+- **Topbar** (56 px): global search (`Ctrl/⌘ K`), live timer pill, notification bell, theme toggle,
+  and — flush right — a **Neat AI** pill (`aria-haspopup="dialog"`, 32 px tall) 16 px from the
+  **avatar menu**. The avatar is a 32 px circle, the same height as the Neat AI control, showing the
+  user's initials; clicking it opens a menu with the full name, email, **Profile** (→ `/me`) and
+  **Sign out**. The name and sign-out control live only in this menu, not inline in the topbar.
+- **Sidebar brand**: the 28 px square mark with a two-line lockup to its right — **NeatSprint** at
+  25 px SemiBold (-1% tracking) and `AI-POWERED ENTERPRISE AGILE` at 8 px beneath it. The wordmark is
+  sized so both lines render at the same width (§2.1); the tagline is spread to fill that width.
 - **Timer pill**: shows `● 01:24:36 · AUTH-142` when running; click opens the timer popover
   (switch task, stop, open desktop). Amber dot = recording; grey = idle.
 - **Sidebar** (240 px): navigation, and at the bottom a **Privacy card** — "Screenshots are on /
@@ -292,6 +297,7 @@ Each screen lists its purpose, primary action, key components, permissions and s
 ### S-04 Dashboard
 
 - **Purpose**: answer "what should I do now?"
+- **Header**: "Welcome, <first name>" only — no eyebrow or subtitle.
 - **Widgets** (role-aware):
   - My day: running timer, today's logged time, and every item assigned to you in an **active
     sprint** (items outside an active sprint are excluded; Done is included), ordered
@@ -309,6 +315,9 @@ Each screen lists its purpose, primary action, key components, permissions and s
 
 - **Layout**: header with count + "New project"; toolbar (search, status filter, sort); table or
   card grid toggle.
+- **New project drawer**: name, key, optional start and end dates, teams (multi-select, shown when
+  the user may edit projects and teams exist) and description. Teams link after creation; an
+  end date before the start date is rejected inline.
 - **Columns**: key, name, teams, open items, sprint state, updated.
 - **States**: empty ("Create your first project"), filtered-empty, archived toggle.
 
@@ -327,6 +336,9 @@ Each screen lists its purpose, primary action, key components, permissions and s
 - **Rows**: drag handle, type icon, key, title, status badge, priority, assignee avatar, estimate,
   sprint chip, updated.
 - **Bulk bar** appears on selection: assign, move to sprint, set priority, delete.
+- **New item drawer**: title, type, priority, assignee (when the user may assign), sprint
+  ("Backlog" or a sprint), estimate and description; the item is created with those values in one
+  request.
 - **Keyboard**: `↑/↓` row focus, `Enter` open drawer, `Space` select, `E` edit title.
 - **States**: empty backlog, no results, permission-limited (no create button).
 

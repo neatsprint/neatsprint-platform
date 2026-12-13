@@ -16,6 +16,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ## [Unreleased] — MVP development
 
+### Changed
+
+- 2026-12-13 - **Web UI polish (owner review)**: the account avatar is now the same 32 px height as
+  the Neat AI pill, and its menu gains **Profile** — a new `/me` page with name, email, roles and
+  account status; the sidebar brand is a two-line lockup whose `AI-POWERED ENTERPRISE AGILE`
+  tagline is width-matched to the wordmark; the dashboard header is just "Welcome, <first name>";
+  the New project drawer adds start/end dates and team linking; the New item drawer adds assignee
+  and sprint; Planning and Settings place the project tabs flush right like Board and Backlog.
+
 ### Fixed
 
 - 2026-12-13 - **Project creation from the web UI** (`neatsprint-web`): the Neat AI drawer change
