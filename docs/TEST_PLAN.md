@@ -129,6 +129,9 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-IAM-025 | Re-link a revoked device | `device_revoked`; device stays `REVOKED`, wipe not cleared |
 | TC-IAM-026 | Device-link start rate limit | `429` with `Retry-After`; no unbounded pending records |
 | TC-IAM-027 | Invitation preview | Valid token returns the invited email + workspace; expired/used report `EXPIRED`/`USED`; unknown token `404`; anonymous access allowed |
+| TC-IAM-028 | Web access cookie near expiry on an ordinary page | Middleware rotates the pair before render; the page stays signed in |
+| TC-IAM-029 | Two concurrent web requests with the same refresh token | One rotation only; both responses carry the same new pair |
+| TC-IAM-030 | IAM returns 5xx during refresh | Redirect to sign-in without deleting the refresh cookie |
 
 ### 5.2 TS-02 Authorisation & Tenant Isolation (must pass on every PR)
 
@@ -275,6 +278,8 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-024 | Stop with an optional comment | Comment saved on the time entry; blank comment still stops; offline stop keeps it after sync |
 | TC-DSK-025 | Stop and move to the next status | In progress chip moves the task to In review after the entry is saved; off by default; failures keep the entry |
 | TC-DSK-026 | Start an In review or Done task | Confirmation names the task and its status; confirming starts the timer and moves it to In progress; Cancel starts nothing |
+| TC-DSK-027 | Launch the agent after a previous run signed in | Starts signed out; Start and Resume are disabled until sign-in; queued worklogs and the device registration survive |
+| TC-DSK-028 | Launch the agent while it is already running | Single-instance focuses the existing window; its session and timer are untouched |
 
 ### 5.9 TS-09..TS-10 (deferred suites)
 

@@ -96,10 +96,18 @@ Open M5 security work: desktop-agent verification (ADR-019) and the staging/UAT 
 
 | Token | Format | Lifetime | Storage | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| Access | RS256 JWT | 15 min | Web: httpOnly cookie via BFF; Desktop: OS keychain; Mobile: SecureStore | Never `localStorage` |
-| Refresh | Opaque or JWT, hashed at rest | 7 days | Same as access | Rotated every use; family revoked on reuse |
+| Access | RS256 JWT | 15 min | Web: httpOnly cookie via BFF; Desktop: memory only; Mobile: SecureStore | Never `localStorage` |
+| Refresh | Opaque or JWT, hashed at rest | 7 days | Web: httpOnly cookie; Desktop: OS keychain, discarded at startup; Mobile: SecureStore | Rotated every use; family revoked on reuse |
 | Device | Key pair + registered public key | 30 days rolling | Private key in OS keychain/TPM | Requests signed over nonce + method + path + body hash |
 | Service | JWT `aud=service:<name>` | 5 min | In-memory | Internal calls only |
+
+**Web session refresh**: the BFF middleware refreshes the access cookie on any navigation or
+`/api/session/*` call once it is within 60 seconds of expiry, so a working session lasts the 7-day
+refresh lifetime rather than 15 minutes. Refresh tokens rotate on every use and replay revokes the
+family, so concurrent refreshes are single-flighted per process and the rotated pair is reused for
+30 seconds; a transient IAM/network failure redirects to sign-in without deleting the cookies.
+**Desktop**: every launch starts signed out (the stored refresh token is discarded during startup)
+and only an explicit sign-in unlocks the timer and background sync.
 
 **Claims**: `iss`, `aud`, `sub`, `tid`, `sid`, `jti`, `roles`, `scope`, `device_id?`, `iat`, `exp`.
 **Signing keys**: two active kids during rotation; JWKS published with cache headers; private keys

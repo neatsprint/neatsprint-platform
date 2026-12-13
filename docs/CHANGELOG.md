@@ -18,6 +18,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-13 - **Desktop agent starts signed out on every launch** (owner decision): startup
+  discards the stored refresh token, so the timer, capture and background sync stay locked until
+  the person signs in again. The device key pair, registration and queued worklogs survive, so no
+  new device approval is needed; launching the app while it is already running (or installing an
+  update) is the only way the restart rule differs — a second launch keeps the running session, an
+  update restart asks for a sign-in. Start/Resume are disabled while signed out.
 - 2026-12-13 - **Web UI polish (owner review)**: the account avatar is now the same 32 px height as
   the Neat AI pill, and its menu gains **Profile** — a new `/me` page with name, email, roles and
   account status; the sidebar brand is a two-line lockup whose `AI-POWERED ENTERPRISE AGILE`
@@ -27,6 +33,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-13 - **Random sign-outs in the web app**: the session middleware only ran on `/admin/*`
+  and `/device`, so on every other screen the 15-minute access cookie expired with no silent
+  refresh and the next navigation sent the user to sign-in. The matcher now covers every route
+  (public pages excluded), so the BFF refreshes before rendering or before a `/api/session/*` call.
+  Because refresh tokens are single-use, concurrent refreshes are shared within the process and the
+  rotated pair is reused for 30 seconds; a transient IAM failure no longer deletes the cookies.
 - 2026-12-13 - **Project creation from the web UI** (`neatsprint-web`): the Neat AI drawer change
   replaced the `POST` handler on `/api/session/projects` with a `GET`, so the New project drawer
   returned 405 and showed "The project could not be created." The route serves both verbs again,

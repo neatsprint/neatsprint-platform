@@ -187,6 +187,15 @@ npx tauri build          # MSI + NSIS + updater .sig files
 Browser sign-in (ADR-021) keeps the PKCE verifier in memory and never passes tokens to the
 webview: the Rust side polls IAM, registers the device and stores the bound tokens.
 
+### 5.3 Session on restart
+
+The agent starts **signed out on every launch** (owner decision, 2026-12-13). The refresh token is
+kept in the OS keychain only for the life of the running process and is discarded during startup, so
+nothing can sync, capture or track time until the person signs in again. The device key pair, the
+registration and queued worklogs survive the restart, so re-signing in does not require a new device
+approval. Launching the app again while it is already running focuses the existing window and keeps
+its session; an update restart follows the same rule and asks for a sign-in.
+
 ## 6. CI
 A `windows-latest` workflow in the desktop repo:
 

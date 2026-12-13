@@ -747,7 +747,7 @@ Quit
 
 | State | UI |
 | :--- | :--- |
-| Signed out | Login window, device registration progress |
+| Signed out | Every launch starts here: login window, device registration progress. Tokens from the previous run are discarded; the device registration and queued worklogs survive. |
 | Idle (no timer) | Grey dot, "Not tracking" |
 | Tracking | Amber dot, elapsed time, toast at each capture |
 | Idle past the threshold | Clock keeps running; "idle Xm — logged separately" note (ADR-022); captures skip while idle |
