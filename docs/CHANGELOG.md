@@ -16,6 +16,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ## [Unreleased] — MVP development
 
+### Fixed
+
+- 2026-12-13 - **Project creation from the web UI** (`neatsprint-web`): the Neat AI drawer change
+  replaced the `POST` handler on `/api/session/projects` with a `GET`, so the New project drawer
+  returned 405 and showed "The project could not be created." The route serves both verbs again,
+  with a route unit test and an e2e create that submits instead of cancelling.
+
 ### Docs
 
 - 2026-12-09 - **Unreleased**: mobile Google sign-in scheduled as `P2-T24` (ADR-038), after
