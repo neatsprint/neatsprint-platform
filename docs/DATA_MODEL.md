@@ -297,15 +297,16 @@ Read model only; no source-of-truth tables.
 
 | Table | Key columns | Purpose |
 | :--- | :--- | :--- |
-| `report_time_facts` | `tenant_id`, `date`, `user_id`, `team_id`, `project_id`, `item_id`, `source`, `seconds`, `entry_count` | additive time facts |
+| `report_time_facts` | `entry_id` PK, `tenant_id`, `user_id`, `project_id`, `item_id`, `started_at`, `duration_seconds`, `effective_seconds`, `source`, `updated_at` | one row per entry; `effective_seconds` follows ADR-025 (pending/rejected idle excluded, approved idle counted) |
 | `report_item_facts` | `tenant_id`, `date`, `project_id`, `sprint_id`, `status_from`, `status_to`, `count`, `points` | completion/flow |
 | `report_sprint_snapshots` | `tenant_id`, `sprint_id`, `date`, `scope_points`, `remaining_points`, `completed_points`, `scope_items` | burndown/velocity |
 | `report_monitor_facts` | `tenant_id`, `date`, `user_id`, `team_id`, `session_count`, `active_seconds`, `idle_seconds`, `captures`, `deletions` | monitoring summary |
 | `projection_checkpoints` | `stream`, `consumer`, `last_event_id`, `updated_at` | replay/lag |
 | `export_jobs` | `tenant_id`, `type`, `format`, `filters jsonb`, `state`, `storage_key`, `expires_at`, `error` | exports |
 
-Indexes are `(tenant_id, date)` plus the primary filter dimension. Enough to serve dashboards;
-report queries never touch operational databases.
+Indexes are `(tenant_id, started_at)` plus the primary filter dimension. Enough to serve
+dashboards; report queries never touch operational databases. The time report sums
+`effective_seconds` and returns `tracked_seconds` (`duration_seconds`) alongside it.
 
 ---
 

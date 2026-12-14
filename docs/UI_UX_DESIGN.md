@@ -465,7 +465,11 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 - Filters: date range presets (this week, last week, this sprint, custom), group by project/user/
   team, team/project filters.
 - Visual: horizontal stacked bars + table. Toggle "Show table" for accessibility.
-- Export CSV / PDF in the header.
+- **Time semantics**: bars and the default total count **effective** time, following the timesheet
+  and ADR-025 — pending or rejected idle is excluded, approved idle counts. The header reads
+  "X effective of Y tracked" and the table keeps a secondary Tracked column; the subtitle states
+  that idle counts only once a supervisor approves it.
+- Export CSV / PDF in the header; both report effective minutes and carry effective/tracked columns.
 
 ### S-18 Velocity & burndown
 

@@ -19,21 +19,21 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `001dc8e` | Tenant lifecycle all nine services (ADR-047); web project-create fix |
+| platform | `PENDING` | Tenant lifecycle all nine services (ADR-047); web project-create fix |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `a9c4dfc` | tenancy, settings, modules; tenant lifecycle orchestration + NSBK archives (nine services) |
 | iam | `22d4367` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots + suspension|
-| worklog | `ef0b44f` | idle review; remote timer stop; device ownership; internal entry window; tenant export/import/purge|
+| worklog | `8f25e5c` | idle review; effective time in entry events; remote timer stop; internal entry window; tenant export/import/purge |
 | monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
 | task | `eca1e8b` | sprint/comment edits, GitHub linking, AI indexing + delete purge; tenant export/import/purge|
 | ai | `078e94e` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval; tenant purge|
-| reports | `96dca59` | agile/monitoring reports; tenant snapshots + purge |
+| reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `c3d7e3e` | idle segments v4; remote STOP_TIMER; starts signed out on every launch |
-| web | `7e92f6b` | Chat, prefs, scrum UI, admin console, assistant panel; Profile/brand/create drawers; session refresh on every route |
-| contracts | `de22d5d` | Regenerated IAM OpenAPI through Phase 2 |
+| web | `ee6bb0b` | Chat, prefs, scrum UI, admin console, assistant panel; effective/tracked time report |
+| contracts | `b4864b1` | Regenerated IAM OpenAPI; effective_seconds on time entry events |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
 ## Decisions to respect

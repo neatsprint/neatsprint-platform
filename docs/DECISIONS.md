@@ -533,8 +533,12 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
   per-segment idle (schema v4); the web timesheet adds note editing and review controls; IAM
   gains the permission (MANAGER/LEAD) and the earlier MANAGER `monitor:*` regression is fixed.
   Legacy totals-only entries materialise as one synthetic PENDING segment, so old agents keep
-  working. Report/dashboard effective-time projections are a follow-up (out of scope this slice).
-  Implementation task: **`IMP-T21`**.
+  working.
+- **Update (2026-12-14)**: the report projection now follows the same rule. Worklog sends
+  `effective_seconds` with every `time_entry.recorded`/`updated` event and re-emits the entry when a
+  segment is reviewed; Reports stores it in `report_time_facts.effective_seconds` and `/reports/time`
+  sums it, so the time report and the timesheet agree. Historical facts keep their tracked duration
+  until re-projected. Implementation task: **`IMP-T21`**.
 
 ## ADR-026 - TOTP MFA for privileged roles
 

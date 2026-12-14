@@ -1093,6 +1093,11 @@ Errors: reviewing your own segment → `403 self_review_forbidden`; target outsi
 segment → `404 idle_segment_not_found`; editing the note of an approved segment →
 `409 idle_note_locked`.
 
+**Reports projection**: `time_entry.recorded` and `time_entry.updated` carry `effective_seconds`
+alongside `duration_seconds`, and a review re-emits `time_entry.updated` for the entry. The reports
+service stores both and `/reports/time` sums effective time, so the report and the timesheet agree:
+only approved idle counts toward the effective total.
+
 ### 3.8 TOTP MFA — *ADR-026*
 
 Enrolment (authenticated):

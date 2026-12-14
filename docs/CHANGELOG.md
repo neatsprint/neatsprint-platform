@@ -18,6 +18,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-14 - **The time report counts only approved idle time**, matching the timesheet and
+  ADR-025. Worklog now sends `effective_seconds` with `time_entry.recorded`/`updated` and re-emits
+  the entry whenever a supervisor approves, rejects or resets an idle segment; Reports projects it
+  into `report_time_facts.effective_seconds` and `/reports/time` sums it, returning
+  `tracked_seconds` beside it. The report header reads "X effective of Y tracked", the table gains a
+  Tracked column, and CSV/PDF exports use effective minutes. Existing facts keep their tracked
+  duration until re-projected.
 - 2026-12-13 - **Desktop agent starts signed out on every launch** (owner decision): startup
   discards the stored refresh token, so the timer, capture and background sync stay locked until
   the person signs in again. The device key pair, registration and queued worklogs survive, so no

@@ -206,6 +206,9 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-RPT-009 | PDF job async | `queued → running → done`, signed URL expires |
 | TC-RPT-010 | Projector replay from scratch | Same results as incremental |
 | TC-RPT-011 | Report latency at scale | < 5 s cached |
+| TC-RPT-012 | Time report after an entry with pending idle | `seconds`/`total_seconds` exclude pending idle; `tracked_seconds` still shows duration |
+| TC-RPT-013 | Supervisor approves an idle segment | Projector re-reads the entry; effective time rises by the approved idle without a restart |
+| TC-RPT-014 | Rejected idle | Stays excluded from effective time; `tracked_seconds` unchanged |
 
 ### 5.6 TS-06 Monitoring & Privacy
 
