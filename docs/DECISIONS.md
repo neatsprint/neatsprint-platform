@@ -537,8 +537,12 @@ Status values: `Proposed` · `Accepted` · `Rejected` · `Superseded by ADR-xxx`
 - **Update (2026-12-14)**: the report projection now follows the same rule. Worklog sends
   `effective_seconds` with every `time_entry.recorded`/`updated` event and re-emits the entry when a
   segment is reviewed; Reports stores it in `report_time_facts.effective_seconds` and `/reports/time`
-  sums it, so the time report and the timesheet agree. Historical facts keep their tracked duration
-  until re-projected. Implementation task: **`IMP-T21`**.
+  sums it, so the time report and the timesheet agree. Entries recorded before that change (and
+  reviews made before the re-emit) are repaired once by migration `wrkeff0001`, which enqueues one
+  `time_entry.updated` per affected live entry with the effective figure; legacy totals-only entries
+  deduct their pending idle. Deleted entries are skipped, and reviewing an idle segment on a deleted
+  entry now returns `404 idle_segment_not_found` so a repair event cannot resurrect a fact.
+  Implementation task: **`IMP-T21`**.
 
 ## ADR-026 - TOTP MFA for privileged roles
 

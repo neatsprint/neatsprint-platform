@@ -40,6 +40,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-14 - **Time report showed tracked time for entries recorded before the effective-time
+  projection**: the event carried no `effective_seconds`, so the fact kept its duration and reviews
+  made before the re-emit never corrected it. Worklog migration `wrkeff0001` enqueues one
+  `time_entry.updated` for every affected live entry (and legacy totals-only entries deduct their
+  pending idle), so existing tenants are corrected on deploy. The verified case: 33m16s tracked with
+  22m46s rejected idle now reports 10m30s effective. Reviewing an idle segment on a deleted entry
+  returns `404` rather than re-emitting an event that would resurrect the report row.
 - 2026-12-13 - **Random sign-outs in the web app**: the session middleware only ran on `/admin/*`
   and `/device`, so on every other screen the 15-minute access cookie expired with no silent
   refresh and the next navigation sent the user to sign-in. The matcher now covers every route
