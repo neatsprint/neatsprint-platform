@@ -4228,3 +4228,27 @@ Updated the sidebar privacy card per the follow-up.
 ## Blocked / Next
 
 No new blockers. Awaiting further instructions.
+
+
+# AI Message: 20261215104054
+
+Cleaned the Audit log page header.
+
+## Done
+
+- Removed the "Admin / Audit" breadcrumb line from `/admin/audit`; the "Audit log" title now starts at the top left, matching the other cleaned page headers. The "Append-only record of security and administration actions. N entries match." subtitle is unchanged.
+- Updated `UI_UX_DESIGN` (page-header list + S-26), `TEST_PLAN` TC-UI-017, `CHANGELOG`, `RELEASE_NOTES` and `CONTEXT`.
+
+## Verification
+
+- Web: typecheck, tests (141/141) and `next build` pass; targeted lint 0 errors (one pre-existing `react-hooks/purity` warning in the audit page).
+- Live Playwright check on `acme-labs`: `/admin/audit` renders "Audit log" as the first header element and no "Admin / Audit" text.
+- CI: web PR #35 green; platform `platform-ci` and `e2e` green on `cd3994b`.
+
+## Commits
+
+- Web `900327c` (#35); platform `cd3994b`.
+
+## Blocked / Next
+
+No blockers. Awaiting further instructions.
