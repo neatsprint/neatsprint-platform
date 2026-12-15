@@ -23,6 +23,12 @@ sudo systemctl enable --now neatsprint-backup.timer neatsprint-restore-drill.tim
 restores a disposable `verify-*` tenant every Sunday at 04:00 UTC; it never touches a customer
 tenant.
 
+Install `postgresql-client` (for `pg_dump`) and the Python dependencies from
+`scripts/requirements-backup.txt`. NSBK archives are encrypted client-side with
+`BACKUP_PASSPHRASE`. Platform dumps are protected by the destination bucket: in managed S3 set
+`BACKUP_S3_SSE=AES256` (or `aws:kms`) and keep the bucket private; MinIO relies on volume/disk
+encryption.
+
 The scripts read `.env` from the repository. In production, supply `BACKUP_PASSPHRASE`,
 `BACKUP_S3_BUCKET`, S3 credentials and database credentials through the host's secret mechanism
 (for example an `EnvironmentFile=` drop-in) rather than committing them.

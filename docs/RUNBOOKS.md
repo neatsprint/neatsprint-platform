@@ -285,6 +285,8 @@ python scripts/backup_all.py --report /var/lib/neatsprint/tenant-backup.json
 calls the retention endpoint. It keeps the newest archive per tenant and deletes older copies past
 `BACKUP_RETENTION_DAYS` (default 14) from `BACKUP_DIR` and S3, including archives of purged tenants.
 The report lists each tenant, archive name, row counts and duration. `make backup` runs it locally.
+NSBK archives are client-side encrypted. Platform dumps rely on the bucket: set
+`BACKUP_S3_SSE=AES256` (or `aws:kms`) in managed S3 and keep the bucket private.
 
 Useful operator commands:
 
