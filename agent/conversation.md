@@ -4039,3 +4039,49 @@ CI follow-up for `IMP-BKP-02`.
 
 - Activate the timers/CronJob in staging, confirm one full nightly run and the report, then move to
   `P3-T13` (custom role builder UI) unless you prefer `IMP-BKP-03` next.
+
+# AI Message: 20261215073310
+
+Attending the request to edit first/last name on the profile and change password in Security.
+
+## Decision
+
+Nothing was already planned differently: `/me` was read-only and `/me/security` only handled MFA;
+password change existed only through the emailed reset link. The product stores one canonical
+`users.full_name` (JWT claims, chat, AI, reports, invitations all read it), so ADR-048 records:
+- keep `full_name` canonical; `GET /auth/me` derives `first_name` (first word) and `last_name`
+  (remainder, preserving compound surnames) plus `has_password`;
+- `PATCH /auth/me` accepts first/last name and stores `full_name = "<first> <last>"` (no schema
+  change, no downstream changes); audits `user.profile_updated`, emits `user.updated`;
+- `POST /auth/me/password` verifies the current password, enforces the policy, rejects reuse,
+  revokes other sessions/refresh tokens and keeps the current session; Google-only accounts get
+  `409 password_not_set` and see a note instead of the form.
+
+## Done
+
+- IAM `bbd538c` (#32): endpoints, derived profile fields, audit/event, tests.
+- Web `fbd4221` (with `2dc5d47`, #29/#30): Name form on `/me` with header refresh and
+  `router.refresh()`, Password card on `/me/security`, BFF routes `PATCH /api/session/me` and
+  `POST /api/session/me/password`, inline errors, tests.
+- Contracts `fa38c50` (#4): regenerated IAM OpenAPI.
+- Platform `bf5ea7a`: docs (ADR-048, API_SPEC, UI_UX_DESIGN S-32/S-36, DATA_MODEL, TEST_PLAN
+  TC-IAM-031..033, CHANGELOG, RELEASE_NOTES), pins. A follow-up commit adds submodule paths to the
+  lifecycle workflow so IAM/Core/lib pin bumps trigger it.
+
+## Verified
+
+- IAM ruff, mypy strict, pytest; web typecheck, lint (0 errors), **118 tests**, production build.
+- Live API on a disposable `verify-profile-*` tenant: renamed `Owner` to `Ada Lovelace`, changed the
+  password (204), old password refused `401`, new password logged in `200`, other session's refresh
+  refused `401`, current session refresh `200`; tenant purged afterwards.
+- Platform `platform-ci` and `e2e` are green on `bf5ea7a`.
+
+## Notes
+
+- The owner tenant was not touched; IAM and web were rebuilt/restarted.
+- Browser-level interaction was covered by component/route tests and the live API check, not a
+  manual click-through.
+
+## Next
+
+- Optional: a Playwright check for the two forms; remaining backup item is `IMP-BKP-03` (PITR).

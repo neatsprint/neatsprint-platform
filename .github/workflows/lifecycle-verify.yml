@@ -8,16 +8,22 @@ on:
     branches: [main]
     paths:
       - "services/neatsprint-core/**"
+      - "services/neatsprint-core"
       - "services/neatsprint-lib/**"
+      - "services/neatsprint-lib"
       - "services/neatsprint-iam/**"
+      - "services/neatsprint-iam"
       - "scripts/lifecycle_verify.py"
       - "docker-compose.yml"
       - ".github/workflows/lifecycle-verify.yml"
   pull_request:
     paths:
       - "services/neatsprint-core/**"
+      - "services/neatsprint-core"
       - "services/neatsprint-lib/**"
+      - "services/neatsprint-lib"
       - "services/neatsprint-iam/**"
+      - "services/neatsprint-iam"
       - "scripts/lifecycle_verify.py"
       - ".github/workflows/lifecycle-verify.yml"
 
