@@ -1,0 +1,17 @@
+[Unit]
+Description=NeatSprint weekly tenant restore drill
+Documentation=file:///opt/neatsprint-platform/docs/RUNBOOKS.md#nightly-tenant-backups
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=neatsprint
+WorkingDirectory=/opt/neatsprint-platform
+EnvironmentFile=-/etc/neatsprint/backup.env
+ExecStart=/opt/neatsprint-platform/.venv/bin/python scripts/lifecycle_verify.py --report /var/lib/neatsprint/restore-drill.json
+TimeoutStartSec=1h
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

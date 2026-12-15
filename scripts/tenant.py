@@ -157,6 +157,48 @@ def cmd_restore(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_backups(args: argparse.Namespace) -> int:
+    identifier = tenant_id(args.slug)
+    if not identifier:
+        return fail(f"unknown tenant slug: {args.slug}")
+    status, body = call("GET", f"{CORE}/internal/tenants/{identifier}/backups")
+    if status >= 300:
+        return fail(f"listing backups failed ({status})", body)
+    for row in body.get("data", []):
+        artifact = row.get("artifact") or "(pruned)"
+        remote = (row.get("s3") or {}).get("key") or ""
+        print(f"{row.get('created_at')}  {artifact:48}  {remote}")
+    return 0
+
+
+def cmd_prune(args: argparse.Namespace) -> int:
+    if not args.yes:
+        print(
+            "Refusing to prune archives without --yes. This keeps the newest archive per tenant "
+            "and deletes older ones past the retention window."
+        )
+        return 1
+    payload = {} if args.days is None else {"retention_days": args.days}
+    status, body = call("POST", f"{CORE}/internal/backups/prune", payload)
+    if status >= 300:
+        return fail(f"prune failed ({status})", body)
+    print(json.dumps(body.get("data", {}), indent=2))
+    return 0
+
+
+def cmd_delete_backup(args: argparse.Namespace) -> int:
+    if not args.yes:
+        print("Refusing to delete an archive without --yes.")
+        return 1
+    status, body = call(
+        "DELETE", f"{CORE}/internal/tenant-operations/{args.operation}/artifact"
+    )
+    if status >= 300:
+        return fail(f"delete archive failed ({status})", body)
+    print(json.dumps(body.get("data", {}), indent=2))
+    return 0
+
+
 def cmd_suspend(args: argparse.Namespace) -> int:
     identifier = tenant_id(args.slug)
     if not identifier:
@@ -240,6 +282,20 @@ def main() -> int:
     purge.add_argument("--slug", required=True)
     purge.add_argument("--yes", action="store_true")
     purge.set_defaults(func=cmd_purge)
+
+    backups = sub.add_parser("backups", help="list a tenant's archives")
+    backups.add_argument("--slug", required=True)
+    backups.set_defaults(func=cmd_backups)
+
+    prune = sub.add_parser("prune", help="delete archives past retention")
+    prune.add_argument("--days", type=int, help="override the Core retention setting")
+    prune.add_argument("--yes", action="store_true")
+    prune.set_defaults(func=cmd_prune)
+
+    delete_backup = sub.add_parser("delete-backup", help="delete one archive now")
+    delete_backup.add_argument("--operation", required=True, help="backup operation id")
+    delete_backup.add_argument("--yes", action="store_true")
+    delete_backup.set_defaults(func=cmd_delete_backup)
 
     args = parser.parse_args()
     return int(args.func(args))

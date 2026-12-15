@@ -1,0 +1,19 @@
+[Unit]
+Description=NeatSprint nightly tenant and platform backups
+Documentation=file:///opt/neatsprint-platform/docs/RUNBOOKS.md
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=neatsprint
+WorkingDirectory=/opt/neatsprint-platform
+EnvironmentFile=-/etc/neatsprint/backup.env
+# Platform dumps may fail on a host without pg_dump; the tenant pass still runs.
+ExecStart=-/opt/neatsprint-platform/.venv/bin/python scripts/backup_platform.py --report /var/lib/neatsprint/platform-backup.json
+ExecStart=/opt/neatsprint-platform/.venv/bin/python scripts/backup_all.py --report /var/lib/neatsprint/tenant-backup.json
+TimeoutStartSec=2h
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

@@ -63,6 +63,7 @@ MINIMUM_ROWS = {
     "monitoring": 1,
     "ai": 2,
     "reports": 0,
+    "blobs": 1,
 }
 # Services whose export must contain the run marker after restore. Core exports settings and
 # applications only, so its content is covered by the row count instead.
@@ -142,11 +143,12 @@ def request(
     url: str,
     *,
     body: Any = None,
+    raw: bytes | None = None,
     headers: dict[str, str] | None = None,
     timeout: int = 300,
 ) -> tuple[int, bytes]:
     merged = {"Accept": "application/json", **(headers or {})}
-    data = None
+    data = raw
     if body is not None:
         data = json.dumps(body).encode("utf-8")
         merged["Content-Type"] = "application/json"
@@ -256,10 +258,14 @@ def export_rows(service: str, tenant_id: str, v: Verification, label: str) -> tu
 
 
 def wait_ready(v: Verification, timeout_seconds: int) -> None:
+    minio = ENV.get("S3_PUBLIC_ENDPOINT") or (
+        f"http://localhost:{ENV.get('MINIO_API_PORT', '9000')}"
+    )
     targets = [
         ("core readiness", f"{INTERNAL['core']}/readyz"),
         ("iam readiness", f"{INTERNAL['iam']}/readyz"),
         ("gateway auth edge", f"{GATEWAY}/api/v1/auth/.well-known/jwks.json"),
+        ("object storage", f"{minio.rstrip('/')}/minio/health/ready"),
     ]
     for name, url in targets:
         deadline = time.monotonic() + timeout_seconds
@@ -365,6 +371,35 @@ def provision(v: Verification, marker: str, state: State) -> Tenant:
     return record
 
 
+def upload_avatar(v: Verification, token: str, owner_id: str, marker: str) -> bytes:
+    """Upload one real avatar object so the archive exercises object storage."""
+    avatar = b"\x89PNG\r\n\x1a\n" + marker.encode()
+    presign = public(
+        v,
+        "POST",
+        f"/iam/users/{owner_id}/avatar/presign",
+        token=token,
+        body={"content_type": "image/png"},
+        name="presign avatar",
+    )
+    status, raw = request(
+        "PUT",
+        str(presign["upload_url"]),
+        raw=avatar,
+        headers={"Content-Type": "image/png"},
+    )
+    v.require("upload avatar object", 200 <= status < 300, f"{status}: {problem_text(raw)}")
+    public(
+        v,
+        "POST",
+        f"/iam/users/{owner_id}/avatar/confirm",
+        token=token,
+        body={"object_key": presign["object_key"]},
+        name="confirm avatar",
+    )
+    return avatar
+
+
 @dataclass
 class Fixtures:
     team_id: str
@@ -376,6 +411,7 @@ class Fixtures:
     message_id: str
     entry_id: str
     device_id: str
+    avatar: bytes
 
 
 def populate(
@@ -548,6 +584,9 @@ def populate(
     document = expect_ok(v, "index AI document", status, raw)
     v.require("AI document chunked", int(document.get("chunks") or 0) >= 1, str(document))
 
+    # One object-storage blob proves the archive now carries avatars/attachments/exports.
+    avatar = upload_avatar(v, token, owner_id, marker)
+
     # Read fixtures back once before the backup: a backup of unreadable data proves nothing.
     public(v, "GET", f"/teams/{team_id}", token=token, name="read team before backup")
     public(v, "GET", f"/tasks/projects/{project_id}", token=token, name="read project before backup")
@@ -563,6 +602,7 @@ def populate(
         message_id=message_id,
         entry_id=entry_id,
         device_id=device_id,
+        avatar=avatar,
     )
     return fixtures, refresh_token, token, started
 
@@ -644,7 +684,7 @@ def take_backup(v: Verification, tenant: Tenant) -> Archive:
     filename = str(operation["artifact"])
     counts = {str(k): int(n) for k, n in (operation.get("detail") or {}).get("counts", {}).items()}
 
-    for service in SERVICES:
+    for service in (*SERVICES, "blobs"):
         actual = counts.get(service, 0)
         minimum = MINIMUM_ROWS[service]
         v.require(
@@ -696,6 +736,12 @@ def suspend_and_purge(v: Verification, tenant: Tenant, refresh_token: str) -> No
         name="purge tenant",
     )
     v.require("purge succeeded", purge.get("status") == "SUCCEEDED", str(purge.get("status")))
+    purge_counts = (purge.get("detail") or {}).get("counts", {})
+    v.require(
+        "purge removed tenant objects",
+        int(purge_counts.get("objects") or 0) >= 1,
+        f"objects={purge_counts.get('objects')}",
+    )
 
     status, raw = request(
         "GET",
@@ -899,6 +945,17 @@ def verify_live_data(v: Verification, tenant: Tenant, fixtures: Fixtures, marker
         str(len(devices or [])),
     )
 
+    status, avatar = request(
+        "GET",
+        f"{GATEWAY}/api/v1/iam/users/{me['id']}/avatar",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    v.require(
+        "avatar blob survived",
+        status == 200 and avatar == fixtures.avatar,
+        f"{status}, {len(avatar)} bytes",
+    )
+
 
 def cleanup(v: Verification, tenant: Tenant, archive: Archive | None) -> None:
     status, _ = request(
@@ -924,6 +981,12 @@ def cleanup(v: Verification, tenant: Tenant, archive: Archive | None) -> None:
             "cleanup purge succeeded",
             purge.get("status") == "SUCCEEDED",
             str(purge.get("status")),
+        )
+        cleanup_counts = (purge.get("detail") or {}).get("counts", {})
+        v.require(
+            "cleanup removed tenant objects",
+            int(cleanup_counts.get("objects") or 0) >= 1,
+            f"objects={cleanup_counts.get('objects')}",
         )
         for service in SERVICES:
             rows, _ = export_rows(service, tenant.id, v, "cleanup zero rows")

@@ -220,10 +220,10 @@ approval. Argo is introduced at M5; before that, a scripted deploy to a single V
 | Asset | Method | Frequency | Retention | RPO/RTO |
 | :--- | :--- | :--- | :--- | :--- |
 | Postgres | Managed automated backups + PITR | continuous WAL, daily snapshot | 30 days | 15 min / 4 h |
-| Postgres (logical) | `pg_dump` to object storage | nightly | 30 days | 24 h / 8 h |
+| Postgres (logical) | `pg_dump -Fc` to object storage (`scripts/backup_platform.py`) | nightly 18:30 UTC | 14 days, newest kept | 24 h / 8 h |
 | Object storage (uploads, exports) | Versioning + cross-region copy (prod) | continuous | 30 days | 15 min / 4 h |
 | Screenshot blobs | **not backed up** (privacy decision) | — | — | — |
-| Tenant snapshot (`NSBK`) | Core `POST /internal/tenants/{id}/backup`, AES-256-GCM under `BACKUP_PASSPHRASE`, stored in `BACKUP_DIR` | on demand today; nightly per-tenant automation is `IMP-BKP-01/08`; round trip verified by `lifecycle-verify` CI | operator policy (encrypted storage, 30 days suggested) | 24 h / 2 h |
+| Tenant snapshot (`NSBK`) | `scripts/backup_all.py` → Core `POST /internal/tenants/{id}/backup`, AES-256-GCM under `BACKUP_PASSPHRASE`, includes rows + avatars/attachments/exports; optional S3 copy | nightly 18:30 UTC | 14 days, newest per tenant kept (`BACKUP_RETENTION_DAYS`) | 24 h / 2 h |
 | Secrets | Vault/secret manager backup | daily | 30 days | 1 h / 4 h |
 | Config/IaC | Git | continuous | forever | minutes |
 
@@ -231,7 +231,7 @@ Restore drill (quarterly, and before release):
 
 1. Provision a clean database from the latest snapshot.
 2. Run migrations to the current version.
-3. Verify row counts, latest timestamps, and a sample of cross-service references.
+3. Verify row counts, latest timestamps, a sample of cross-service references, and a tenant login.
 4. Run the smoke suite against the restored environment.
 5. Record actual RTO and any manual steps in `docs/RUNBOOKS.md`.
 
@@ -245,6 +245,11 @@ suspend|resume|purge` drives Core, which orchestrates the services. Production r
 - Verify lifecycle changes with `scripts/lifecycle_verify.py` (`make verify-tenant`); CI runs it
   nightly and on lifecycle paths, and uploads the JSON report. Suspension is fail-closed: if IAM
   cannot revoke sessions, `suspend` returns `502 session_revocation_failed`.
+- Run the scheduled jobs with `infra/backup/neatsprint-backup.timer` (18:30 UTC, tenant + platform)
+  and `infra/backup/neatsprint-restore-drill.timer` (weekly). Reports land in
+  `/var/lib/neatsprint/tenant-backup.json`, `platform-backup.json` and `restore-drill.json`.
+  `neatsprint_tenant_backup_*` metrics drive two Prometheus alerts; a failed run or a success older
+  than 26 hours pages the on-call per `docs/RUNBOOKS.md#nightly-tenant-backups`.
 - A failed leg reports the service and status in `tenant_operations.error`; fix it and re-run, since
   restore rolls the tenant back rather than leaving a partial copy.
 - All nine tenant-data services are exported. Monitoring contributes metadata only and AI ships its

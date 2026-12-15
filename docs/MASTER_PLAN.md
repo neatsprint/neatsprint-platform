@@ -449,6 +449,10 @@ remaining sequence is:
 4. **Start Phase 2 (Collaboration)** — `P2-T01…P2-T23` — after Laksiri approves scope and resourcing.
    The smallest first slice is `P2-T23` (admin user-maintenance UI).
 
+Backup automation (`IMP-BKP-01/02`) is complete: nightly per-tenant `NSBK` archives (rows plus
+avatars/attachments/exports), platform `pg_dump` copies, 14-day retention, S3 destination, Prometheus
+alerts and a weekly restore drill. `IMP-BKP-03` (managed-Postgres PITR rehearsal) remains.
+
 ---
 
 ## 14. Required Improvements (Post-v1.0.2 Review)

@@ -194,9 +194,19 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       SERVICE_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
+      # Tenant blobs (avatars, attachments, exports) for the lifecycle archive.
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: ${MINIO_BUCKET:-neatsprint}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-neatsprint}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-neatsprint-dev-secret}
+      S3_REGION: us-east-1
       # Tenant lifecycle archives (docs/TENANT_LIFECYCLE.md): encrypted, never in git.
       BACKUP_DIR: /var/lib/neatsprint/backups
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      # Empty keeps archives local; staging/production point this at a private bucket.
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_PREFIX: ${BACKUP_S3_PREFIX:-backups/tenant-archives}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
       OUTBOX_ENABLED: "true"
       RUN_MIGRATIONS: "true"
     volumes:

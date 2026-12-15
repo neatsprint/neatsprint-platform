@@ -18,6 +18,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-15 - **Nightly tenant and platform backups (`IMP-BKP-01`)**: `scripts/backup_all.py` backs
+  up every ACTIVE/SUSPENDED tenant through Core (concurrency 2, one retry), keeps the newest encrypted
+  `NSBK` archive per tenant and expires older copies after 14 days (`BACKUP_RETENTION_DAYS`), locally
+  and in S3. `scripts/backup_platform.py` writes `pg_dump -Fc` copies of the nine logical databases
+  with the same retention and optional dated S3 upload. `infra/backup/*.timer` runs both at 18:30 UTC
+  and the restore drill weekly; Kubernetes uses the same commands in a CronJob. Core exposes
+  `neatsprint_tenant_backup_*` metrics and `alerts.yml` warns on a failed or stale backup. Tenants
+  can be listed/pruned/deleted with `tenant.py backups|prune|delete-backup`.
 - 2026-12-15 - **Scripted tenant lifecycle verification (`IMP-BKP-02`)**: `scripts/lifecycle_verify.py`
   provisions a disposable `verify-*` tenant with an owner, populates team, project/team link,
   backlog item, comment, sprint, chat channel/message, manual time entry, monitoring device and an
@@ -27,7 +35,7 @@ All notable changes to NeatSprint are recorded here. Format follows
   async projections to settle before snapshot/purge so a late event cannot re-create derived rows,
   then removes the tenant and archive. `.github/workflows/lifecycle-verify.yml` runs it nightly, on
   demand and on pushes touching lifecycle code; `make verify-tenant` runs it locally. The first
-  runs passed 154/154 checks twice. Fresh Linux checkouts prepare `backups/` (mode 777) in the
+  runs passed 162/162 checks, including an avatar blob. Fresh Linux checkouts prepare `backups/` (mode 777) in the
   workflow and in both bootstrap scripts so the non-root Core container can write archives.
 
 ### Changed
@@ -54,6 +62,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-15 - **Tenant purge left object-storage blobs behind**: avatars, task attachments, generated
+  exports and screenshot pixels are stored outside the service databases, and purge only deleted
+  rows. Core now deletes the whole `tenant/{id}/` prefix after the service purges, so a removed
+  tenant leaves no files. The same pass added object blobs to `NSBK` archives (screenshots excluded)
+  and a blob index with per-object SHA-256 checks to restore.
 - 2026-12-15 - **Suspension did not revoke sessions**: Core called IAM's tenant session-revoke route
   with `X-Service-Token`, but the route only accepted `X-Bootstrap-Token`; IAM answered `403` and
   Core ignored the response, so a suspended tenant could keep rotating refresh tokens. The route now

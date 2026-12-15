@@ -385,7 +385,7 @@ acting.
 | Project/task data | life of tenant + 30 days after closure | DB backup |
 | Deleted entities (`deleted_at`) | purged 30 days after soft delete | DB backup |
 | AI conversations | 90 days default | DB backup |
-| Tenant archive (`NSBK`) | operator policy; encrypted with `BACKUP_PASSPHRASE` | tenant-scoped export of all nine services (AI embeddings included); screenshot pixels and stored objects excluded; restore keeps the tenant id |
+| Tenant archive (`NSBK`) | newest kept per tenant, older copies expire after 14 days (`BACKUP_RETENTION_DAYS`); local and S3 copies | tenant-scoped export of all nine services plus avatars, attachments and exports (AI embeddings included); screenshot pixels excluded; restore keeps the tenant id |
 
 Screenshot blobs are deliberately excluded from backups: restoring a deleted image would violate
 the privacy promise. This is recorded as a product decision (ADR-006).

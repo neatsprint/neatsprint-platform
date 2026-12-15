@@ -4,7 +4,7 @@
 SHELL := /bin/bash
 COMPOSE := docker compose
 
-.PHONY: help bootstrap up down stop restart ps logs config test lint e2e clean obs migrate seed staging verify-tenant
+.PHONY: help bootstrap up down stop restart ps logs config test lint e2e clean obs migrate seed staging verify-tenant backup backup-platform restore-drill
 
 help:
 	@echo "NeatSprint local development"
@@ -23,6 +23,9 @@ help:
 	@echo "  make lint        run ruff/mypy on services and tsc on web"
 	@echo "  make e2e         run the Playwright browser suite"
 	@echo "  make verify-tenant  verify a backup/purge/restore round trip on a disposable tenant"
+	@echo "  make backup      back up every active/suspended tenant and prune expired archives"
+	@echo "  make backup-platform  dump all logical databases through the local postgres container"
+	@echo "  make restore-drill   run the disposable-tenant restore verification"
 	@echo "  make obs         start Prometheus + Grafana profile"
 
 bootstrap:
@@ -89,6 +92,15 @@ e2e:
 	cd services/neatsprint-web && npm run test:e2e
 
 verify-tenant:
+	python scripts/lifecycle_verify.py
+
+backup:
+	python scripts/backup_all.py
+
+backup-platform:
+	python scripts/backup_platform.py --docker
+
+restore-drill:
 	python scripts/lifecycle_verify.py
 
 clean:

@@ -16,9 +16,12 @@
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 - Tenant lifecycle is verified end to end (`IMP-BKP-02`): `scripts/lifecycle_verify.py` plus
   `.github/workflows/lifecycle-verify.yml` provision a disposable tenant, populate every
-  synchronous service, back up, suspend, purge, restore and assert counts/content/links (154 run
-  checks). It caught and fixed suspension not revoking sessions. Run locally with
-  `make verify-tenant`; `IMP-BKP-01` (nightly automation) and `IMP-BKP-03` (PITR rehearsal) remain.
+  synchronous service, back up, suspend, purge, restore and assert counts/content/links (161 run
+  checks, including an object-storage avatar). It caught and fixed suspension not revoking sessions.
+- Nightly backups are automated (`IMP-BKP-01`): `scripts/backup_all.py` per tenant (rows + avatars,
+  attachments and exports; 14-day retention, newest kept) and `scripts/backup_platform.py` for the
+  nine logical databases; optional S3 copies, systemd timers or a Kubernetes CronJob, Prometheus
+  alerts, and a weekly restore drill. `IMP-BKP-03` (PITR) remains.
 
 ## Pinned commits (platform `main`)
 
@@ -27,7 +30,7 @@
 | platform | `ab6790c` | Tenant lifecycle restore verification in CI; web project-create fix |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
-| core | `83f2aad` | tenancy, settings, modules; lifecycle orchestration; suspend fails closed; restore counts per service |
+| core | `a17f07d` | tenancy, settings, modules; lifecycle orchestration; blob archive, S3 copies, retention, backup metrics |
 | iam | `64ac66a` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots + service-token session revoke |
 | worklog | `ec7734f` | idle review; effective time events + historical backfill; remote timer stop; tenant export/import/purge |
 | monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|

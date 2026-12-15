@@ -30,8 +30,25 @@ docker compose exec -T postgres pg_restore -U neatsprint -d db_task_restore /tmp
 
 ## Required Improvements (Post-v1.0.2 Review)
 
-- [ ] **IMP-BKP-01**: Automate nightly encrypted `pg_dump` backups across all nine logical
-  databases (`db_iam`…`db_ai`) with 14-day retention in the staging/production environment.
+- [x] **IMP-BKP-01**: Nightly backups are automated in two units (2026-12-15):
+  - **Tenant archives**: `scripts/backup_all.py` lists every `ACTIVE`/`SUSPENDED` tenant, takes an
+    encrypted `NSBK` archive through Core (concurrency 2, one retry), then prunes archives older
+    than the retention window while never deleting the newest archive per tenant. The archive now
+    carries avatars, task attachments and generated exports in addition to the nine services' rows;
+    screenshot pixels are still excluded. With `BACKUP_S3_BUCKET` set, Core uploads the archive to
+    `BACKUP_S3_PREFIX/<tenant-id>/<file>` as well as writing `BACKUP_DIR`.
+  - **Platform DR**: `scripts/backup_platform.py` runs `pg_dump -Fc` for all nine logical databases,
+    optionally uploads dated dumps to `BACKUP_PLATFORM_S3_PREFIX/YYYYMMDD/`, and prunes local and
+    remote copies past retention.
+  - Scheduling: `infra/backup/neatsprint-backup.timer` runs both at **18:30 UTC** (00:00
+    Asia/Colombo, 24 h RPO, 14-day retention); the same commands run from a Kubernetes `CronJob`.
+    Exposed metrics `neatsprint_tenant_backup_runs_total`,
+    `neatsprint_tenant_backup_last_success_timestamp_seconds` and two Prometheus alerts cover
+    failures and a stale backup. `infra/backup/neatsprint-restore-drill.timer` runs the disposable
+    tenant round trip weekly.
+  - Verified: `backup_all.py` backed up `acme-labs` (2,727 IAM rows, 7 blobs, 1.3 s); a disposable
+    tenant round trip passed **162/162 checks** including the avatar blob; `backup_platform.py
+    --docker` produced a valid `db_iam.dump`; script unit tests and Core tests pass.
 - [x] **IMP-BKP-02**: Scripted restore verification runs on every push that touches Core, IAM or
   `neatsprint-lib`, nightly, and on demand: `.github/workflows/lifecycle-verify.yml` boots the stack,
   runs `scripts/lifecycle_verify.py`, and uploads the JSON report. It provisions a disposable tenant,
@@ -60,5 +77,6 @@ team, owner, project, backlog item, chat channel and message:
 | Second purge | zero rows, tombstone recorded |
 
 Archive size for this fixture was ~5 KB; screenshot pixels are excluded by design. Restore was
-seconds, well inside the RTO. Monitoring, AI and Reports are purged but not yet exported (second
-pass), so a restored tenant re-ingests those sources.
+seconds, well inside the RTO. Monitoring, AI and Reports now export and import through the same
+snapshot endpoints (second pass), and the archive carries avatars, task attachments and generated
+exports from object storage; only screenshot pixels stay out.

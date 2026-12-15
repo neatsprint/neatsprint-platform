@@ -17,6 +17,9 @@
 - Scripted tenant lifecycle verification (`IMP-BKP-02`): a disposable tenant is provisioned,
   populated, backed up, suspended, purged and restored on every lifecycle CI run; the job asserts
   counts, content, owner sign-in and cross-service links, then removes everything.
+- Nightly tenant and platform backups (`IMP-BKP-01`): 14-day retention, optional S3 copies, systemd
+  timers or a Kubernetes CronJob, Prometheus alerts, and a weekly restore drill. Tenant archives now
+  include avatars, attachments and generated exports; screenshot pixels stay excluded.
 
 ### Changed
 
@@ -26,6 +29,9 @@
 
 ### Fixed
 
+- Tenant purge now deletes the entire `tenant/{id}/` object-storage prefix, so avatars, attachments,
+  exports and screenshot pixels do not outlive the tenant. Tenant archives include the non-screenshot
+  blobs.
 - Tenant suspension now revokes IAM sessions before it marks the tenant suspended and fails closed
   (`502 session_revocation_failed`) if revocation is refused; suspended tenants can no longer rotate
   refresh tokens.

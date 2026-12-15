@@ -1267,6 +1267,17 @@ to settle before snapshot/purge, proving purge completeness and restore fidelity
 change. Purge still runs at a point in time: an event published by an in-flight background task
 afterwards can re-create derived rows, so operators suspend first and allow in-flight work to finish.
 
+**Amendment (2026-12-15, `IMP-BKP-01`)**: Nightly backups use two independent units. Per tenant,
+`scripts/backup_all.py` takes an `NSBK` archive for every `ACTIVE` or `SUSPENDED` tenant and keeps the
+newest archive per tenant for 14 days. The archive now includes avatars, task attachments and
+generated exports from object storage (Core lists `tenant/{id}/` and excludes `screenshots/`), while
+screenshot pixels remain excluded by design; purge deletes the whole prefix, pixels included. When
+`BACKUP_S3_BUCKET` is set, Core copies the archive to S3 in addition to `BACKUP_DIR`. For whole-platform
+recovery, `scripts/backup_platform.py` runs `pg_dump -Fc` for the nine logical databases with the same
+retention. The units run at 18:30 UTC via `infra/backup/*.timer` (or a Kubernetes CronJob), expose
+Prometheus metrics and two alerts, and a weekly restore drill reuses the disposable tenant
+verification. Passphrases live in the deployment secret store, never in the repository.
+
 
 
 - [ ] **IMP-ADR-01 (Update ADR-014 for Next.js 16 & npm)**: Record an amendment to ADR-014 noting

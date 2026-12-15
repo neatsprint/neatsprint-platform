@@ -479,18 +479,27 @@ coverage, open defects, and evidence links.
 | TC-TEN-009 | Credentials survive restore | the owner's existing password still works (credentials are FK children of users) |
 | TC-TEN-010 | Backup without `BACKUP_PASSPHRASE` | `409 backup_not_configured`, no plaintext archive written |
 | TC-TEN-011 | Scripted round trip (CI) | provision disposable tenant → populate all synchronous services → backup → suspend → purge → restore → manifest counts, content markers, owner login/permissions and cross-service links verified; tenant and archive removed |
+| TC-TEN-012 | Blob round trip and purge | an uploaded avatar (object storage) is present in the archive, restored and readable; purge removes the `tenant/{id}/` prefix, screenshot pixels remain excluded |
+| TC-BKP-001 | Nightly tenant job | every `ACTIVE`/`SUSPENDED` tenant is backed up with concurrency 2 and retries; the report lists artifacts and failures; a failed tenant does not stop the others |
+| TC-BKP-002 | Retention | oldest archives past 14 days are deleted while the newest per tenant is kept, locally and in S3, including archives of purged tenants |
+| TC-BKP-003 | Platform dumps | `pg_dump -Fc` is produced for all nine databases; a failed dump skips upload/prune; dated copies are retained |
+| TC-BKP-004 | Alerts | a failed run or a last success older than 26 hours raises the Prometheus alert |
 
 Evidence (2026-12-12): 25-check live round trip against the Compose stack on all nine services (backup
 counts `ai 6, reports 4`; restore showed 3 AI documents, 3 chunks with 384-dimension embeddings and
 3 report rows), plus
 `neatsprint-lib` unit tests for value encoding, table discovery, FK children, chunked NDJSON parsing
 and predicate compilation.
-Evidence (2026-12-15, `IMP-BKP-02`): `scripts/lifecycle_verify.py` passed **154/154 checks** twice,
-and `.github/workflows/lifecycle-verify.yml` runs it on relevant pushes, nightly and on demand.
-TC-TEN-001, TC-TEN-005, TC-TEN-007, TC-TEN-009 and TC-TEN-011 are now enforced automatically;
-TC-TEN-002/003/004/006/008/010 remain unit or operator cases. The script found and drove fixes for
-suspension revocation (IAM rejected Core's service-token call and Core ignored the `403`) and for the
-restore operation's per-service count shape.
+Evidence (2026-12-15, `IMP-BKP-02`): `scripts/lifecycle_verify.py` passed **162/162 checks** including
+an uploaded avatar blob, and `.github/workflows/lifecycle-verify.yml` runs it on relevant pushes,
+nightly and on demand. TC-TEN-001, TC-TEN-005, TC-TEN-007, TC-TEN-009, TC-TEN-011 and TC-TEN-012 are
+now enforced automatically; TC-TEN-002/003/004/006/008/010 remain unit or operator cases. The script
+found and drove fixes for suspension revocation (IAM rejected Core's service-token call and Core
+ignored the `403`) and for the restore operation's per-service count shape.
+Evidence (2026-12-15, `IMP-BKP-01`): `backup_all.py` backed up `acme-labs` (2,727 IAM rows, 7 blobs,
+1.3 s) and pruned through Core; `backup_platform.py --docker` produced a valid `db_iam.dump`; Core
+pytest covers blob key validation, index round trip and retention selection; `scripts/tests` covers
+tenant selection and dump retention.
 ## 10. Traceability
 
 | Requirement group | Suites | Milestone gate |

@@ -88,8 +88,9 @@ mytenant-20261212T101500Z.nsbk      # AES-256-GCM, chunked (1 MiB frames)
 │   ├── format: "NSBK", version: 1
 │   ├── tenant: {id, slug, name, plan_code, status}
 │   ├── created_at, created_by (operator label), source_environment
-│   ├── options: {screenshots: "excluded", credentials: true, embeddings: "re-derived"}
-│   └── parts: [{service, table, rows, sha256, max_updated_at}]
+│   ├── options: {screenshots: "excluded", credentials: true, embeddings: "included"}
+│   ├── blobs: {count, bytes}       # avatars, attachments, exports
+│   └── parts: [{service, file, rows, sha256}]
 ├── services/core.ndjson.gz
 ├── services/iam.ndjson.gz
 ├── ...                             # one file per service, one line per row
@@ -100,6 +101,10 @@ mytenant-20261212T101500Z.nsbk      # AES-256-GCM, chunked (1 MiB frames)
   salt, n=2^15)`; passphrase comes from `BACKUP_PASSPHRASE` (never stored, never in the manifest);
   each chunk is `nonce || ciphertext || tag`, with the frame index bound as AAD so frames cannot be
   reordered. A wrong passphrase fails on the first frame.
+- **Object storage is included**: Core lists `tenant/{id}/` and copies every object except
+  `screenshots/` into `blobs/`, content-addressed by SHA-256. The index records key, content type,
+  size and digest; restore validates the tenant prefix and digest before uploading. A tenant with
+  no objects gets an empty index.
 - **Manifest last + per-part SHA-256** makes partial or corrupted archives detectable before any
   restore write happens.
 - **Restore is all-or-nothing at the tenant level**: Core imports into a scratch state only if the
@@ -116,12 +121,13 @@ mytenant-20261212T101500Z.nsbk      # AES-256-GCM, chunked (1 MiB frames)
 
 1. **Screenshot pixels are never backed up.** They are envelope-encrypted endpoint data, and a
    backup that outlives the privacy window would defeat deletion. After restore, screenshot rows
-   exist as metadata with no content; the UI already renders unavailable captures.
+   exist as metadata with no content; the UI already renders unavailable captures. Purge deletes
+   the whole `tenant/{id}/` prefix, screenshot blobs included, so a removal leaves no pixels.
 2. **Deleted screenshots stay deleted.** Restore never recreates a `deletion_audit`-backed blob;
    `deletion_audit` is imported so tombstones survive.
 3. **Purge is irreversible and confirmed**: `DELETE /internal/tenants/{id}` requires
-   `?confirm=<slug>` and refuses when the tenant is the caller's own or the last active tenant on the
-   platform. It records a tombstone (slug hash, counts, timestamp, operator) that survives purge.
+   `?confirm=<slug>` and a `SUSPENDED` tenant. It records a tombstone (slug hash, counts, timestamp,
+   operator) that survives purge.
 4. **Archive access is operator-only** across the whole lifecycle; no tenant user can trigger a
    backup or download one.
 
@@ -130,7 +136,7 @@ mytenant-20261212T101500Z.nsbk      # AES-256-GCM, chunked (1 MiB frames)
 | Step | Endpoint | Effect |
 | :--- | :--- | :--- |
 | **Suspend** | `POST /internal/tenants/{id}/suspend` | `status='SUSPENDED'`, all sessions revoked, gateway ForwardAuth refuses the tenant. Data untouched, instantly reversible. |
-| **Purge** | `DELETE /internal/tenants/{id}?confirm=<slug>` | Requires a successful backup first (`X-Require-Backup: true` default). Calls each service's purge, deletes `tenant/{id}/` blobs, removes Core rows, writes tombstone. |
+| **Purge** | `DELETE /internal/tenants/{id}?confirm=<slug>` | Requires a `SUSPENDED` tenant and the slug as confirmation. Calls each service's purge, deletes `tenant/{id}/` blobs (screenshots included), removes Core rows, writes tombstone. |
 
 Suspension is the default "remove" for support flows; purge is the destructive one the operator must
 name explicitly. Both are audited. A tenant in `SUSPENDED` state can be purged or resumed; a purged
@@ -142,21 +148,33 @@ tenant id can be reused only by restoring its archive.
 POST   /internal/tenants                       create tenant (exists)
 POST   /internal/tenants/{id}/bootstrap        roles (exists)
 
-POST   /internal/tenants/{id}/backup           → 202 {operation_id}
+POST   /internal/tenants/{id}/backup           → 200 {operation_id, status, artifact, detail}
 GET    /internal/tenant-operations/{op_id}     → {status, step, progress, error, artifact}
 GET    /internal/tenant-operations/{op_id}/artifact   → encrypted file stream
+GET    /internal/tenants/{id}/backups          → archives, counts, S3 key, pruned_at
+POST   /internal/backups/prune                 → {deleted, kept, tenants}
+DELETE /internal/tenant-operations/{op_id}/artifact   → delete one archive now
 
-POST   /internal/tenants/{id}/suspend          → 204
-POST   /internal/tenants/{id}/resume           → 204
-DELETE /internal/tenants/{id}?confirm=<slug>   → 202 {operation_id}
+POST   /internal/tenants/{id}/suspend          → 200 {status}
+POST   /internal/tenants/{id}/resume           → 200 {status}
+DELETE /internal/tenants/{id}?confirm=<slug>   → 200 {operation_id, status, detail}
 
-POST   /internal/tenants/restore               → 202 {operation_id}   (multipart archive + options)
+POST   /internal/tenants/restore               → 200 {operation_id, tenant_id, status, detail}
 ```
 
 Per service: `GET /internal/tenants/{id}/export`, `POST /internal/tenants/{id}/import`,
 `DELETE /internal/tenants/{id}`.
 
-CLI: `scripts/tenant.py create|list|backup|restore|suspend|resume|purge` wrapping the above.
+CLI: `scripts/tenant.py create|list|backup|backups|restore|suspend|resume|purge|prune|
+delete-backup` wrapping the above.
+
+**Archive storage and retention.** The NSBK file is written to `BACKUP_DIR`. When
+`BACKUP_S3_BUCKET` is set, Core also uploads it to `BACKUP_S3_PREFIX/<tenant-id>/<artifact>`; the
+operation detail records the bucket and key. `POST /internal/backups/prune` keeps the newest archive
+per tenant and deletes older ones past `BACKUP_RETENTION_DAYS` (default 14) from both locations,
+including tenants that have since been purged. `DELETE /internal/tenant-operations/{id}/artifact`
+is the explicit early-delete path. Restore reads from `BACKUP_DIR`; to restore an archive that only
+exists in S3, download it there first (the object name is in `GET /internal/tenants/{id}/backups`).
 
 ## 9. Failure handling and verification
 
@@ -164,17 +182,21 @@ CLI: `scripts/tenant.py create|list|backup|restore|suspend|resume|purge` wrappin
   so a failure says exactly where it stopped.
 - Backup is retried per service (3 attempts, exponential backoff); a failed service fails the whole
   operation, and no partial archive is published (manifest is written last).
-- Restore verifies the manifest checksums before writing anything; then imports and finally runs
-  **post-restore verification**: per-table row counts match the manifest, owner login succeeds, one
-  project and one team are readable, AI re-embed job is queued. Mismatch → purge + `FAILED`.
+- Restore verifies the manifest checksums before writing anything; then imports, restores blobs,
+  and finally runs **post-restore verification**: per-table row counts match the manifest, blob
+  count matches the index, owner login succeeds, one project and one team are readable, AI re-embed
+  job is queued. Mismatch → purge + `FAILED`.
   `scripts/lifecycle_verify.py` (CI: `.github/workflows/lifecycle-verify.yml`) is the independent
   end-to-end check: it compares per-service counts with the backup operation, scans the restored
-  exports for fixture markers, signs in as the owner and walks every cross-service reference.
+  exports for fixture markers, signs in as the owner, walks every cross-service reference and reads
+  the restored avatar back from object storage.
 - **Suspend fails closed**: Core revokes IAM sessions *before* it marks the tenant `SUSPENDED` and
   raises `502 session_revocation_failed` if IAM refuses. Suspended sign-in returns
   `403 tenant_suspended`; refresh tokens are deleted, so an existing session cannot be renewed.
-- Metrics: operation duration, bytes, rows per service; warning log if any service export takes
-  longer than a configurable threshold (write skew window).
+- **Metrics**: `neatsprint_tenant_backup_runs_total{result}`,
+  `neatsprint_tenant_backup_duration_seconds` and
+  `neatsprint_tenant_backup_last_success_timestamp_seconds`; `infra/observability/alerts.yml`
+  warns on a failed run in 26 hours or a success older than 26 hours.
 
 ## 10. Tests (added to `docs/TEST_PLAN.md`)
 
@@ -221,12 +243,14 @@ Approved by Laksiri, all as recommended:
 | Piece | Where |
 | :--- | :--- |
 | `NSBK` v1 archive (AES-256-GCM, scrypt, framed, manifest last) | `services/neatsprint-core/.../tenant_archive.py` |
+| Object-storage blobs in the archive | `services/neatsprint-core/.../blob_store.py` (`blobs/index.json`) |
 | Orchestration, operation log, tombstones | `services/neatsprint-core/.../services/lifecycle.py`, migration `corelife0001` |
 | Export/import/purge endpoints | `api/tenancy_api.py` in Core, IAM, Team, Task, Chat, Worklog |
-| Purge-only endpoints (rows + object prefixes) | Monitoring, AI, Reports |
+| Purge (rows) and prefix deletion | Each service purges its rows; Core deletes `tenant/{id}/` objects |
 | Suspension enforcement | IAM login checks tenant status (positive-only cache, 30s) and Core revokes sessions |
 | Audit purge exception | IAM migration `iampurge0001`: DELETE allowed only with `app.allow_audit_purge` |
-| Operator CLI | `scripts/tenant.py` (`create`, `list`, `backup`, `restore`, `suspend`, `resume`, `purge`) |
+| Operator CLI | `scripts/tenant.py` (`create`, `list`, `backup`, `backups`, `restore`, `suspend`, `resume`, `purge`, `prune`, `delete-backup`) |
+| Scheduled backups | `scripts/backup_all.py`, `scripts/backup_platform.py`, `infra/backup/*.timer` |
 | Scripted round-trip verification | `scripts/lifecycle_verify.py`, CI workflow `lifecycle-verify.yml` |
 | Shared primitives | `neatsprint-lib` v0.8.1 (`neatsprint_lib.tenancy`) |
 
@@ -234,11 +258,12 @@ Approved by Laksiri, all as recommended:
 
 - Lifecycle calls run synchronously in the request; the operation row records counts, error and
   artifact. Moving to a background worker changes the API shape, not the archive.
-- None on the data side: backup, restore and purge cover all nine tenant-data services. AI chunk
-  embeddings are included (384-dimension pgvector), so a restored assistant retrieves immediately;
-  screenshot pixels remain excluded by design.
-- Backup is tenant-consistent per service, not across services; writes made during a backup may land
-  after the corresponding part. The manifest records per-service row counts so a restore can verify.
+- Backup is tenant-consistent per service, not transactionally global; writes made during a backup
+  may land after the corresponding part. The manifest records per-service row counts so a restore
+  can verify.
+- The archive contains credentials and object blobs; treat it as credential material. Archive
+  retention is a file/object deletion, not a rewrite of the operation log.
+- Restore reads from `BACKUP_DIR`; an archive that exists only in S3 must be downloaded first.
 - Purge deletes the rows that exist when it runs. An event still in flight in a producer's outbox can
   be projected after the purge and re-create derived (Reports) rows. Suspend first - it stops user
   activity and revokes sessions - and let in-flight background work finish. The verification script
@@ -251,9 +276,14 @@ Approved by Laksiri, all as recommended:
   `counts` (core 4, iam 205, team 2, task 2, chat 2, worklog 0) matched import counts exactly.
 - Wrong passphrase, missing part, purged-tenant backup and tenant-exists paths were exercised during
   development and fail closed.
-- Automated round trip (IMP-BKP-02): `scripts/lifecycle_verify.py` passed 154/154 checks against the
-  Compose stack twice, including per-service manifest counts, restored content markers, owner login
-  and permissions, and team/project/item/sprint/comment/chat/time-entry/device links. It also proved
-  that a suspended tenant cannot refresh and that cleanup leaves no rows or archive behind.
-- Library: 8 tests; all nine services: `ruff`, `mypy` strict, existing suites green.
+- Automated round trip: `scripts/lifecycle_verify.py` passed **162/162 checks**, including per-service
+  manifest counts, restored content markers, owner login and permissions, team/project/item/sprint/
+  comment/chat/time-entry/device links, and an uploaded avatar blob read back after restore. It also
+  proved that a suspended tenant cannot refresh, that purge removes the tenant's objects, and that
+  cleanup leaves no rows or archive behind.
+- Scheduled job: `scripts/backup_all.py` backed up `acme-labs` (2,727 IAM rows, 7 blobs, 1.3 s) and
+  pruned through the retention endpoint; `scripts/backup_platform.py --docker` produced a valid
+  `db_iam.dump`.
+- Library: 8 tests; all nine services: `ruff`, `mypy` strict, existing suites green; Core `pytest`
+  covers blob validation/index round trip and retention pruning.
 

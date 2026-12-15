@@ -198,6 +198,11 @@ docker compose exec -T postgres createdb -U neatsprint db_task_restore
 docker compose exec -T postgres pg_restore -U neatsprint -d db_task_restore < db_task.dump
 ```
 
+The nightly platform job runs the same dump for all nine databases:
+`python scripts/backup_platform.py` (host `pg_dump` and credentials from the environment) or
+`python scripts/backup_platform.py --docker` on a Compose workstation. It keeps 14 dated copies and
+uploads to `BACKUP_S3_BUCKET` when configured.
+
 RTO target 2 h, RPO 24 h (MVP). Validate row counts and a login before switching traffic.
 Screenshot blobs are deliberately excluded from backups.
 
@@ -247,6 +252,8 @@ sessions, `suspend` answers `502 session_revocation_failed` and the tenant stays
 | Response | Meaning |
 | :--- | :--- |
 | `409 backup_not_configured` | `BACKUP_PASSPHRASE` is unset |
+| `409 storage_not_configured` | object storage is missing, so blobs cannot be archived |
+| `502 storage_failed` | listing, reading, uploading or deleting a tenant object failed |
 | `409 tenant_exists` / `409 slug_taken` | restore target is occupied; purge first or pass `--slug` |
 | `409 tenant_active` | suspend before purging |
 | `409 confirmation_mismatch` | `?confirm=` must equal the tenant slug |
@@ -255,12 +262,56 @@ sessions, `suspend` answers `502 session_revocation_failed` and the tenant stays
 | `502 backup_failed` / `restore_failed` / `purge_failed` | a service leg failed; `tenant_operations.error` names it |
 
 **Coverage (v1)**: backup/restore covers all nine tenant-data services: Core, IAM, Team, Task,
-Chat, Worklog, Monitoring (metadata), AI (documents and embeddings) and Reports (facts). Screenshot
-pixels are never exported, and Monitoring/Reports object prefixes are deleted on purge rather than
-restored. AI embeddings travel with the archive, so the assistant works immediately after restore. Archive access is operator-only; archives contain password hashes, so
-treat them as credential material and move them to encrypted storage outside the repo. The status
-cache is positive-only, so a restored tenant signs in immediately; a suspension takes effect on the
-next request because Core invalidates the cache.
+Chat, Worklog, Monitoring (metadata), AI (documents and embeddings) and Reports (facts). It also
+carries avatars, task attachments and generated exports from object storage; screenshot pixels are
+never exported. Purge deletes the whole `tenant/{id}/` object prefix, screenshots included, then
+removes the tenant rows and writes a tombstone. AI embeddings travel with the archive, so the
+assistant works immediately after restore. Archive access is operator-only; archives contain
+password hashes, so treat them as credential material and move them to encrypted storage outside
+the repo. The status cache is positive-only, so a restored tenant signs in immediately; a suspension
+takes effect on the next request because Core invalidates the cache.
+
+## Nightly tenant backups
+
+The scheduler (`infra/backup/neatsprint-backup.timer`, 18:30 UTC) runs two commands; Kubernetes uses
+the same commands in a `CronJob`:
+
+```bash
+python scripts/backup_platform.py --report /var/lib/neatsprint/platform-backup.json
+python scripts/backup_all.py --report /var/lib/neatsprint/tenant-backup.json
+```
+
+`backup_all.py` backs up every `ACTIVE`/`SUSPENDED` tenant with concurrency 2, retries once, and then
+calls the retention endpoint. It keeps the newest archive per tenant and deletes older copies past
+`BACKUP_RETENTION_DAYS` (default 14) from `BACKUP_DIR` and S3, including archives of purged tenants.
+The report lists each tenant, archive name, row counts and duration. `make backup` runs it locally.
+
+Useful operator commands:
+
+```bash
+python scripts/tenant.py backups --slug acme           # list archives, S3 keys, pruned marks
+python scripts/tenant.py prune --yes                    # apply retention now
+python scripts/tenant.py delete-backup --operation <id> --yes   # early deletion
+```
+
+**Failure handling**:
+
+1. Read the JSON report and the `tenant_operations` row; `detail.counts` shows which service was
+   reached and `error` names the leg.
+2. Fix the cause (storage, passphrase, service health) and rerun `backup_all.py --tenant <slug>`.
+   A failed run never deletes the last good archive.
+3. A stale or failed backup raises `TenantBackupFailed` / `TenantBackupStale` in Prometheus. Check
+   `neatsprint_tenant_backup_runs_total` and the last-success gauge on `/metrics`.
+
+**Restoring an archive that only lives in S3**: download
+`BACKUP_S3_PREFIX/<tenant-id>/<artifact>` into `backups/` (the object name is in
+`GET /internal/tenants/{id}/backups` or `tenant.py backups`), then run `tenant.py restore --file`.
+The restore path only reads `BACKUP_DIR`.
+
+The weekly restore drill (`infra/backup/neatsprint-restore-drill.timer`) runs
+`scripts/lifecycle_verify.py`: it provisions a disposable `verify-*` tenant, backs it up, suspends,
+purges, restores and checks counts, blobs, login and cross-service links. It never touches a customer
+tenant and leaves no rows or archive behind.
 
 
 ## Screenshot deletion incident
