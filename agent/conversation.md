@@ -4092,3 +4092,37 @@ Browser check for the profile and security changes: Playwright signed in as a di
 erify-ui-* tenant on the local stack, saved Ada Lovelace on /me (the updated name rendered
 in the shell) and changed the password on /me/security (success toast); the tenant was purged
 afterwards. The owner tenant was not used.
+
+# AI Message: 20261215075719
+
+Attending the ten web issues/enhancements.
+
+## Done
+
+1. **Timesheet idle-note focus**: the input was disabled while the 700 ms debounced PATCH was in
+   flight (disabled={saving}), which dropped focus. Removed the disabling; the field stays focused
+   and editable and shows a "Saving…" hint. Added a component test that runs the debounce with a
+   pending fetch and asserts enabled + focused.
+2-3, 5-10. **Page headers**: removed the eyebrow/breadcrumb lines on Projects ("Work"), Timesheet
+   ("Dashboard / My work"), My screenshots, Transparency log, Privacy & data ("Account"), Security
+   ("Account"), Teams ("Team") and Team monitoring ("Team / Monitoring"); each title now starts at
+   the top left with its subtitle. Browser check confirmed all eight pages.
+4. **Timesheet CSV** (worklog 7a8ac85): columns are Date, Started, Ended, Tracked, Effective,
+   Source, Project, Item, Sprint, Comment, Timezone. Times are formatted in the viewer's timezone
+   via a new 	z_offset query parameter; project/item (KEY · title)/sprint use names from Task;
+   durations are 1h 30m; no UUIDs or client_id. Effective time still subtracts unapproved idle.
+
+## Shipped
+
+- worklog 7a8ac85 (#14), web 8ea3ca9 (#31), platform 1af2b74 (docs, pins, CONTEXT).
+- Docs: API_SPEC (/work/export), UI_UX_DESIGN (S-12, page header pattern), TEST_PLAN
+  (TC-WRK-011), CHANGELOG, RELEASE_NOTES.
+
+## Verified
+
+- Worklog ruff, mypy strict, pytest (51); web typecheck, lint (0 errors), **119 tests**, build.
+- Live export on a disposable tenant:
+  2026-12-15,10:18,11:18,1h,1h,Manual,Authentication,AUTH-1 · Login flow,Sprint 1,Reviewed login,UTC+05:30.
+- Browser check on the local stack for all eight page titles; platform-ci and e2e green on
+  1af2b74. Disposable tenants purged; the owner tenant was not touched. Local worklog and web
+  containers rebuilt.
