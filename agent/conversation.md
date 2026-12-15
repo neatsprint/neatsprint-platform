@@ -4202,3 +4202,29 @@ No new blockers (public launch legal review and the existing Phase 2/3 vendor/ac
 ## Next
 
 Nothing queued from this batch; awaiting further instructions.
+
+
+# AI Message: 20261215101224
+
+Updated the sidebar privacy card per the follow-up.
+
+## Done
+
+- Text changed from "Privacy is on your side" to **"Your privacy"**.
+- Replaced the info icon with a bordered **chevron button** that rotates when open, signalling that the row expands. The screenshot sentence ("Screenshots pause when your timer stops. Review and delete them anytime within the window.") is now a tooltip pop-up shown only after clicking the chevron; clicking again, clicking outside or pressing Escape closes it. Hover no longer opens the tooltip.
+- Accessibility: the button exposes `aria-expanded`/`aria-controls` and swaps its label between "Show privacy details" and "Hide privacy details".
+
+## Verification
+
+- Web: typecheck clean, targeted lint clean, **141/141 tests** pass (added coverage for rest state, click toggle, Escape, outside click), `next build` OK.
+- Live Playwright check on `acme-labs`: new heading present, old heading absent, no tooltip at rest or on hover, opens on click with the expected copy, closes on second click/Escape/outside click.
+- CI: web PR #34 green, platform `platform-ci` and `e2e` green.
+
+## Commits
+
+- Web `90e2c56` (#34); platform `225c1a4`.
+- Docs updated: `UI_UX_DESIGN`, `TEST_PLAN` (TC-UI-018), `CHANGELOG`, `RELEASE_NOTES`, `CONTEXT`.
+
+## Blocked / Next
+
+No new blockers. Awaiting further instructions.
