@@ -257,7 +257,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-UI-014 | `next` open redirect | `//evil.example`, absolute URLs and `/\` rejected; only same-origin paths allowed |
 | TC-UI-015 | `/device` approve safety | Checkbox required; cross-origin POST rejected; page refuses framing |
 | TC-UI-016 | Profile picture upload and camera | `/me` shows initials until a picture is set; a PNG/JPEG/WebP up to 5 MB uploads through presign → PUT → confirm and replaces the initials in the profile card and topbar menu; "Take a photo" appears only when `getUserMedia` exists, and refusing camera access shows an inline message and stops the stream |
-| TC-UI-017 | Page headers without eyebrows | `/reports`, `/admin/users`, `/admin/roles`, `/admin/settings` and `/me` render the title as the first line at the top left (no "Insights", "Administration" or "Account" line) |
+| TC-UI-017 | Page headers without eyebrows | `/reports`, `/admin/users`, `/admin/roles`, `/admin/settings`, `/admin/audit` and `/me` render the title as the first line at the top left (no "Insights", "Administration", "Admin / Audit" or "Account" line) |
 | TC-UI-018 | Sidebar privacy tooltip | The card shows the shield icon, "Your privacy" and a chevron control; clicking the chevron opens the screenshot sentence in a tooltip pop-up, a second click/Escape/outside click closes it, and hover does not open it |
 
 ### 5.8 TS-08 Desktop Agent

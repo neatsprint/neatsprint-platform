@@ -224,8 +224,8 @@ Navigation rules:
   within the window." (click again, click outside or press Escape to close; it does not open on
   hover). The sentence is not repeated inline.
 - **Page headers**: title + subtitle + optional actions, with no eyebrow/kicker line above the
-  title. Reports, Users, Roles & permissions, Tenant settings and Profile all start with their title
-  at the top left.
+  title. Reports, Users, Roles & permissions, Tenant settings, Audit log and Profile all start with
+  their title at the top left.
 - **Content**: max width 1440 px; tables may use full width; forms cap at 720 px.
 
 ---
@@ -536,6 +536,7 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 
 ### S-26 Audit log
 
+- **Header**: title starts at the top left with no breadcrumb or eyebrow line (the old "Admin / Audit" line is gone).
 - Filters: actor, action, target type, date range. Table with expandable before/after diff.
 - Read-only, export CSV (admin).
 

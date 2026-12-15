@@ -29,9 +29,10 @@
 
 ### Changed
 
-- Reports, Users, Roles & permissions, Tenant settings and Profile page headers drop their eyebrow
-  lines ("Insights", "Administration", "Account"); the sidebar privacy card reads "Your privacy"
-  with a chevron control whose click-to-open tooltip carries the screenshot sentence.
+- Reports, Users, Roles & permissions, Tenant settings, Audit log and Profile page headers drop
+  their eyebrow lines ("Insights", "Administration", "Admin / Audit", "Account"); the sidebar
+  privacy card reads "Your privacy" with a chevron control whose click-to-open tooltip carries the
+  screenshot sentence.
 - Web polish: timesheet idle notes keep focus during autosave; timesheet CSV exports names and
   human-readable local dates/times (no IDs); page headers drop their eyebrow/breadcrumb lines.
 - Approved idle segments lock their owner note until a supervisor resets them to pending.
