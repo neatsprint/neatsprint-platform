@@ -3977,3 +3977,16 @@ Attending `IMP-BKP-02`: scripted tenant restore verification in CI.
 
 - Watch the first `lifecycle-verify` CI run on `f8060c5`; then `P3-T13` custom role builder UI, or
   `IMP-BKP-01` once the backup unit is decided.
+
+# AI Message: 20261215032821
+
+CI follow-up for `IMP-BKP-02`.
+
+- The first `lifecycle-verify` run on `f8060c5` failed at backup: on a fresh Linux checkout
+  `./backups` does not exist, so Docker created the bind mount root-owned and the non-root Core
+  container could not write the archive. Fixed in `ab6790c`: the workflow prepares `backups/`
+  (mode 777) before starting the stack and `scripts/bootstrap.sh`/`bootstrap.ps1` now create it
+  too; the runbook notes the prerequisite.
+- Re-run on `ab6790c`: **lifecycle-verify green** (round trip passed on GitHub's Compose stack),
+  `platform-ci` green, and the `e2e` run triggered by the service changes on `f8060c5` is green.
+- No service changes in this follow-up; pins stay core `83f2aad`, iam `64ac66a`.
