@@ -4157,3 +4157,48 @@ eatsprint sprint document now contains the project name and scores
 Note: I could not run the question as en@neatsprint.com because that account now rejects the old
 password (likely changed during your test); the tenant documents were reindexed directly, so asking
 again in Neat AI should now show the sprint. Platform cca6024; CI running.
+
+# AI Message: 20261215093654
+
+Attended to all seven web-system items.
+
+## Done
+
+- **Headers cleaned** on /reports ("Reports"), /admin/users ("Users"), /admin/roles ("Roles & permissions"), /admin/settings ("Tenant settings") and /me ("Profile"): the eyebrow lines ("Insights", "Administration", "Account") are gone and each title now starts at the top left.
+- **Profile picture** on /me: the identity card shows the stored picture (or initials until one is set). Users can choose a saved PNG/JPEG/WebP up to 5 MB or, when the browser exposes a camera, click **Take a photo** for a live-preview capture dialog. Images are centre-cropped to a square and downscaled to 512 px, then uploaded through IAM's existing presign → MinIO PUT → confirm flow; new BFF routes are GET /api/session/me/avatar, POST .../presign and POST .../confirm. The picture replaces initials in both the profile card and topbar avatar menu, with initials fallback if loading fails, a "Profile picture updated" toast and an inline error on failure.
+- **IAM**: GET /auth/me (and the profile endpoint) now return vatar_url (null before an avatar is confirmed).
+- **CSP / camera policy**: connect-src now permits the local MinIO origins for the presigned PUT, and Permissions-Policy is camera=(self) so the capture dialog works on the web origin only (microphone/geolocation stay disabled). The sidebar is now sticky viewport height so the privacy card stays below the menu instead of falling below long pages.
+- **Sidebar privacy**: the card shows the shield icon, "Privacy is on your side" and an info icon; the sentence "Screenshots pause when your timer stops. Review and delete them anytime within the window." is now a hover/focus tooltip, also toggled with the info button.
+
+## Verification
+
+- Web: 
+pm run typecheck clean, 
+pm run lint 0 errors (pre-existing warnings only), 
+pm test **139/139** (was 119), 
+pm run build OK.
+- IAM: ruff, mypy strict, pytest OK.
+- Rebuilt 
+eatsprint-iam and 
+eatsprint-web locally and ran 9 Playwright checks against cme-labs (9/9): all five headers, privacy tooltip on hover, file upload replacing initials in profile card + header menu, persistence after reload, and fake-device camera capture. The demo owner now has an avatar.
+- CI: IAM PR #33, web PRs #32 and #33 green; platform platform-ci, lifecycle-verify and e2e green after making the e2e Profile heading selector exact.
+
+## Decided / assumptions
+
+- The camera is exposed only on the web origin with camera=(self); no microphone.
+- Avatars are normalised client-side (square, 512 px, JPEG) before upload; the server keeps the existing 5 MB-equivalent type check and storage key layout.
+- 
+eatsprint-contracts was not changed because the published iam.yaml wraps /auth/me in the generic Envelope and does not expose ProfileOut; docs/API_SPEC.md documents the new field and BFF routes.
+
+## Commits
+
+- IAM fd4132 (#33), web b94d0e (#32) + d9fb76 (#33); platform 5466a79 +  f7eaf9.
+- Docs updated: UI_UX_DESIGN, API_SPEC, SECURITY, TEST_PLAN (TC-IAM-034, TC-UI-016/017/018), CHANGELOG, RELEASE_NOTES, CONTEXT.
+
+## Blocked
+
+No new blockers (public launch legal review and the existing Phase 2/3 vendor/account items remain).
+
+## Next
+
+Nothing queued from this batch; awaiting further instructions.
