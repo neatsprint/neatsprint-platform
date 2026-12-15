@@ -199,7 +199,7 @@ Navigation rules:
 ┌──────────────────────────────────────────────────────────────┐
 │ Topbar: [tenant + module]      [search]   [timer] [bell] [av]│
 ├──────────┬───────────────────────────────────────────────────┤
-│ Sidebar  │ Page header: title · breadcrumb · actions         │
+│ Sidebar  │ Page header: title · subtitle · actions            │
 │          ├───────────────────────────────────────────────────┤
 │ nav      │ Content (max 1440 px, 24 px gutters)              │
 │          │                                                   │
@@ -415,11 +415,16 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 - **Header**: total hours, billable indicator (P3), export CSV.
 - **Idle (ADR-025)**: each idle period is its own line, e.g.
   `25m idle · IDLE at 13:10 - Paper work   [Pending · Approve · Reject]`. The state chip reads
-  Pending / Approved / Rejected. The owner edits the note in place (debounced autosave) while the
-  segment is Pending or Rejected; once it is **Approved** the note is locked and shown with a
+  Pending / Approved / Rejected. The owner edits the note in place (debounced autosave, 700 ms);
+  the field stays focused and editable while a save is in flight (a "Saving…" hint appears, the
+  input is never disabled). Once the segment is **Approved** the note is locked and shown with a
   "· locked after approval" hint. A supervisor sees it read-only and can approve, reject or reset a
   segment when they hold `work:idle:review` and cover the person; resetting to Pending reopens the
   note for the owner.
+- **CSV export**: Date, Started, Ended, Tracked, Effective, Source, Project, Item, Sprint, Comment
+  and Timezone. Times are formatted in the viewer's timezone; project, item (`KEY · title`) and
+  sprint are names, never UUIDs.
+- **Page header**: title starts at the top left with no breadcrumb or eyebrow line.
 - **Supervisor view**: a Person selector appears for `work:log:view_team`/`view_all`, defaulting to
   "Me"; `?user=` preserves the selection across week changes.
 - **Totals**: day and week headers show tracked and effective time when idle exists

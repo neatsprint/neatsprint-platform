@@ -49,6 +49,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-15 - **Web polish batch**: the idle-note field on the timesheet no longer disables
+  itself while the debounced save is in flight, so focus stays put while typing; the Timesheet CSV
+  now exports human-readable dates/times in the viewer's timezone and project, item and sprint
+  **names** instead of UUIDs; and the breadcrumb/eyebrow lines ("Work", "Account", "Team",
+  "Dashboard / My work", "Reports / Monitoring", "Team / Monitoring") are removed from Projects,
+  Timesheet, My screenshots, Transparency log, Privacy & data, Security, Teams and Team monitoring
+  so each page title starts at the top left.
 - 2026-12-14 - **The time report counts only approved idle time**, matching the timesheet and
   ADR-025. Worklog now sends `effective_seconds` with `time_entry.recorded`/`updated` and re-emits
   the entry whenever a supervisor approves, rejects or resets an idle segment; Reports projects it

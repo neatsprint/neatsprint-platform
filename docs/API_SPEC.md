@@ -467,7 +467,7 @@ Outsiders return `422 assignee_not_eligible`; an unreachable IAM returns
 | PATCH | `/work/entries/{id}` | Edit entry | owner + `work:log:write` |
 | DELETE | `/work/entries/{id}` | Delete entry | owner within 24 h |
 | GET | `/work/timesheet` | Weekly aggregate | `work:log:view_own` / `view_team` / `view_all` |
-| GET | `/work/export` | CSV export | `report:export` |
+| GET | `/work/export` | Timesheet CSV (`from`, `to`, `user`, optional `tz_offset` minutes): Date, Started, Ended, Tracked, Effective, Source, project/item/sprint **names**, Comment, Timezone; no ids | `report:export` |
 | PATCH | `/work/idle/{id}` | Edit the note on an idle segment | entry owner or `work:log:edit_any` |
 | POST | `/work/idle/{id}/review` | Approve/reject/reset an idle segment | `work:idle:review` + view scope |
 

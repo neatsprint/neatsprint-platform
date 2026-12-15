@@ -29,12 +29,12 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `bf5ea7a` | Self-service profile name and password change; nightly backups; lifecycle verification |
+| platform | `PENDING` | Web polish batch (idle-note focus, page headers, CSV export names/times); profile/password; backups |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `a17f07d` | tenancy, settings, modules; lifecycle orchestration; blob archive, S3 copies, retention, backup metrics |
 | iam | `bbd538c` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots; profile name + password change |
-| worklog | `ec7734f` | idle review; effective time events + historical backfill; remote timer stop; tenant export/import/purge |
+| worklog | `7a8ac85` | idle review; effective time events + backfill; human-readable timesheet CSV; tenant export/import/purge |
 | monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
 | task | `eca1e8b` | sprint/comment edits, GitHub linking, AI indexing + delete purge; tenant export/import/purge|
@@ -42,7 +42,7 @@
 | reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `c3d7e3e` | idle segments v4; remote STOP_TIMER; starts signed out on every launch |
-| web | `fbd4221` | Chat, prefs, scrum UI, admin console, assistant panel; effective time report; profile name + password UI |
+| web | `8ea3ca9` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; idle-note focus and header cleanup |
 | contracts | `fa38c50` | Regenerated IAM OpenAPI (profile name + password, effective_seconds) |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 

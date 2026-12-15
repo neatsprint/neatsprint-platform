@@ -190,6 +190,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-WRK-008 | Clock skew on batch | Server clamps; anomaly flagged in audit |
 | TC-WRK-009 | Manual entry overlapping timer | Warned/allowed per policy; totals correct |
 | TC-WRK-010 | Timesheet totals | Sum equals raw entries to the second |
+| TC-WRK-011 | Timesheet CSV | Columns are Date, Started, Ended, Tracked, Effective, Source, Project, Item, Sprint, Comment, Timezone; no UUIDs; times use `tz_offset` (browser offset) and names come from Task; durations are `1h 30m` style |
 | TC-WRK-011 | CSV export without permission | 403 |
 | TC-WRK-012 | Concurrent stop from desktop and mobile | Single closed session, other gets 409 |
 | TC-WRK-013 | Idle over the threshold (ADR-022) | A 12-minute idle period at threshold 5 logs 12 minutes on the entry with `IDLE at HH:MM`; a 4-minute period logs none; offline sync keeps the totals |

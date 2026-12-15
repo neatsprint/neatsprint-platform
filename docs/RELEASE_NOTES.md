@@ -26,6 +26,8 @@
 
 ### Changed
 
+- Web polish: timesheet idle notes keep focus during autosave; timesheet CSV exports names and
+  human-readable local dates/times (no IDs); page headers drop their eyebrow/breadcrumb lines.
 - Approved idle segments lock their owner note until a supervisor resets them to pending.
 - The manager idle-review permission and the earlier MANAGER `monitor:*` regression are reconciled.
 - The API catalogue and IA route map are reconciled with the implementation.
