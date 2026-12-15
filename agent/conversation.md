@@ -4126,3 +4126,34 @@ Attending the ten web issues/enhancements.
 - Browser check on the local stack for all eight page titles; platform-ci and e2e green on
   1af2b74. Disposable tenants purged; the owner tenant was not touched. Local worklog and web
   containers rebuilt.
+
+# AI Message: 20261215084451
+
+Investigated why Neat AI could not see the active sprint in the NeatSprint project.
+
+## Cause
+
+The sprint **was** indexed (	ask.sprint, Sprint NeatDecember (NEAT)), but the document text did
+not contain the project name. With the local hashed bag-of-words embedder, the question "active
+sprint in the NeatSprint project" scored the project document 0.286 and the sprint only 0.068; the
+sprint ranked 8th. The assistant sends only the top AI_SEARCH_LIMIT sources (5 in the local
+.env) to the model, so it truthfully answered that no sprint was in its sources. /ai/search
+showed the sprint present but outside the top 5.
+
+## Fix
+
+- task 3b88df3 (#12): sprint_document now includes Project: KEY · Name (and the title), every
+  sprint write passes the project name, and POST /internal/ai/reindex?tenant_id= re-pushes
+  projects and sprints so existing documents are rebuilt. Tests cover the new text.
+- Reindexed the local 
+eatsprint (3 projects / 3 sprints) and cme-labs (4/4) tenants.
+- Verified on cme-labs: search now ranks Sprint 1 (AUTH · Authentication) first at 0.4295 and
+  the answer cites it. The 
+eatsprint sprint document now contains the project name and scores
+  ~0.30 for the same question, so it is inside the top sources.
+- Docs: RUNBOOKS ("Neat AI is missing a project, sprint or item"), TEST_PLAN TC-AI-016,
+  CHANGELOG, RELEASE_NOTES, CONTEXT.
+
+Note: I could not run the question as en@neatsprint.com because that account now rejects the old
+password (likely changed during your test); the tenant documents were reindexed directly, so asking
+again in Neat AI should now show the sprint. Platform cca6024; CI running.
