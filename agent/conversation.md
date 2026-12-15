@@ -4085,3 +4085,10 @@ password change existed only through the emailed reset link. The product stores 
 ## Next
 
 - Optional: a Playwright check for the two forms; remaining backup item is `IMP-BKP-03` (PITR).
+
+# AI Message: 20261215073357
+
+Browser check for the profile and security changes: Playwright signed in as a disposable
+erify-ui-* tenant on the local stack, saved Ada Lovelace on /me (the updated name rendered
+in the shell) and changed the password on /me/security (success toast); the tenant was purged
+afterwards. The owner tenant was not used.
