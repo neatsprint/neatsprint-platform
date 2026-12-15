@@ -50,7 +50,7 @@
 | reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `c3d7e3e` | idle segments v4; remote STOP_TIMER; starts signed out on every launch |
-| web | `bb94d0e` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; profile picture upload/camera; header cleanup; privacy tooltip |
+| web | `fd9fb76` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; profile picture upload/camera; header cleanup; privacy tooltip |
 | contracts | `fa38c50` | Regenerated IAM OpenAPI (profile name + password, effective_seconds) |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
