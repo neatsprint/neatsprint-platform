@@ -24,7 +24,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `PENDING` | Tenant lifecycle restore verification in CI; web project-create fix |
+| platform | `f8060c5` | Tenant lifecycle restore verification in CI; web project-create fix |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `83f2aad` | tenancy, settings, modules; lifecycle orchestration; suspend fails closed; restore counts per service |

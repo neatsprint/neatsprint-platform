@@ -3931,3 +3931,49 @@ is its own migration and consumer.
 
 - OpenCade
 
+
+# AI Message: 20261215032055
+
+Attending `IMP-BKP-02`: scripted tenant restore verification in CI.
+
+## Done
+
+- `scripts/lifecycle_verify.py` provisions a disposable `verify-*` tenant with an owner, populates
+  team, project/team link, backlog item + comment, sprint, chat channel + message, a manual time
+  entry, a monitoring device and an AI document through the public API, backs it up, proves the
+  suspended tenant cannot sign in or refresh, purges it, restores the archive and verifies
+  per-service manifest counts, restored content markers, owner credentials/permissions and every
+  cross-service reference. It waits for async projections to settle before snapshot/purge and
+  removes the tenant and archive on success or failure. `make verify-tenant` runs it.
+- `.github/workflows/lifecycle-verify.yml` runs it nightly, on demand, and on pushes/PRs touching
+  Core, IAM, `neatsprint-lib` or the script; the JSON report is uploaded.
+- Verified locally twice: **154/154 checks**, exit 0, only `neatsprint` and `acme-labs` remain and
+  `backups/` is empty afterwards.
+- The job found and fixed two real defects:
+  - core `83f2aad`: suspension revokes IAM sessions **before** setting `SUSPENDED` and fails closed
+    (`502 session_revocation_failed`). Restore now reports one `core` total like every service.
+  - iam `64ac66a`: the tenant session-revoke route accepts `X-Service-Token`; it previously expected
+    only `X-Bootstrap-Token`, so Core's call was `403` and ignored, and suspended tenants could keep
+    refreshing tokens.
+- Docs updated: ADR-047 amendment, `TENANT_LIFECYCLE`, `BACKUP_REHEARSAL` (`IMP-BKP-02` ticked),
+  `TEST_PLAN` (`TC-TEN-011`), `RUNBOOKS`, `DEVOPS`, `CHANGELOG`, `RELEASE_NOTES`, `CONTEXT`.
+- Platform `f8060c5`.
+
+## Decided
+
+- Suspension ordering is fail-closed: revoke sessions first, then suspend; a refused revocation is
+  an operator-visible `502`, never a false success.
+- The verification waits for the tenant's report row count to stabilise before backup/purge so a
+  late outbox event cannot re-create derived rows. The point-in-time nature of purge is documented.
+
+## Blocked
+
+- `IMP-BKP-01` needs the backup-unit decision (nightly full-DB `pg_dump` vs per-tenant `NSBK`
+  archives with retention).
+- `IMP-BKP-03` PITR rehearsal needs managed Postgres.
+- Public launch still waits on legal-counsel review of `legal/`.
+
+## Next
+
+- Watch the first `lifecycle-verify` CI run on `f8060c5`; then `P3-T13` custom role builder UI, or
+  `IMP-BKP-01` once the backup unit is decided.
