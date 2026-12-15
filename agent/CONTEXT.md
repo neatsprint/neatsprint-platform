@@ -27,7 +27,7 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `ab6790c` | Tenant lifecycle restore verification in CI; web project-create fix |
+| platform | `991f0ac` | Nightly tenant/platform backups with blobs, retention, alerts; lifecycle restore verification |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `a17f07d` | tenancy, settings, modules; lifecycle orchestration; blob archive, S3 copies, retention, backup metrics |

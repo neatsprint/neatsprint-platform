@@ -88,7 +88,7 @@ mytenant-20261212T101500Z.nsbk      # AES-256-GCM, chunked (1 MiB frames)
 │   ├── format: "NSBK", version: 1
 │   ├── tenant: {id, slug, name, plan_code, status}
 │   ├── created_at, created_by (operator label), source_environment
-│   ├── options: {screenshots: "excluded", credentials: true, embeddings: "included"}
+│   ├── options: {screenshots: "excluded", credentials: true, services: [...]}
 │   ├── blobs: {count, bytes}       # avatars, attachments, exports
 │   └── parts: [{service, file, rows, sha256}]
 ├── services/core.ndjson.gz

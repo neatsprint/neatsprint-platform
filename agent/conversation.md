@@ -3990,3 +3990,52 @@ CI follow-up for `IMP-BKP-02`.
 - Re-run on `ab6790c`: **lifecycle-verify green** (round trip passed on GitHub's Compose stack),
   `platform-ci` green, and the `e2e` run triggered by the service changes on `f8060c5` is green.
 - No service changes in this follow-up; pins stay core `83f2aad`, iam `64ac66a`.
+
+# AI Message: 20261215065004
+
+`IMP-BKP-01` delivered with the agreed defaults.
+
+## Done
+
+- **Tenant backups**: `scripts/backup_all.py` backs up every ACTIVE/SUSPENDED tenant through Core
+  concurrently (2 workers, one retry), writes a JSON report, then applies retention. `tenant.py`
+  gained `backups`, `prune` and `delete-backup`.
+- **Object blobs** (core `a17f07d`): `NSBK` now carries avatars, task attachments and generated
+  exports, with `blobs/index.json` and a SHA-256 per object; screenshot pixels stay excluded.
+  Restore validates tenant prefix, file path and digest before upload. Purge deletes the whole
+  `tenant/{id}/` prefix, including screenshot pixels.
+- **Platform DR**: `scripts/backup_platform.py` dumps all nine logical databases with `pg_dump -Fc`,
+  optional dated S3 upload and 14-day local/S3 retention (`--docker` for Compose hosts).
+- **Storage**: `BACKUP_S3_BUCKET` copies each encrypted archive to
+  `backups/tenant-archives/<tenant-id>/<file>`; verified with a 977 KB MinIO upload and an early
+  delete that removed both copies.
+- **Schedule**: `infra/backup/*.service|*.timer` run backups at 18:30 UTC (00:00 Asia/Colombo) and
+  the disposable-tenant restore drill weekly; K8s uses the same commands in a CronJob.
+- **Observability**: `neatsprint_tenant_backup_runs_total`, duration and last-success timestamp;
+  `TenantBackupFailed` / `TenantBackupStale` alerts.
+- Docs: ADR-047 amendment, `BACKUP_REHEARSAL` (both BKP-01 and BKP-02 ticked), `TENANT_LIFECYCLE`,
+  `DEVOPS`, `RUNBOOKS`, `DATA_MODEL`, `TEST_PLAN`, `MASTER_PLAN`, `CHANGELOG`, `RELEASE_NOTES`.
+- Platform `991f0ac`; Core `a17f07d`.
+
+## Verified
+
+- Disposable round trip: **162/162 checks**, including an uploaded avatar restored from object
+  storage and purge removing tenant objects; CI `lifecycle-verify`, `platform-ci` (including the new
+  backup-script tests) and `e2e` are green.
+- `backup_all.py --tenant acme-labs`: 2,727 IAM rows, 7 blobs, 1.3 s.
+- `backup_platform.py --docker`: valid `db_iam.dump`.
+- Core `ruff`, `mypy` strict and `pytest` pass; `scripts/tests` 5 pass.
+
+## Notes
+
+- Core and IAM were rebuilt/restarted during the work; the owner tenant was not modified. Only
+  disposable `verify-*` tenants were created and purged, and `backups/` is empty.
+- Staging/production activation is the operator step in `infra/backup/README.md` (install the
+  timers or create the CronJob, supply `BACKUP_PASSPHRASE`, `BACKUP_S3_BUCKET` and DB credentials
+  from the secret store).
+- `IMP-BKP-03` (managed-Postgres PITR rehearsal) remains.
+
+## Next
+
+- Activate the timers/CronJob in staging, confirm one full nightly run and the report, then move to
+  `P3-T13` (custom role builder UI) unless you prefer `IMP-BKP-03` next.
