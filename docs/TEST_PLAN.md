@@ -135,6 +135,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-IAM-031 | Profile name update | `PATCH /auth/me` stores `full_name = "<first> <last>"`; `/auth/me` returns derived `first_name`/`last_name`; other services see the new `full_name`; empty first name is rejected `422` |
 | TC-IAM-032 | Change password | Wrong current password `403 invalid_password`; weak/reused password `422`; success `204`; old password no longer signs in, new one does; other sessions/refresh tokens revoked, current session still refreshes |
 | TC-IAM-033 | Google-only account | `has_password=false`; password change returns `409 password_not_set` |
+| TC-IAM-034 | Profile avatar | `avatar_url` is `null` before an avatar is set and the relative `/api/v1/iam/users/{id}/avatar` path after confirm; the avatar bytes are readable only by self or `core:user:read` |
 
 ### 5.2 TS-02 Authorisation & Tenant Isolation (must pass on every PR)
 
@@ -255,6 +256,9 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-UI-013 | `/device` while signed out | Redirect preserves `?code`, returns after Google or password sign-in |
 | TC-UI-014 | `next` open redirect | `//evil.example`, absolute URLs and `/\` rejected; only same-origin paths allowed |
 | TC-UI-015 | `/device` approve safety | Checkbox required; cross-origin POST rejected; page refuses framing |
+| TC-UI-016 | Profile picture upload and camera | `/me` shows initials until a picture is set; a PNG/JPEG/WebP up to 5 MB uploads through presign → PUT → confirm and replaces the initials in the profile card and topbar menu; "Take a photo" appears only when `getUserMedia` exists, and refusing camera access shows an inline message and stops the stream |
+| TC-UI-017 | Page headers without eyebrows | `/reports`, `/admin/users`, `/admin/roles`, `/admin/settings` and `/me` render the title as the first line at the top left (no "Insights", "Administration" or "Account" line) |
+| TC-UI-018 | Sidebar privacy tooltip | The card shows the shield icon, "Privacy is on your side" and an info icon; the screenshot sentence is only in the tooltip, revealed on hover/focus and toggled with the info button |
 
 ### 5.8 TS-08 Desktop Agent
 

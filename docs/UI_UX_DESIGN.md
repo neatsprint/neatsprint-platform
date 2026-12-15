@@ -210,15 +210,21 @@ Navigation rules:
 - **Topbar** (56 px): global search (`Ctrl/⌘ K`), live timer pill, notification bell, theme toggle,
   and — flush right — a **Neat AI** pill (`aria-haspopup="dialog"`, 32 px tall) 16 px from the
   **avatar menu**. The avatar is a 32 px circle, the same height as the Neat AI control, showing the
-  user's initials; clicking it opens a menu with the full name, email, **Profile** (→ `/me`) and
-  **Sign out**. The name and sign-out control live only in this menu, not inline in the topbar.
+  user's initials — or their profile picture once one is set; clicking it opens a menu with the full
+  name, email, **Profile** (→ `/me`) and **Sign out**. The name and sign-out control live only in
+  this menu, not inline in the topbar.
 - **Sidebar brand**: the 28 px square mark with a two-line lockup to its right — **NeatSprint** at
   25 px SemiBold (-1% tracking) and `AI-POWERED ENTERPRISE AGILE` at 8 px beneath it. The wordmark is
   sized so both lines render at the same width (§2.1); the tagline is spread to fill that width.
 - **Timer pill**: shows `● 01:24:36 · AUTH-142` when running; click opens the timer popover
   (switch task, stop, open desktop). Amber dot = recording; grey = idle.
-- **Sidebar** (240 px): navigation, and at the bottom a **Privacy card** — "Screenshots are on /
-  paused. Review your captures." This is a permanent, visible affordance.
+- **Sidebar** (240 px): navigation, and at the bottom a **Privacy card** — shield icon + "Privacy
+  is on your side" and an info icon. This is a permanent, visible affordance; hovering or focusing
+  the info icon shows the tooltip "Screenshots pause when your timer stops. Review and delete them
+  anytime within the window." The sentence is not repeated inline.
+- **Page headers**: title + subtitle + optional actions, with no eyebrow/kicker line above the
+  title. Reports, Users, Roles & permissions, Tenant settings and Profile all start with their title
+  at the top left.
 - **Content**: max width 1440 px; tables may use full width; forms cap at 720 px.
 
 ---
@@ -663,7 +669,16 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 ### S-36 Profile (`/me`)
 
 - **Purpose**: the account card reached from the avatar menu; shows name, sign-in email, roles and
-  account status, and lets the user change their own name.
+  account status, and lets the user change their own name and profile picture.
+- **Profile picture**: the identity card shows the stored image (or initials until one is set).
+  **Choose a picture** / **Change picture** opens a file picker for PNG, JPEG or WebP up to 5 MB;
+  **Take a photo** appears only when `navigator.mediaDevices.getUserMedia` is available and opens a
+  camera dialog with a live preview and **Capture**. Images are centre-cropped to a square and
+  downscaled to at most 512 px, uploaded through the existing IAM
+  `POST /iam/users/{id}/avatar/presign` → bucket `PUT` → `POST /avatar/confirm` flow, and the web
+  app serves the bytes at `GET /api/session/me/avatar`. On success the toast reads "Profile picture
+  updated" and the header avatar refreshes immediately; failures keep the current picture and show
+  the server message inline. The camera stream stops when the dialog closes.
 - **Name form**: inside the profile card, a **Name** section with **First name** and **Last name**
   inputs (autocomplete given/family name), and **"Save name"**. First name is required; last name
   may be empty (single-name users), and compound surnames stay intact. Saving calls

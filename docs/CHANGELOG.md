@@ -18,6 +18,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-15 - **Profile pictures on the web**: `/me` now has a Profile picture section. Users can
+  upload a saved PNG/JPEG/WebP (up to 5 MB) or, when the browser exposes a camera, take a photo in a
+  live-preview dialog. Images are centre-cropped and downscaled to 512 px, uploaded through the
+  existing IAM presign → bucket PUT → confirm flow, and served at `GET /api/session/me/avatar`; the
+  newly added `GET /api/session/me/avatar/presign|confirm` BFF routes proxy the upload. The stored
+  picture replaces initials in the profile card and the topbar avatar menu, with an initials
+  fallback if the image fails to load. `GET /auth/me` now exposes `avatar_url`. The web CSP
+  `connect-src` now permits the local object-storage origins for presigned uploads, and
+  `Permissions-Policy` is `camera=(self)` (microphone and geolocation stay disabled).
 - 2026-12-15 - **Edit your name and change your password from the web app**: `/me` now has a Name
   form (first name and last name) that calls `PATCH /api/v1/auth/me`; the canonical `users.full_name`
   stays the source of truth and `first_name`/`last_name` are derived from it, so every service sees
@@ -49,6 +58,11 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-15 - **Cleaner page headers and sidebar privacy tooltip**: Reports, Users, Roles &
+  permissions, Tenant settings and Profile no longer show the eyebrow lines ("Insights",
+  "Administration", "Account"); the page title now starts at the top left. The sidebar privacy card
+  shows only "Privacy is on your side" with an info icon, and the screenshot sentence moved into a
+  hover/focus tooltip.
 - 2026-12-15 - **Web polish batch**: the idle-note field on the timesheet no longer disables
   itself while the debounced save is in flight, so focus stays put while typing; the Timesheet CSV
   now exports human-readable dates/times in the viewer's timezone and project, item and sprint

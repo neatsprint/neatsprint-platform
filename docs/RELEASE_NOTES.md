@@ -6,6 +6,9 @@
 
 ### Added
 
+- Profile pictures on `/me`: upload a PNG/JPEG/WebP up to 5 MB, or take a photo when a camera is
+  available; the picture replaces the user's initials in the profile card and topbar avatar menu.
+  `GET /auth/me` now includes `avatar_url`.
 - Self-service profile name editing on `/me` (first/last name backed by canonical `full_name`) and
   in-session password change on `/me/security` with other sessions revoked; `PATCH /auth/me` and
   `POST /auth/me/password` in IAM (ADR-048).
@@ -26,6 +29,9 @@
 
 ### Changed
 
+- Reports, Users, Roles & permissions, Tenant settings and Profile page headers drop their eyebrow
+  lines ("Insights", "Administration", "Account"); the sidebar privacy card lists only "Privacy is
+  on your side" with an info icon whose hover/focus tooltip carries the screenshot sentence.
 - Web polish: timesheet idle notes keep focus during autosave; timesheet CSV exports names and
   human-readable local dates/times (no IDs); page headers drop their eyebrow/breadcrumb lines.
 - Approved idle segments lock their owner note until a supervisor resets them to pending.

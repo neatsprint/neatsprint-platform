@@ -653,7 +653,8 @@ JWT signing keys rotate every 90 days with overlapping JWKS; secrets every 180 d
 
 - CSP with nonces, `default-src 'self'`, no inline scripts, strict `connect-src`.
 - `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`,
-  `Permissions-Policy` disabling camera/microphone/geolocation.
+  `Permissions-Policy` disabling microphone/geolocation and allowing `camera=(self)` only for the
+profile-picture capture dialog on the web origin.
 - Cookies: `HttpOnly`, `Secure`, `SameSite=Lax`, `__Host-` prefix.
 - CSRF: double-submit token for cookie-authenticated mutations + Origin check.
 - Output encoding by framework; no `dangerouslySetInnerHTML` without sanitisation (DOMPurify).

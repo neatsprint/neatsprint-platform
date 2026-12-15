@@ -221,6 +221,10 @@ current session stays signed in. The change is audited as `auth.password_changed
 | POST | `/iam/users/{id}/avatar/presign` | Prepare an avatar upload | self or `core:user:update` |
 | POST | `/iam/users/{id}/avatar/confirm` | Confirm the uploaded avatar | self or `core:user:update` |
 | GET | `/iam/users/{id}/avatar` | Read the avatar | `core:user:read` or self |
+
+`GET /auth/me` and `GET /iam/me/profile` include `avatar_url` (relative API path) once an avatar is
+set and `null` before that. The web app proxies the bytes at `GET /api/session/me/avatar` and the
+upload steps at `POST /api/session/me/avatar/presign` and `POST /api/session/me/avatar/confirm`.
 | GET | `/iam/me/mfa` | My MFA status (enrolled/confirmed/required/recovery codes) | self |
 | POST | `/iam/me/mfa/totp/start` | Begin TOTP enrolment (secret + QR) | self |
 | POST | `/iam/me/mfa/totp/confirm` | Activate enrolment, return recovery codes | self |

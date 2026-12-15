@@ -27,6 +27,11 @@
 - Neat AI sprint documents now include the project name; `POST /internal/ai/reindex?tenant_id=`
   rebuilds existing project/sprint documents (the `neatsprint` and `acme-labs` tenants were
   reindexed).
+- The web profile page supports a profile picture (file upload up to 5 MB, or camera capture when
+  `getUserMedia` is available); the image replaces initials in the profile card and topbar menu.
+  Reports, Users, Roles, Tenant settings and Profile headers no longer show eyebrow lines, and the
+  sidebar privacy sentence lives in an info tooltip (`GET /auth/me` returns `avatar_url`).
+  Verified live on `acme-labs` with 9 Playwright checks (the demo owner now has an avatar).
 
 ## Pinned commits (platform `main`)
 
@@ -36,7 +41,7 @@
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `a17f07d` | tenancy, settings, modules; lifecycle orchestration; blob archive, S3 copies, retention, backup metrics |
-| iam | `bbd538c` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots; profile name + password change |
+| iam | `afd4132` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots; profile name + password change; `avatar_url` on `/auth/me` |
 | worklog | `7a8ac85` | idle review; effective time events + backfill; human-readable timesheet CSV; tenant export/import/purge |
 | monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
@@ -45,7 +50,7 @@
 | reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `c3d7e3e` | idle segments v4; remote STOP_TIMER; starts signed out on every launch |
-| web | `8ea3ca9` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; idle-note focus and header cleanup |
+| web | `bb94d0e` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; profile picture upload/camera; header cleanup; privacy tooltip |
 | contracts | `fa38c50` | Regenerated IAM OpenAPI (profile name + password, effective_seconds) |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
