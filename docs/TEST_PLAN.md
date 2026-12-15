@@ -345,6 +345,9 @@ Defined when P2/P3 start. Baseline cases already reserved:
     delivery, store-signed builds and Google sign-in stay blocked on owner accounts.
 - TC-AI-001…015 (permission mirroring, deleted-screenshot exclusion, confirmation before write,
   audit completeness, prompt injection resistance, PII scrubbing).
+- TC-AI-016 retrieval by project name: a sprint document includes its project name, ranks inside
+  the configured source limit, and the answer cites it; `POST /internal/ai/reindex` rebuilds
+  existing project/sprint documents.
 
 ### 5.10 TS-11 Performance, Resilience & Operations
 

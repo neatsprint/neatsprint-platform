@@ -422,6 +422,25 @@ python scripts/smoke/staging_smoke.py
 The local stack is HTTP. Production terminates TLS at the ingress/ACME; alert on
 `probe_ssl_earliest_cert_expiry` and renew 30 days before expiry.
 
+## Neat AI is missing a project, sprint or item
+
+1. Confirm the record still exists and is indexed:
+   `select source, source_id, title from ai_documents where tenant_id='<id>' order by updated_at desc;`
+2. Rebuild the task-side documents for that tenant:
+   ```bash
+   curl -X POST "$TASK_INTERNAL_URL/internal/ai/reindex?tenant_id=<tenant-id>" \
+     -H "X-Service-Token: $BOOTSTRAP_TOKEN"
+   ```
+   The endpoint re-pushes every project and sprint; unchanged documents are skipped by content
+   hash. Sprint documents include the project name since 2026-12-15, which is what lets
+   "the sprint in <project>" retrieve the sprint itself; existing rows need this one-shot reindex.
+3. Ask again and check the **sources** in the answer. The active sprint should now be in the top
+   citations. If it is not, run `/api/v1/ai/search` with the same question to see the ranking; a
+   very low score means the question and the indexed text use different names.
+
+The assistant only sends the top `AI_SEARCH_LIMIT` sources (default 8; the local `.env` uses 5) to
+the model, so a record ranked below that never reaches it even though it is indexed.
+
 ## Required Improvements (Post-v1.0.2 Review)
 
 - [ ] **IMP-RNB-01**: Add a named Docker volume for `/var/lib/clamav` so ClamAV signature databases

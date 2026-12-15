@@ -24,6 +24,9 @@
   alerts, and a weekly restore drill. `IMP-BKP-03` (PITR) remains.
 - Users can edit their first/last name on `/me` (`PATCH /auth/me`, canonical `full_name`) and change
   their password on `/me/security` (`POST /auth/me/password`, other sessions revoked; ADR-048).
+- Neat AI sprint documents now include the project name; `POST /internal/ai/reindex?tenant_id=`
+  rebuilds existing project/sprint documents (the `neatsprint` and `acme-labs` tenants were
+  reindexed).
 
 ## Pinned commits (platform `main`)
 
@@ -37,7 +40,7 @@
 | worklog | `7a8ac85` | idle review; effective time events + backfill; human-readable timesheet CSV; tenant export/import/purge |
 | monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
-| task | `eca1e8b` | sprint/comment edits, GitHub linking, AI indexing + delete purge; tenant export/import/purge|
+| task | `3b88df3` | sprint/comment edits, GitHub linking, AI indexing + delete purge; sprint docs name their project; tenant export/import/purge |
 | ai | `078e94e` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval; tenant purge|
 | reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|

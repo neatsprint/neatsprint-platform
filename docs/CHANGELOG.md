@@ -78,6 +78,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-15 - **Neat AI could not see active sprints by project name**: sprint documents were
+  indexed as `KEY · Sprint` without the project name, so a question such as "the active sprint in
+  NeatSprint" ranked the project document first and the sprint below the top 5 sources the
+  assistant sends. Sprint documents now include `Project: KEY · Name` (and the title), Task gained
+  `POST /internal/ai/reindex?tenant_id=` to re-push projects and sprints, and existing tenants were
+  reindexed. Verified on the `acme-labs` tenant: search ranked `Sprint 1 (AUTH · Authentication)`
+  first and the answer named it with citations.
 - 2026-12-15 - **Tenant purge left object-storage blobs behind**: avatars, task attachments, generated
   exports and screenshot pixels are stored outside the service databases, and purge only deleted
   rows. Core now deletes the whole `tenant/{id}/` prefix after the service purges, so a removed

@@ -34,6 +34,8 @@
 
 ### Fixed
 
+- Neat AI retrieval now sees a sprint by its project name: sprint documents carry
+  `Project: KEY · Name`, Task exposes a tenant reindex endpoint, and existing rows were reindexed.
 - Tenant purge now deletes the entire `tenant/{id}/` object-storage prefix, so avatars, attachments,
   exports and screenshot pixels do not outlive the tenant. Tenant archives include the non-screenshot
   blobs.
