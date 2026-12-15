@@ -27,7 +27,8 @@ All notable changes to NeatSprint are recorded here. Format follows
   async projections to settle before snapshot/purge so a late event cannot re-create derived rows,
   then removes the tenant and archive. `.github/workflows/lifecycle-verify.yml` runs it nightly, on
   demand and on pushes touching lifecycle code; `make verify-tenant` runs it locally. The first
-  runs passed 154/154 checks twice.
+  runs passed 154/154 checks twice. Fresh Linux checkouts prepare `backups/` (mode 777) in the
+  workflow and in both bootstrap scripts so the non-root Core container can write archives.
 
 ### Changed
 

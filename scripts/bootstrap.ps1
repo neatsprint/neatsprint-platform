@@ -34,6 +34,9 @@ if (-not (Test-Path ".env")) {
     Write-Step "Created .env from .env.example (local development defaults)"
 }
 
+# Tenant lifecycle archives are written here by the Core container.
+New-Item -ItemType Directory -Force -Path "backups" | Out-Null
+
 Write-Step "Starting the stack"
 if ($NoBuild) {
     docker compose up -d

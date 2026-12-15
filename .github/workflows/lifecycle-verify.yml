@@ -40,6 +40,10 @@ jobs:
           cp .env.example .env
           # Archive encryption is not optional; the script refuses to run without it.
           sed -i "s|^BACKUP_PASSPHRASE=.*|BACKUP_PASSPHRASE=$(openssl rand -hex 24)|" .env
+          # Core runs as uid 10001; a fresh checkout has no ./backups, and Docker would create
+          # the bind-mounted directory root-owned and unwritable.
+          mkdir -p backups
+          chmod 777 backups
 
       - name: Generate local JWT keys
         run: |

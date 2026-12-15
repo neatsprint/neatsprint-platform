@@ -14,6 +14,11 @@ if [ ! -f .env ]; then
   step "Created .env from .env.example (local development defaults)"
 fi
 
+# Tenant lifecycle archives are written here by the non-root Core container. A bind mount that
+# Docker creates on demand is root-owned, so prepare it first.
+mkdir -p backups
+chmod 777 backups
+
 step "Starting the stack"
 docker compose up -d --build
 

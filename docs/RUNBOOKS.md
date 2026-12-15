@@ -208,8 +208,10 @@ drives Core's internal endpoints (ADR-047, `docs/TENANT_LIFECYCLE.md`). See also
 `docs/RUNBOOKS.md` for the incident side of suspension and purge.
 
 **Prerequisites**: stack healthy; `BACKUP_PASSPHRASE` set in `.env` (never committed); `./backups`
-exists (Compose mounts it at `/var/lib/neatsprint/backups`). The passphrase is required: without it,
-backup and restore refuse with `409 backup_not_configured` rather than writing plaintext PII.
+exists and is writable by the Core container (`scripts/bootstrap.sh` creates it mode 777; on Linux
+without the bootstrap script run `mkdir -p backups && chmod 777 backups`). Compose mounts it at
+`/var/lib/neatsprint/backups`. The passphrase is required: without it, backup and restore refuse
+with `409 backup_not_configured` rather than writing plaintext PII.
 
 ```bash
 python scripts/tenant.py list
