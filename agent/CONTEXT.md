@@ -30,7 +30,7 @@
 - The web profile page supports a profile picture (file upload up to 5 MB, or camera capture when
   `getUserMedia` is available); the image replaces initials in the profile card and topbar menu.
   Reports, Users, Roles, Tenant settings and Profile headers no longer show eyebrow lines, and the
-  sidebar privacy sentence lives in an info tooltip (`GET /auth/me` returns `avatar_url`).
+  the sidebar privacy card reads "Your privacy" with a click-to-open chevron tooltip (`GET /auth/me` returns `avatar_url`).
   Verified live on `acme-labs` with 9 Playwright checks (the demo owner now has an avatar).
 
 ## Pinned commits (platform `main`)
@@ -50,7 +50,7 @@
 | reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `c3d7e3e` | idle segments v4; remote STOP_TIMER; starts signed out on every launch |
-| web | `fd9fb76` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; profile picture upload/camera; header cleanup; privacy tooltip |
+| web | `90e2c56` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; profile picture upload/camera; header cleanup; privacy tooltip |
 | contracts | `fa38c50` | Regenerated IAM OpenAPI (profile name + password, effective_seconds) |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 

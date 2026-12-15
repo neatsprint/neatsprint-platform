@@ -218,10 +218,11 @@ Navigation rules:
   sized so both lines render at the same width (§2.1); the tagline is spread to fill that width.
 - **Timer pill**: shows `● 01:24:36 · AUTH-142` when running; click opens the timer popover
   (switch task, stop, open desktop). Amber dot = recording; grey = idle.
-- **Sidebar** (240 px): navigation, and at the bottom a **Privacy card** — shield icon + "Privacy
-  is on your side" and an info icon. This is a permanent, visible affordance; hovering or focusing
-  the info icon shows the tooltip "Screenshots pause when your timer stops. Review and delete them
-  anytime within the window." The sentence is not repeated inline.
+- **Sidebar** (240 px): navigation, and at the bottom a **Privacy card** — shield icon + "Your
+  privacy" and a chevron button. This is a permanent, visible affordance; clicking the chevron
+  toggles the tooltip "Screenshots pause when your timer stops. Review and delete them anytime
+  within the window." (click again, click outside or press Escape to close; it does not open on
+  hover). The sentence is not repeated inline.
 - **Page headers**: title + subtitle + optional actions, with no eyebrow/kicker line above the
   title. Reports, Users, Roles & permissions, Tenant settings and Profile all start with their title
   at the top left.

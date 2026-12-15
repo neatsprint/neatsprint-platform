@@ -61,8 +61,8 @@ All notable changes to NeatSprint are recorded here. Format follows
 - 2026-12-15 - **Cleaner page headers and sidebar privacy tooltip**: Reports, Users, Roles &
   permissions, Tenant settings and Profile no longer show the eyebrow lines ("Insights",
   "Administration", "Account"); the page title now starts at the top left. The sidebar privacy card
-  shows only "Privacy is on your side" with an info icon, and the screenshot sentence moved into a
-  hover/focus tooltip.
+  reads "Your privacy" with a chevron control, and clicking it shows the screenshot sentence in a
+  tooltip pop-up.
 - 2026-12-15 - **Web polish batch**: the idle-note field on the timesheet no longer disables
   itself while the debounced save is in flight, so focus stays put while typing; the Timesheet CSV
   now exports human-readable dates/times in the viewer's timezone and project, item and sprint
