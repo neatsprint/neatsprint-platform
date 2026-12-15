@@ -186,12 +186,29 @@ Legend: **P** = permission required. All endpoints require authentication unless
 | GET | `/auth/device-link/codes/{user_code}` | Inspect a pending desktop sign-in code in the web browser — *ADR-021* | signed-in user |
 | POST | `/auth/device-link/approve` | Approve or deny a pending desktop sign-in code — *ADR-021* | signed-in user |
 | POST | `/auth/device-link/poll` | Poll & exchange an approved desktop sign-in code (PKCE verifier + Ed25519 proof) — *ADR-021* | public |
-| GET | `/auth/me` | Current user + permissions | — |
-| GET | `/auth/sessions` | My sessions | — |
-| DELETE | `/auth/sessions/{id}` | Revoke a session | — |
+| GET | `/auth/me` | Current user + permissions (`full_name`, derived `first_name`/`last_name`, `has_password`) | - |
+| PATCH | `/auth/me` | Update my first and last name (`first_name`, `last_name`) | - |
+| POST | `/auth/me/password` | Change my password (`current_password`, `new_password`) | - |
+| GET | `/auth/sessions` | My sessions | - |
+| DELETE | `/auth/sessions/{id}` | Revoke a session | - |
 | GET | `/auth/verify` | ForwardAuth endpoint (internal) | internal |
 
-### 2.2 IAM — `/api/v1/iam`
+**Profile and password.** Users have one canonical `full_name` stored on `users`; `GET /auth/me`
+derives `first_name` as the first word and `last_name` as the remainder (so a compound surname stays
+together) and reports `has_password` (false for Google-only accounts). `PATCH /auth/me` accepts
+`{ "first_name": "Ada", "last_name": "Lovelace" }` (first required, last may be empty), collapses
+whitespace, stores `full_name = "<first> <last>"` (max 160), audits `user.profile_updated`, emits
+`user.updated`, and returns the updated profile. It needs no extra permission: a signed-in user can
+change only their own name.
+
+`POST /auth/me/password` accepts `{ "current_password": "...", "new_password": "..." }` and answers
+`204`. The current password is verified against the stored hash (`403 invalid_password` when wrong;
+`409 password_not_set` for a Google-only account), the new password must satisfy the tenant policy
+(`422 validation_failed` with per-rule messages) and differ from the current one (`422
+password_unchanged`). Other sessions and their refresh tokens are revoked (`password_changed`); the
+current session stays signed in. The change is audited as `auth.password_changed`.
+
+### 2.2 IAM - `/api/v1/iam`
 
 | Method | Path | Purpose | P |
 | :--- | :--- | :--- | :--- |

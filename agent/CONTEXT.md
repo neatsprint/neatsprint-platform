@@ -22,16 +22,18 @@
   attachments and exports; 14-day retention, newest kept) and `scripts/backup_platform.py` for the
   nine logical databases; optional S3 copies, systemd timers or a Kubernetes CronJob, Prometheus
   alerts, and a weekly restore drill. `IMP-BKP-03` (PITR) remains.
+- Users can edit their first/last name on `/me` (`PATCH /auth/me`, canonical `full_name`) and change
+  their password on `/me/security` (`POST /auth/me/password`, other sessions revoked; ADR-048).
 
 ## Pinned commits (platform `main`)
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `991f0ac` | Nightly tenant/platform backups with blobs, retention, alerts; lifecycle restore verification |
+| platform | `PENDING` | Nightly backups; self-service profile name and password change; lifecycle verification |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `a17f07d` | tenancy, settings, modules; lifecycle orchestration; blob archive, S3 copies, retention, backup metrics |
-| iam | `64ac66a` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots + service-token session revoke |
+| iam | `bbd538c` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots; profile name + password change |
 | worklog | `ec7734f` | idle review; effective time events + historical backfill; remote timer stop; tenant export/import/purge |
 | monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
@@ -40,8 +42,8 @@
 | reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `c3d7e3e` | idle segments v4; remote STOP_TIMER; starts signed out on every launch |
-| web | `ee6bb0b` | Chat, prefs, scrum UI, admin console, assistant panel; effective/tracked time report |
-| contracts | `b4864b1` | Regenerated IAM OpenAPI; effective_seconds on time entry events |
+| web | `fbd4221` | Chat, prefs, scrum UI, admin console, assistant panel; effective time report; profile name + password UI |
+| contracts | `fa38c50` | Regenerated IAM OpenAPI (profile name + password, effective_seconds) |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
 ## Decisions to respect

@@ -1278,7 +1278,30 @@ retention. The units run at 18:30 UTC via `infra/backup/*.timer` (or a Kubernete
 Prometheus metrics and two alerts, and a weekly restore drill reuses the disposable tenant
 verification. Passphrases live in the deployment secret store, never in the repository.
 
+## ADR-048 - Self-service profile names derive from canonical `full_name`; password change keeps the current session
 
+**Status**: Accepted (2026-12-15) · **Deciders**: Laksiri, OpenCade
+
+**Context**: Users could read `/me` but not edit their name, and `/me/security` only managed MFA;
+a signed-in user could only change a password through the emailed reset link. Every service (JWT
+claims, chat, notifications, AI indexing, reports, invitations and admin lists) reads one
+`users.full_name` string; there are no `first_name`/`last_name` columns.
+
+**Decision**:
+1. Keep `users.full_name` canonical. `GET /auth/me` derives `first_name` (first word) and
+   `last_name` (everything after it, preserving compound surnames) and reports `has_password`.
+2. `PATCH /auth/me` takes `{first_name, last_name}` (first required, last optional), stores
+   `full_name = "<first> <last>"` and emits `user.updated`, so no downstream service changes.
+3. `POST /auth/me/password` verifies the current password, enforces the existing password policy
+   and rejects reuse of the current password. It revokes every other session and refresh token
+   (`password_changed`) while keeping the current session signed in. Google-only accounts get
+   `409 password_not_set` and the web hides the form.
+4. Both actions are audited (`user.profile_updated`, `auth.password_changed`); the emailed reset
+   flow stays unchanged.
+
+**Consequences**: No migration and no changes to other services; a multi-word given name is not
+representable separately from the family name (documented in the profile UI), and changing a
+password signs out other devices by design.
 
 - [ ] **IMP-ADR-01 (Update ADR-014 for Next.js 16 & npm)**: Record an amendment to ADR-014 noting
   the M5 upgrade from Next.js 15 to **Next.js 16.4.6** (Vitest 5 / Vite 7) to clear high/critical

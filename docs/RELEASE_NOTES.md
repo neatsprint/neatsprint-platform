@@ -6,6 +6,9 @@
 
 ### Added
 
+- Self-service profile name editing on `/me` (first/last name backed by canonical `full_name`) and
+  in-session password change on `/me/security` with other sessions revoked; `PATCH /auth/me` and
+  `POST /auth/me/password` in IAM (ADR-048).
 - Idle time accounting (ADR-022) and per-segment idle review/approval with effective time
   (ADR-025): `work:idle:review`, owner notes, approve/reject/reset, tracked-vs-effective totals.
 - Account-level TOTP MFA for `OWNER`/`ADMIN` with single-use recovery codes and an audited admin

@@ -18,6 +18,15 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-15 - **Edit your name and change your password from the web app**: `/me` now has a Name
+  form (first name and last name) that calls `PATCH /api/v1/auth/me`; the canonical `users.full_name`
+  stays the source of truth and `first_name`/`last_name` are derived from it, so every service sees
+  the new name without a schema change. `/me/security` gains a Password card calling
+  `POST /api/v1/auth/me/password`: it verifies the current password, enforces the password policy,
+  rejects reuse, audits `auth.password_changed` and signs out other sessions while keeping the
+  current one. Google-only accounts see a note instead of the form. The header/avatar menu updates
+  immediately after a name save. `GET /auth/me` adds `first_name`, `last_name` and `has_password`;
+  the IAM OpenAPI contract is regenerated. ADR-048 records the decisions.
 - 2026-12-15 - **Nightly tenant and platform backups (`IMP-BKP-01`)**: `scripts/backup_all.py` backs
   up every ACTIVE/SUSPENDED tenant through Core (concurrency 2, one retry), keeps the newest encrypted
   `NSBK` archive per tenant and expires older copies after 14 days (`BACKUP_RETENTION_DAYS`), locally

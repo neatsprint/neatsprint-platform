@@ -65,7 +65,7 @@ erDiagram
 
 | Table | Key columns | Notes |
 | :--- | :--- | :--- |
-| `users` | `tenant_id`, `email citext`, `full_name`, `avatar_url`, `job_title`, `timezone`, `locale`, `status` | **Globally unique `email`** (ADR-012) — one account per tenant; status: `INVITED`, `ACTIVE`, `DISABLED` |
+| `users` | `tenant_id`, `email citext`, `full_name`, `avatar_url`, `job_title`, `timezone`, `locale`, `status` | **Globally unique `email`** (ADR-012) — one account per tenant; status: `INVITED`, `ACTIVE`, `DISABLED`; `full_name` is canonical and `first_name`/`last_name` are derived for self-service profile edits (first word + remainder) |
 | `user_credentials` | `user_id` PK/FK, `password_hash`, `password_updated_at`, `must_change` | Argon2id; 1:1 |
 | `user_mfa` | `user_id` PK/FK, `tenant_id`, `secret_ciphertext bytea`, `secret_nonce bytea`, `confirmed_at`, `last_used_step bigint`, `recovery_hashes text[]` | account-level TOTP (FR-IAM-10/`IMP-T22`); AES-256-GCM secret, Argon2 recovery hashes, step replay guard; RLS |
 | `social_accounts` | `user_id`, `provider` (`google`, `github`, `microsoft`), `provider_subject`, `email_at_provider` | `UNIQUE (provider, provider_subject)` |

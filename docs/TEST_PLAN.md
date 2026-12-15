@@ -132,6 +132,9 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-IAM-028 | Web access cookie near expiry on an ordinary page | Middleware rotates the pair before render; the page stays signed in |
 | TC-IAM-029 | Two concurrent web requests with the same refresh token | One rotation only; both responses carry the same new pair |
 | TC-IAM-030 | IAM returns 5xx during refresh | Redirect to sign-in without deleting the refresh cookie |
+| TC-IAM-031 | Profile name update | `PATCH /auth/me` stores `full_name = "<first> <last>"`; `/auth/me` returns derived `first_name`/`last_name`; other services see the new `full_name`; empty first name is rejected `422` |
+| TC-IAM-032 | Change password | Wrong current password `403 invalid_password`; weak/reused password `422`; success `204`; old password no longer signs in, new one does; other sessions/refresh tokens revoked, current session still refreshes |
+| TC-IAM-033 | Google-only account | `has_password=false`; password change returns `409 password_not_set` |
 
 ### 5.2 TS-02 Authorisation & Tenant Isolation (must pass on every PR)
 

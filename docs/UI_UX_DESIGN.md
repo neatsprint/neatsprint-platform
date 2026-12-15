@@ -590,10 +590,17 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 
 ### S-32 Security & MFA (`/me/security`) — *ADR-026*
 
-- **Purpose**: let a user enrol in TOTP, see their status, and manage recovery codes; give admins an
-  audited reset.
-- **Layout**: one card, status chip (`Enabled` / `Not enabled`), then the enrolment or management
-  controls.
+- **Purpose**: let a user change their password, enrol in TOTP, see their status, and manage
+  recovery codes; give admins an audited reset.
+- **Layout**: two cards — **Password**, then **Authenticator app** — with a status chip
+  (`Enabled` / `Not enabled`) on the second.
+- **Password card**: copy "Use at least 10 characters with uppercase, lowercase and a digit.
+  Changing your password signs out your other sessions." Fields **Current password**, **New
+  password**, **Confirm new password**, button **"Update password"**. Client checks the match and
+  minimum length; a server policy message appears inline. Success clears the fields and toasts
+  "Password updated" / *"Your other sessions were signed out."* Google-only accounts
+  (`has_password=false`) see a note instead of the form: "Your account signs in with Google and has
+  no password here. Use Forgot password on the sign-in page if you want to set one."
 - **Not enrolled**: explanatory line and **"Set up authenticator"**. Starting enrolment shows a QR
   code, the manual base32 key, a 6-digit confirm field and **"Confirm and enable"** / **"Cancel"**.
 - **Just enabled**: a one-time panel listing 10 recovery codes with **"Copy codes"** and
@@ -604,8 +611,8 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 - **Admin Users**: an **"Actions"** column with **"Reset MFA"** for holders of `core:user:update`;
   the confirm dialog names the user and warns that their authenticator and recovery codes stop
   working immediately.
-- **Copy**: heading "Security"; sub "Protect your account with an authenticator app…". No secret is
-  ever shown again after confirmation.
+- **Copy**: heading "Security"; sub "Change your password and protect your account with an
+  authenticator app." No secret is ever shown again after confirmation.
 
 ### S-34 Chat (`/chat`) - *ADR-030*
 - **Guide**: [`CHAT_GUIDE.md`](CHAT_GUIDE.md) covers permissions, scrum setup, moderation and limits.
@@ -647,6 +654,18 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
   sent and cannot be turned off here." and "Push notifications arrive when you sign in to the
   mobile app."
 - **States**: no configurable types yet; saved toast names the type.
+
+### S-36 Profile (`/me`)
+
+- **Purpose**: the account card reached from the avatar menu; shows name, sign-in email, roles and
+  account status, and lets the user change their own name.
+- **Name form**: inside the profile card, a **Name** section with **First name** and **Last name**
+  inputs (autocomplete given/family name), and **"Save name"**. First name is required; last name
+  may be empty (single-name users), and compound surnames stay intact. Saving calls
+  `PATCH /auth/me`; the header and avatar menu update immediately, and the toast reads "Name
+  updated". A failed save keeps the values and shows the server message inline.
+- **Links**: Security ("Password and two-factor"), Notifications, Privacy & data. Email stays
+  read-only here; it is the sign-in identity.
 
 ---
 
