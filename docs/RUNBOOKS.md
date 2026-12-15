@@ -186,7 +186,9 @@ Then rerun `docker compose up -d`. Do not stop host services you do not own.
 
 ## Database backup and restore
 
-Backups are nightly `pg_dump` per logical database, encrypted at rest, retained 14 days.
+Full-database `pg_dump`/restore is the disaster-recovery rehearsal below. Nightly encrypted dumps
+for staging/production are still planned (`IMP-BKP-01` in `docs/BACKUP_REHEARSAL.md`); tenant-scoped
+archives (ADR-047) are the supported per-customer backup today.
 
 ```bash
 # backup
@@ -224,6 +226,20 @@ immutable tombstone (slug hash, counts, archive name). `restore` reuses the arch
 refuses if that id exists or the slug is taken; it verifies the manifest checksums and per-service
 row counts, then purges the whole tenant again on any failure.
 
+**Verify the round trip** after changing lifecycle code, IAM suspension or a service's tenancy
+endpoint:
+
+```bash
+python scripts/lifecycle_verify.py                  # or: make verify-tenant
+python scripts/lifecycle_verify.py --report out.json --keep   # debug: leave tenant + archive
+```
+
+It provisions a `verify-*` tenant, populates every synchronous service, backs it up, suspends it,
+purges it, restores the archive and asserts the counts, content and every cross-service link. It
+removes the tenant and archive when it finishes. CI runs the same script in
+`.github/workflows/lifecycle-verify.yml`. Suspension is fail-closed: if IAM refuses to revoke
+sessions, `suspend` answers `502 session_revocation_failed` and the tenant stays active.
+
 **Expected errors**
 
 | Response | Meaning |
@@ -232,6 +248,7 @@ row counts, then purges the whole tenant again on any failure.
 | `409 tenant_exists` / `409 slug_taken` | restore target is occupied; purge first or pass `--slug` |
 | `409 tenant_active` | suspend before purging |
 | `409 confirmation_mismatch` | `?confirm=` must equal the tenant slug |
+| `502 session_revocation_failed` | IAM refused the suspension's session revoke; tenant stays active |
 | `422 validation_failed` | archive name is not a plain `*.nsbk` name |
 | `502 backup_failed` / `restore_failed` / `purge_failed` | a service leg failed; `tenant_operations.error` names it |
 

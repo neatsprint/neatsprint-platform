@@ -14,12 +14,24 @@
   `task:item:moderate`).
 - Web feedback/flow batches (`IMP-T15`/`IMP-T19`), trust/privacy polish (`IMP-T16`), admin usability
   (`IMP-T17`) and the desktop daily loop (`IMP-T18`).
+- Scripted tenant lifecycle verification (`IMP-BKP-02`): a disposable tenant is provisioned,
+  populated, backed up, suspended, purged and restored on every lifecycle CI run; the job asserts
+  counts, content, owner sign-in and cross-service links, then removes everything.
 
 ### Changed
 
 - Approved idle segments lock their owner note until a supervisor resets them to pending.
 - The manager idle-review permission and the earlier MANAGER `monitor:*` regression are reconciled.
 - The API catalogue and IA route map are reconciled with the implementation.
+
+### Fixed
+
+- Tenant suspension now revokes IAM sessions before it marks the tenant suspended and fails closed
+  (`502 session_revocation_failed`) if revocation is refused; suspended tenants can no longer rotate
+  refresh tokens.
+- Restore reports one `core` row total, so backup and restore counts compare directly.
+- Idle time uses effective seconds throughout the time report, including entries recorded before the
+  effective-time projection (worklog migration `wrkeff0001`).
 
 ### Verification
 

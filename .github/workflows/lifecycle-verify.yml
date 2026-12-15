@@ -1,0 +1,74 @@
+name: lifecycle-verify
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "services/neatsprint-core/**"
+      - "services/neatsprint-lib/**"
+      - "services/neatsprint-iam/**"
+      - "scripts/lifecycle_verify.py"
+      - "docker-compose.yml"
+      - ".github/workflows/lifecycle-verify.yml"
+  pull_request:
+    paths:
+      - "services/neatsprint-core/**"
+      - "services/neatsprint-lib/**"
+      - "services/neatsprint-iam/**"
+      - "scripts/lifecycle_verify.py"
+      - ".github/workflows/lifecycle-verify.yml"
+
+concurrency:
+  group: lifecycle-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tenant-round-trip:
+    name: tenant backup -> purge -> restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          # Archive encryption is not optional; the script refuses to run without it.
+          sed -i "s|^BACKUP_PASSPHRASE=.*|BACKUP_PASSPHRASE=$(openssl rand -hex 24)|" .env
+
+      - name: Generate local JWT keys
+        run: |
+          mkdir -p infra/keys
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 \
+            -out infra/keys/jwt-private.pem
+          openssl rsa -pubout -in infra/keys/jwt-private.pem \
+            -out infra/keys/jwt-public.pem
+          chmod 644 infra/keys/jwt-private.pem infra/keys/jwt-public.pem
+
+      - name: Start the stack
+        run: docker compose up -d --build --wait
+        timeout-minutes: 30
+
+      - name: Verify a tenant round trip
+        run: python3 scripts/lifecycle_verify.py --report lifecycle-verify.json
+
+      - name: Upload the verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifecycle-verify-report
+          path: lifecycle-verify.json
+          retention-days: 14
+
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs --tail 300
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

@@ -167,6 +167,12 @@ CLI: `scripts/tenant.py create|list|backup|restore|suspend|resume|purge` wrappin
 - Restore verifies the manifest checksums before writing anything; then imports and finally runs
   **post-restore verification**: per-table row counts match the manifest, owner login succeeds, one
   project and one team are readable, AI re-embed job is queued. Mismatch → purge + `FAILED`.
+  `scripts/lifecycle_verify.py` (CI: `.github/workflows/lifecycle-verify.yml`) is the independent
+  end-to-end check: it compares per-service counts with the backup operation, scans the restored
+  exports for fixture markers, signs in as the owner and walks every cross-service reference.
+- **Suspend fails closed**: Core revokes IAM sessions *before* it marks the tenant `SUSPENDED` and
+  raises `502 session_revocation_failed` if IAM refuses. Suspended sign-in returns
+  `403 tenant_suspended`; refresh tokens are deleted, so an existing session cannot be renewed.
 - Metrics: operation duration, bytes, rows per service; warning log if any service export takes
   longer than a configurable threshold (write skew window).
 
@@ -221,6 +227,7 @@ Approved by Laksiri, all as recommended:
 | Suspension enforcement | IAM login checks tenant status (positive-only cache, 30s) and Core revokes sessions |
 | Audit purge exception | IAM migration `iampurge0001`: DELETE allowed only with `app.allow_audit_purge` |
 | Operator CLI | `scripts/tenant.py` (`create`, `list`, `backup`, `restore`, `suspend`, `resume`, `purge`) |
+| Scripted round-trip verification | `scripts/lifecycle_verify.py`, CI workflow `lifecycle-verify.yml` |
 | Shared primitives | `neatsprint-lib` v0.8.1 (`neatsprint_lib.tenancy`) |
 
 ### Deliberate v1 limitations
@@ -232,6 +239,10 @@ Approved by Laksiri, all as recommended:
   screenshot pixels remain excluded by design.
 - Backup is tenant-consistent per service, not across services; writes made during a backup may land
   after the corresponding part. The manifest records per-service row counts so a restore can verify.
+- Purge deletes the rows that exist when it runs. An event still in flight in a producer's outbox can
+  be projected after the purge and re-create derived (Reports) rows. Suspend first - it stops user
+  activity and revokes sessions - and let in-flight background work finish. The verification script
+  waits for the tenant's report row count to stop changing before it snapshots or purges.
 
 ### Evidence
 
@@ -240,5 +251,9 @@ Approved by Laksiri, all as recommended:
   `counts` (core 4, iam 205, team 2, task 2, chat 2, worklog 0) matched import counts exactly.
 - Wrong passphrase, missing part, purged-tenant backup and tenant-exists paths were exercised during
   development and fail closed.
+- Automated round trip (IMP-BKP-02): `scripts/lifecycle_verify.py` passed 154/154 checks against the
+  Compose stack twice, including per-service manifest counts, restored content markers, owner login
+  and permissions, and team/project/item/sprint/comment/chat/time-entry/device links. It also proved
+  that a suspended tenant cannot refresh and that cleanup leaves no rows or archive behind.
 - Library: 8 tests; all nine services: `ruff`, `mypy` strict, existing suites green.
 

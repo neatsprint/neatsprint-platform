@@ -478,13 +478,19 @@ coverage, open defects, and evidence links.
 | TC-TEN-008 | Screenshot privacy | archive has no `.enc` blob; restore creates no screenshot content; `deletion_audit` survives |
 | TC-TEN-009 | Credentials survive restore | the owner's existing password still works (credentials are FK children of users) |
 | TC-TEN-010 | Backup without `BACKUP_PASSPHRASE` | `409 backup_not_configured`, no plaintext archive written |
+| TC-TEN-011 | Scripted round trip (CI) | provision disposable tenant → populate all synchronous services → backup → suspend → purge → restore → manifest counts, content markers, owner login/permissions and cross-service links verified; tenant and archive removed |
 
 Evidence (2026-12-12): 25-check live round trip against the Compose stack on all nine services (backup
 counts `ai 6, reports 4`; restore showed 3 AI documents, 3 chunks with 384-dimension embeddings and
 3 report rows), plus
 `neatsprint-lib` unit tests for value encoding, table discovery, FK children, chunked NDJSON parsing
-and predicate compilation. TS-12 is an operator rehearsal today; `IMP-BKP-02` (scripted verification
-inside CI) is still open, so these cases are not yet enforced on every PR.
+and predicate compilation.
+Evidence (2026-12-15, `IMP-BKP-02`): `scripts/lifecycle_verify.py` passed **154/154 checks** twice,
+and `.github/workflows/lifecycle-verify.yml` runs it on relevant pushes, nightly and on demand.
+TC-TEN-001, TC-TEN-005, TC-TEN-007, TC-TEN-009 and TC-TEN-011 are now enforced automatically;
+TC-TEN-002/003/004/006/008/010 remain unit or operator cases. The script found and drove fixes for
+suspension revocation (IAM rejected Core's service-token call and Core ignored the `403`) and for the
+restore operation's per-service count shape.
 ## 10. Traceability
 
 | Requirement group | Suites | Milestone gate |

@@ -14,7 +14,20 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ---
 
-## [Unreleased] — MVP development
+## [Unreleased] - MVP development
+
+### Added
+
+- 2026-12-15 - **Scripted tenant lifecycle verification (`IMP-BKP-02`)**: `scripts/lifecycle_verify.py`
+  provisions a disposable `verify-*` tenant with an owner, populates team, project/team link,
+  backlog item, comment, sprint, chat channel/message, manual time entry, monitoring device and an
+  AI document through the public API, takes an encrypted backup, proves the suspended tenant cannot
+  sign in or refresh, purges everything, restores the archive, and then checks manifest row counts,
+  restored content, owner credentials/permissions and every cross-service reference. It waits for
+  async projections to settle before snapshot/purge so a late event cannot re-create derived rows,
+  then removes the tenant and archive. `.github/workflows/lifecycle-verify.yml` runs it nightly, on
+  demand and on pushes touching lifecycle code; `make verify-tenant` runs it locally. The first
+  runs passed 154/154 checks twice.
 
 ### Changed
 
@@ -40,6 +53,16 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-15 - **Suspension did not revoke sessions**: Core called IAM's tenant session-revoke route
+  with `X-Service-Token`, but the route only accepted `X-Bootstrap-Token`; IAM answered `403` and
+  Core ignored the response, so a suspended tenant could keep rotating refresh tokens. The route now
+  uses a service guard, Core revokes **before** it marks the tenant suspended, and it fails closed
+  with `502 session_revocation_failed` instead of reporting a suspension it did not complete.
+  `scripts/lifecycle_verify.py` covers the suspended sign-in and refresh checks.
+- 2026-12-15 - **Restore operation reported core rows per table**: Core's restore detail mixed
+  `tenant_settings`/`tenant_applications` keys into the per-service counts, so a backup's `core: 4`
+  never compared cleanly with its restore. Restore now reports one `core` total like every other
+  service.
 - 2026-12-14 - **Time report showed tracked time for entries recorded before the effective-time
   projection**: the event carried no `effective_seconds`, so the fact kept its duration and reviews
   made before the re-emit never corrected it. Worklog migration `wrkeff0001` enqueues one

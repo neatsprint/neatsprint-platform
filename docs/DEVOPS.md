@@ -223,7 +223,7 @@ approval. Argo is introduced at M5; before that, a scripted deploy to a single V
 | Postgres (logical) | `pg_dump` to object storage | nightly | 30 days | 24 h / 8 h |
 | Object storage (uploads, exports) | Versioning + cross-region copy (prod) | continuous | 30 days | 15 min / 4 h |
 | Screenshot blobs | **not backed up** (privacy decision) | — | — | — |
-| Tenant snapshot (`NSBK`) | Core `POST /internal/tenants/{id}/backup`, AES-256-GCM under `BACKUP_PASSPHRASE`, stored in `BACKUP_DIR` | on demand today; nightly per-tenant automation is `IMP-BKP-01/08` | operator policy (encrypted storage, 30 days suggested) | 24 h / 2 h |
+| Tenant snapshot (`NSBK`) | Core `POST /internal/tenants/{id}/backup`, AES-256-GCM under `BACKUP_PASSPHRASE`, stored in `BACKUP_DIR` | on demand today; nightly per-tenant automation is `IMP-BKP-01/08`; round trip verified by `lifecycle-verify` CI | operator policy (encrypted storage, 30 days suggested) | 24 h / 2 h |
 | Secrets | Vault/secret manager backup | daily | 30 days | 1 h / 4 h |
 | Config/IaC | Git | continuous | forever | minutes |
 
@@ -242,6 +242,9 @@ suspend|resume|purge` drives Core, which orchestrates the services. Production r
   Compose default mounts `./backups`. Never commit an archive: it contains password hashes.
 - Ensure the operator runs from a host that can reach the internal API only (VPN/bastion); the
   endpoints are not routed by the gateway.
+- Verify lifecycle changes with `scripts/lifecycle_verify.py` (`make verify-tenant`); CI runs it
+  nightly and on lifecycle paths, and uploads the JSON report. Suspension is fail-closed: if IAM
+  cannot revoke sessions, `suspend` returns `502 session_revocation_failed`.
 - A failed leg reports the service and status in `tenant_operations.error`; fix it and re-run, since
   restore rolls the tenant back rather than leaving a partial copy.
 - All nine tenant-data services are exported. Monitoring contributes metadata only and AI ships its

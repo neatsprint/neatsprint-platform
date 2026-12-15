@@ -1,6 +1,6 @@
 # NeatSprint — Compact Working Context
 
-> Handoff snapshot, 2026-12-09. The authoritative detail lives in `docs/`; this file is the short
+> Handoff snapshot, 2026-12-15. The authoritative detail lives in `docs/`; this file is the short
 > state for a fresh session. Update it when a milestone slice lands.
 
 ## Where we are
@@ -14,16 +14,21 @@
   chat/push/deep links, `P2-T11` remote timer stop, `P2-T13` release pipelines (**20/23**).
 - Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
+- Tenant lifecycle is verified end to end (`IMP-BKP-02`): `scripts/lifecycle_verify.py` plus
+  `.github/workflows/lifecycle-verify.yml` provision a disposable tenant, populate every
+  synchronous service, back up, suspend, purge, restore and assert counts/content/links (154 run
+  checks). It caught and fixed suspension not revoking sessions. Run locally with
+  `make verify-tenant`; `IMP-BKP-01` (nightly automation) and `IMP-BKP-03` (PITR rehearsal) remain.
 
 ## Pinned commits (platform `main`)
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `c75ec99` | Tenant lifecycle all nine services (ADR-047); web project-create fix |
+| platform | `PENDING` | Tenant lifecycle restore verification in CI; web project-create fix |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
-| core | `a9c4dfc` | tenancy, settings, modules; tenant lifecycle orchestration + NSBK archives (nine services) |
-| iam | `22d4367` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots + suspension|
+| core | `83f2aad` | tenancy, settings, modules; lifecycle orchestration; suspend fails closed; restore counts per service |
+| iam | `64ac66a` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots + service-token session revoke |
 | worklog | `ec7734f` | idle review; effective time events + historical backfill; remote timer stop; tenant export/import/purge |
 | monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|

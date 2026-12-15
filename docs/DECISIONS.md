@@ -1256,6 +1256,17 @@ environments; Monitoring/AI/Reports are purged now and join backup in the second
 run synchronously in the request until a worker is justified; cross-service backup is per-service
 consistent, not transactionally global.
 
+**Amendment (2026-12-15)**: Suspension is fail-closed and ordered: Core asks IAM to revoke the
+tenant's sessions and refresh tokens with the service token, waits for `200`, and only then sets
+`SUSPENDED`; a refusal surfaces as `502 session_revocation_failed` and the tenant stays active. The
+IAM route accepts `X-Service-Token` (it previously expected only `X-Bootstrap-Token`, so the call was
+rejected and ignored). Restore's operation detail reports one `core` total alongside the other
+service totals, so a backup and its restore are directly comparable. `IMP-BKP-02` adds a scripted
+round trip (`scripts/lifecycle_verify.py`, CI `lifecycle-verify.yml`) that waits for event projections
+to settle before snapshot/purge, proving purge completeness and restore fidelity on every lifecycle
+change. Purge still runs at a point in time: an event published by an in-flight background task
+afterwards can re-create derived rows, so operators suspend first and allow in-flight work to finish.
+
 
 
 - [ ] **IMP-ADR-01 (Update ADR-014 for Next.js 16 & npm)**: Record an amendment to ADR-014 noting
