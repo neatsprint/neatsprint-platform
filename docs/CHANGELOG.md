@@ -58,6 +58,9 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-16 - **Timesheet "Log time" defaults to today**: a new manual time entry now opens with
+  the current local date in the Date field instead of the start of the week being viewed; editing
+  an existing entry still shows that entry's date.
 - 2026-12-15 - **Cleaner page headers and sidebar privacy tooltip**: Reports, Users, Roles &
   permissions, Tenant settings, Audit log and Profile no longer show the eyebrow lines ("Insights",
   "Administration", "Admin / Audit", "Account"); the page title now starts at the top left. The

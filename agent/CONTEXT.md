@@ -22,6 +22,7 @@
   attachments and exports; 14-day retention, newest kept) and `scripts/backup_platform.py` for the
   nine logical databases; optional S3 copies, systemd timers or a Kubernetes CronJob, Prometheus
   alerts, and a weekly restore drill. `IMP-BKP-03` (PITR) remains.
+- The timesheet Log time drawer defaults a new entry's Date to the current local date rather than the viewed week's start (editing keeps the entry date).
 - Users can edit their first/last name on `/me` (`PATCH /auth/me`, canonical `full_name`) and change
   their password on `/me/security` (`POST /auth/me/password`, other sessions revoked; ADR-048).
 - Neat AI sprint documents now include the project name; `POST /internal/ai/reindex?tenant_id=`
@@ -50,7 +51,7 @@
 | reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
 | desktop | `c3d7e3e` | idle segments v4; remote STOP_TIMER; starts signed out on every launch |
-| web | `900327c` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; profile picture upload/camera; header cleanup; privacy tooltip |
+| web | `f1b337d` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; profile picture upload/camera; header cleanup; privacy tooltip |
 | contracts | `fa38c50` | Regenerated IAM OpenAPI (profile name + password, effective_seconds) |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 

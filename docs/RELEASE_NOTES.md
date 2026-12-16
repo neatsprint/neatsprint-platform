@@ -29,6 +29,8 @@
 
 ### Changed
 
+- The timesheet **Log time** drawer now defaults a new entry's date to today (local date) instead
+  of the start of the viewed week; editing an existing entry keeps its date.
 - Reports, Users, Roles & permissions, Tenant settings, Audit log and Profile page headers drop
   their eyebrow lines ("Insights", "Administration", "Admin / Audit", "Account"); the sidebar
   privacy card reads "Your privacy" with a chevron control whose click-to-open tooltip carries the

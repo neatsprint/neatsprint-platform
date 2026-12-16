@@ -431,6 +431,10 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 - **CSV export**: Date, Started, Ended, Tracked, Effective, Source, Project, Item, Sprint, Comment
   and Timezone. Times are formatted in the viewer's timezone; project, item (`KEY · title`) and
   sprint are names, never UUIDs.
+- **Log time drawer**: "Log time" opens a drawer for a new manual entry (sprint, task, date, start,
+  end, comment). The Date field defaults to the current local date, regardless of which week the
+  timesheet is viewing; editing an existing entry pre-fills that entry's date. Times are saved in
+  the viewer's timezone and converted to UTC for the API.
 - **Page header**: title starts at the top left with no breadcrumb or eyebrow line.
 - **Supervisor view**: a Person selector appears for `work:log:view_team`/`view_all`, defaulting to
   "Me"; `?user=` preserves the selection across week changes.
