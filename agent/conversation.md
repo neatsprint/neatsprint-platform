@@ -4252,3 +4252,28 @@ Cleaned the Audit log page header.
 ## Blocked / Next
 
 No blockers. Awaiting further instructions.
+
+
+# AI Message: 20261216064343
+
+Defaulted the Log time pop-up to the current date for new entries.
+
+## Done
+
+- In `/timesheet`, opening **Log time** for a new manual entry now pre-fills the Date field with today's local date instead of the start of the week being viewed. Editing an existing entry still pre-fills that entry's date.
+- Added a regression test rendering the drawer with a different `weekStart`.
+- Updated `UI_UX_DESIGN` S-12, `TEST_PLAN` TC-UI-019, `CHANGELOG`, `RELEASE_NOTES` and `CONTEXT`.
+
+## Verification
+
+- Web: typecheck clean, **142/142 tests** pass, production build OK; targeted lint 0 errors (two pre-existing warnings in the timesheet client).
+- Live Playwright check on `acme-labs`: on `/timesheet?week=2026-12-07`, clicking Log time shows Date = `2026-12-16`.
+- CI: web PR #36 green; platform `platform-ci` and `e2e` green on `70f10b8`.
+
+## Commits
+
+- Web `f1b337d` (#36); platform `70f10b8`.
+
+## Blocked / Next
+
+No blockers. Awaiting further instructions.
