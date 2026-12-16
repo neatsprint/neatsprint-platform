@@ -4277,3 +4277,33 @@ Defaulted the Log time pop-up to the current date for new entries.
 ## Blocked / Next
 
 No blockers. Awaiting further instructions.
+
+
+# AI Message: 20261216084055
+
+Fixed the desktop agent showing a blank window after restoring from the tray.
+
+## Root cause
+
+On Windows the tray-first flow called `window.hide()` on the host window, which only calls `ShowWindow(SW_HIDE)` in tao; WebView2 never got `ICoreWebView2Controller::SetIsVisible(false)`, so the webview kept thinking it was on-screen while hidden. When the agent sat idle in the tray, restoring it could reuse a stale compositor surface and paint blank. The in-app **Hide to tray** button also bypassed the Rust tray path by calling `getCurrentWindow().hide()` from JS.
+
+## Fix
+
+- `tray::hide_main` / `show_main` now sync WebView2 visibility on Windows: `SetIsVisible(false)` before hiding, and `SetIsVisible(true)` + `NotifyParentWindowPositionChanged()` on restore. On Windows hide-to-tray minimizes with `skip_taskbar` (and restores with skip-taskbar off + show/unminimize/focus), avoiding the known Tauri/WebView2 hide/show restore failure; other platforms keep hide/show.
+- Added the `hide_to_tray` Tauri command and route the in-app Hide to tray button through it, so button, close button and tray menu share one path.
+- Added a Rust test for the platform hide strategy.
+
+## Verification
+
+- Desktop: `cargo fmt --check`, `cargo clippy --all-targets -D warnings`, **45 cargo tests**, `npm run lint`, `npm run format:check`, `npm run build` all pass.
+- Live on Windows dev app: sent WM_CLOSE -> window became iconic/minimized off taskbar; launched a second instance -> single-instance restored it visible/unminimized; UI captures before and after were identical and fully rendered (not blank).
+- CI: desktop PR #25 green; platform `platform-ci` and `e2e` green on `b639ba2`.
+
+## Commits
+
+- Desktop `c6bac96` (#25); platform `b639ba2`.
+- Docs updated: README, `CHANGELOG`, `RELEASE_NOTES`, `TEST_PLAN` TC-DSK-029, `DESKTOP_AGENT_DEBUG`, `RUNBOOKS`, `CONTEXT`.
+
+## Blocked / Next
+
+No blockers. Ask the user to restart the agent/dev build and confirm that showing from the tray after an idle period renders normally.
