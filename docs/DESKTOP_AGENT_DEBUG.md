@@ -229,6 +229,7 @@ CI runs the same on `windows-latest` (`.github/workflows/ci.yml` in the desktop 
 | Window is 720 px tall and looks clipped | Default is 440x720 (WxH); resize or change `app.windows` in `tauri.conf.json`. |
 | SmartScreen warning on the debug exe | Expected: debug builds are unsigned; use the dev run for day-to-day work. |
 | Agent signs out unexpectedly | Check the transparency log and Credential Manager; a remote revoke/wipe clears identity. |
+| Window from tray is blank | Fixed 2026-12-16: hide-to-tray syncs WebView2 visibility and on Windows minimizes off-taskbar before restoring. Rebuild/update the agent; if it still happens, capture the transparency log and whether the window was idle (no timer). |
 
 ---
 

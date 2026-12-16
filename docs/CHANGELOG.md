@@ -95,6 +95,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-16 - **Desktop agent could show a blank window after restoring from the tray**: hiding the
+  Windows window did not update WebView2's visibility state, and the hidden window could restore
+  with a stale/blank surface while idle. Hide-to-tray now also tells the WebView2 controller
+  `SetIsVisible(false)` and restores it with `SetIsVisible(true)` plus
+  `NotifyParentWindowPositionChanged`; on Windows the window is minimized off the taskbar instead
+  of hidden so `unminimize` reliably restores it. The in-app **Hide to tray** button and
+  close-to-tray share the same Rust command/path.
 - 2026-12-15 - **Neat AI could not see active sprints by project name**: sprint documents were
   indexed as `KEY · Sprint` without the project name, so a question such as "the active sprint in
   NeatSprint" ranked the project document first and the sprint below the top 5 sources the

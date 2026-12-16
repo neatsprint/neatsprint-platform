@@ -293,6 +293,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-026 | Start an In review or Done task | Confirmation names the task and its status; confirming starts the timer and moves it to In progress; Cancel starts nothing |
 | TC-DSK-027 | Launch the agent after a previous run signed in | Starts signed out; Start and Resume are disabled until sign-in; queued worklogs and the device registration survive |
 | TC-DSK-028 | Launch the agent while it is already running | Single-instance focuses the existing window; its session and timer are untouched |
+| TC-DSK-029 | Restore the window from the tray after a hidden idle period | Show NeatSprint restores the same page fully painted (no blank surface); on Windows the window materializes from the tray and is no longer minimized/off-taskbar; repeated hide/show cycles keep the UI rendered |
 
 ### 5.9 TS-09..TS-10 (deferred suites)
 

@@ -43,6 +43,10 @@
 
 ### Fixed
 
+- Desktop agent: restoring the window from the tray after running hidden and idle no longer shows
+  a blank WebView2 surface. Hide-to-tray now syncs WebView2's visibility (`SetIsVisible` false/true
+  plus `NotifyParentWindowPositionChanged`) and on Windows minimizes off the taskbar so restoring
+  is reliable; the in-app **Hide to tray** button uses the same Rust path.
 - Neat AI retrieval now sees a sprint by its project name: sprint documents carry
   `Project: KEY · Name`, Task exposes a tenant reindex endpoint, and existing rows were reindexed.
 - Tenant purge now deletes the entire `tenant/{id}/` object-storage prefix, so avatars, attachments,

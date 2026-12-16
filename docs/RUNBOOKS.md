@@ -441,6 +441,18 @@ The local stack is HTTP. Production terminates TLS at the ingress/ACME; alert on
 The assistant only sends the top `AI_SEARCH_LIMIT` sources (default 8; the local `.env` uses 5) to
 the model, so a record ranked below that never reaches it even though it is indexed.
 
+## Desktop agent window is blank after Show NeatSprint
+
+1. Update/rebuild the agent. Since 2026-12-16 hide-to-tray calls WebView2
+   `SetIsVisible(false)` and restores with `SetIsVisible(true)` plus
+   `NotifyParentWindowPositionChanged`; on Windows the window is minimized off the taskbar instead
+   of hidden so `unminimize` restores it reliably. The in-app **Hide to tray** button now calls the
+   same Rust `hide_to_tray` command as the tray and close button.
+2. Check the transparency log (`%APPDATA%\NeatSprint\transparency.log`) for a restart or crash; the
+   window should keep its page state across hide/show.
+3. If the window still paints blank, confirm `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` is not setting
+   unusual browser flags, and capture the WebView2 version plus whether the timer was idle.
+
 ## Required Improvements (Post-v1.0.2 Review)
 
 - [ ] **IMP-RNB-01**: Add a named Docker volume for `/var/lib/clamav` so ClamAV signature databases
