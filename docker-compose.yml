@@ -207,6 +207,8 @@ services:
       BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
       BACKUP_S3_PREFIX: ${BACKUP_S3_PREFIX:-backups/tenant-archives}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      # Deployment-wide desktop agent floor (ADR-049, IMP-AGT-04). Empty = no platform floor.
+      PLATFORM_MIN_AGENT_VERSION: ${PLATFORM_MIN_AGENT_VERSION:-}
       OUTBOX_ENABLED: "true"
       RUN_MIGRATIONS: "true"
     volumes:
@@ -295,6 +297,7 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       TASK_INTERNAL_URL: http://neatsprint-task:8000
+      CORE_INTERNAL_URL: http://neatsprint-core:8000
       IAM_INTERNAL_URL: http://neatsprint-iam:8000
       TEAM_INTERNAL_URL: http://neatsprint-team:8000
       MONITORING_INTERNAL_URL: http://neatsprint-monitoring:8000
@@ -326,6 +329,8 @@ services:
       JWT_AUDIENCE: ${JWT_AUDIENCE:-neatsprint}
       BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-dev-bootstrap-token-change-me}
       TEAM_INTERNAL_URL: http://neatsprint-team:8000
+      CORE_INTERNAL_URL: http://neatsprint-core:8000
+      IAM_INTERNAL_URL: http://neatsprint-iam:8000
       OUTBOX_ENABLED: "true"
       RUN_MIGRATIONS: "true"
       MONITORING_ENCRYPTION_KEY: ${MONITORING_ENCRYPTION_KEY:-dev-monitoring-key-change-me}

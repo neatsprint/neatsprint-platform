@@ -23,7 +23,7 @@
   nine logical databases; optional S3 copies, systemd timers or a Kubernetes CronJob, Prometheus
   alerts, and a weekly restore drill. `IMP-BKP-03` (PITR) remains.
 - The timesheet Log time drawer defaults a new entry's Date to the current local date rather than the viewed week's start (editing keeps the entry date).
-- Desktop agent integrity (ADR-049 approved 2026-12-17): **IMP-AGT-01..03 shipped** - capture leases/receipts, deletion intents/tombstones + gaps/metrics/alerts + transparency UI, and time `VERIFIED`/`UNVERIFIED` states with reason codes across worklog/reports/CSV/UI (totals unchanged). Worklog `3e752ee`, reports `4909dfb`, web `0323526`, contracts `60384ec`. Next: `IMP-AGT-04` (min agent version + admin device view).
+- Desktop agent integrity (ADR-049 approved 2026-12-17): **IMP-AGT-01..04 shipped** - capture leases/receipts, deletion intents/tombstones + gaps/metrics/alerts + transparency UI, time `VERIFIED`/`UNVERIFIED` states with reason codes, and tenant/platform `min_agent_version` policy with log-only rollout, `426 agent_upgrade_required` enforcement, audit/outbox events and `/admin/devices` inventory (Core `caf539f`, IAM `2c44942`, Monitoring `40cf7cf`, Worklog `d406fa1`, Desktop `9b53429`, Web `a20bb68`, Contracts `c9376f5`). Next: `IMP-AGT-06` (managed-device tier).
 - Desktop agent: hide-to-tray now syncs WebView2 `IsVisible` and on Windows minimizes off the taskbar (shared `hide_to_tray` Rust path) so restoring from the tray after idle does not paint blank.
 - Users can edit their first/last name on `/me` (`PATCH /auth/me`, canonical `full_name`) and change
   their password on `/me/security` (`POST /auth/me/password`, other sessions revoked; ADR-048).
@@ -40,21 +40,21 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | IMP-AGT-01 | Agent capture leases/receipts (IMP-AGT-01); web polish batch, profile/password, backups |
+| platform | IMP-AGT-04 | Agent version policy + admin device view (IMP-AGT-04); web polish, profile/password, backups |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
-| core | `a17f07d` | tenancy, settings, modules; lifecycle orchestration; blob archive, S3 copies, retention, backup metrics |
-| iam | `afd4132` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots; profile name + password change; `avatar_url` on `/auth/me` |
-| worklog | `3e752ee` | time verification states/reasons (IMP-AGT-03); idle review; effective time events + backfill; CSV; tenant purge |
-| monitoring | `452ee85` | capture leases/receipts, deletion tombstones, gap reconciliation, metrics/alerts; privacy; tenant purge with objects |
+| core | `caf539f` | agent version policy + platform floor (IMP-AGT-04); tenancy/settings/modules; lifecycle/backups/blob archive |
+| iam | `2c44942` | internal audit append for agent policy decisions (IMP-AGT-04); API keys/webhooks, notifications, profile/avatar |
+| worklog | `d406fa1` | agent policy gate on start/sync (IMP-AGT-04); time verification states/reasons (IMP-AGT-03); idle review; CSV; purge |
+| monitoring | `40cf7cf` | agent policy enforcement + admin device inventory (IMP-AGT-04); capture leases/receipts, tombstones, gaps, metrics/alerts; purge |
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
 | task | `3b88df3` | sprint/comment edits, GitHub linking, AI indexing + delete purge; sprint docs name their project; tenant export/import/purge |
 | ai | `078e94e` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval; tenant purge|
 | reports | `4909dfb` | time report verification breakdown/CSV (IMP-AGT-03); effective time report; tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
-| desktop | `0224304` | capture lease slots/receipts + SQLCipher v6 offline deletion intents; idle segments; remote STOP_TIMER; signed-out launch; tray fix |
-| web | `0323526` | time verification badges/columns (IMP-AGT-03); chat/admin/AI UI; profile UI; privacy tooltip; transparency gaps/deletions |
-| contracts | `60384ec` | monitoring lease/deletion/gap/transparency contract; time-entry event verification fields; IAM OpenAPI |
+| desktop | `9b53429` | agent version reporting (IMP-AGT-04); capture lease slots/receipts + SQLCipher v6 deletion intents; idle segments; remote STOP_TIMER; tray fix |
+| web | `a20bb68` | agent version settings + admin devices page (IMP-AGT-04); time verification badges/columns; chat/admin/AI UI; transparency gaps/deletions |
+| contracts | `c9376f5` | agent policy settings/admin devices/events (IMP-AGT-04); monitoring lease/deletion/gap contract; event verification fields |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
 ## Decisions to respect

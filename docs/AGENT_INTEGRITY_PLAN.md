@@ -1,6 +1,6 @@
 # Desktop Agent Tamper-Evidence & Integrity Plan (ADR-049)
 
-> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01..03` shipped 2026-12-17, next `IMP-AGT-04`
+> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01..04` shipped 2026-12-17, next `IMP-AGT-06`
 > **Author**: OpenCade (AI) - **Owner / approver**: Laksiri Fernando
 > **Related**: ADR-005 (KMS screenshot encryption), ADR-010 (device key binding), ADR-017
 > (monotonic time + server clamp), ADR-020 (desktop toolchain), ADR-049; `SECURITY.md` §2/§3/§9;
@@ -240,7 +240,7 @@ an ADR-049 amendment.
 | **IMP-AGT-01 (Done 2026-12-17)** | Capture leases, deterministic slots, receipt signing/chain, migrations, contracts, desktop lease/renewal + upload metadata, legacy compatibility | Tampered client skipping a slot produces a server gap when the lease closes; unknown/replayed/tampered slots rejected; offline captures inside a valid lease upload and verify after reconnect; legacy uploads flagged | ADR-049 approved |
 | **IMP-AGT-02 (Done 2026-12-17)** | Deletion intents/tombstones, lease reconciliation worker, `capture_gap` records, anomaly metrics/alerts, employee transparency visibility | Local delete queues signed intent; server tombstone/audit written even if no blob; deleting before upload + dropping intent yields a visible gap; Prometheus alert for gap/deletion spikes | IMP-AGT-01 |
 | **IMP-AGT-03 (Done 2026-12-17)** | Worklog verification state/reasons, migration/backfill, API/reports/CSV, timesheet/profile/admin badges, unit/integration tests | Manual/legacy/offline-unleased entries show UNVERIFIED with reasons; server-backed timer entries show VERIFIED; totals unchanged; existing tests cover both paths | Contract + Worklog |
-| **IMP-AGT-04** | Tenant/platform `min_agent_version` policy, kernel policy checks on session/heartbeat/sync, admin device view (version/last seen/policy state/gaps), rollout flag | Below-floor agent is blocked with documented error, admin sees devices state, rollout can start in log-only then enforce; current agents remain compatible when off | IMP-AGT-01/03 |
+| **IMP-AGT-04 (Done 2026-12-17)** | Tenant/platform `min_agent_version` policy, kernel policy checks on session/heartbeat/sync, admin device view (version/last seen/policy state/gaps), rollout flag | Below-floor agent is blocked with documented error, admin sees devices state, rollout can start in log-only then enforce; current agents remain compatible when off | IMP-AGT-01/03 |
 | **IMP-AGT-05** | Production Authenticode + Developer ID/notarisation pipeline, signed release manifest with SHA-256/SBOM, reproducible-build docs/CI check | Release artifacts verify with OS tools; updater rejects wrong/missing signatures; verification instructions reproduce hashes; owner-provided certs documented | Owner certificates |
 | **IMP-AGT-06** | `device.trust_level`, admin approval/MDM one-time enrollment token, tenant `require_managed_devices`, UI; reserved `ATTESTED` hook | Admin can mark/enroll a device as MANAGED and require it; non-managed sessions blocked when setting on; no vendor assumed; audit events written | IMP-AGT-04 + ADR for enrollment UX |
 | **IMP-AGT-07** | Trust-model docs/legal/customer/admin copy, `SECURITY.md` reconciliation, optional signed-manifest startup check + best-effort watchdog if D-9 approved, test plan `TC-AGT-*` | No "tamper-proof" claim remains; docs list real implemented controls and limitations; watchdog/check either implemented with tests or removed from claims; legal copy reviewed | All above / legal review |
@@ -295,6 +295,32 @@ Implementation notes for `IMP-AGT-03` (worklog `3e752ee`, reports `4909dfb`, web
   both CSV exports add `verification_state`/`verification_reasons` or a Verification column.
   The web timesheet shows Verified/Unverified badges with reasons and the time report shows
   verified/unverified columns.
+
+Implementation notes for `IMP-AGT-04` (core `caf539f`, iam `2c44942`, monitoring `40cf7cf`, worklog `d406fa1`, desktop `9b53429`, web `a20bb68`, contracts `c9376f5`):
+
+- Core `tenant_settings` gains nullable `min_agent_version` (semver `x.y.z`) and
+  `enforce_agent_version` (default false/log-only). Deployment `PLATFORM_MIN_AGENT_VERSION`
+  is the platform floor; the effective minimum is the higher of tenant and platform. The
+  platform floor is always enforced, while a tenant minimum is log-only until enforcement is on.
+- `GET /internal/tenants/{id}/agent-policy?agent_version=` returns `tenant_min_version`,
+  `platform_min_version`, `effective_min_version`, `enforce_tenant_version`,
+  `status` (`NOT_CONFIGURED`, `COMPLIANT`, `LOG_ONLY`, `UPGRADE_REQUIRED`),
+  `enforced` and `allowed`. Unknown/missing versions count as below a configured policy.
+- Monitoring (capture lease, session start, heartbeat) and Worklog (`/work/start`,
+  `/work/sync`) evaluate the policy for device-backed requests. Blocked agents receive
+  `426 agent_upgrade_required`; log-only allows the request with `X-Agent-Policy: LOG_ONLY`.
+  Notable decisions/transitions enqueue `agent.policy_logged`/`agent.policy_blocked`/
+  `agent.policy_compliant` and append IAM audit records through
+  `POST /internal/tenants/{id}/audit`.
+- Monitoring `devices` gains `agent_version`, `last_heartbeat_at`, `policy_state`,
+  `policy_checked_at` and `trust_level` (default `STANDARD`; enrollment workflow remains
+  `IMP-AGT-06`) via `monagt0003`. `GET /monitor/admin/devices` (`monitor:device:manage`)
+  returns the policy summary plus each device's version, heartbeat, policy state, trust tier and
+  recent gaps/deletions. Desktop reports its build version on registration, timer start,
+  monitoring start/heartbeat and sync.
+- Web admin settings edit `min_agent_version` (clearable) and `enforce_agent_version`; the
+  new `/admin/devices` page shows rollout mode, policy summary and the device inventory. Old
+  agents remain accepted while policy is off.
 
 Suggested order: `01 -> 02 -> 03 -> 04 -> 06`, with `05` in parallel once certificates exist and
 `07` last (plus docs updates in each slice). Each task follows the normal DoD: service PR, tests,

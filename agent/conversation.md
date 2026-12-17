@@ -4421,3 +4421,63 @@ Implemented ADR-049 through `IMP-AGT-03` (three slices); `IMP-AGT-04`, `06` and 
 - `IMP-AGT-04` (min agent version policy + admin device view), `IMP-AGT-06` (managed-device tier)
   and `IMP-AGT-07` (legal/watchdog reconciliation) are next; `IMP-AGT-05` waits on owner
   Authenticode/Apple certificates. No blockers for 04/06.
+
+
+# AI Message: 20261217062524
+
+Implemented `IMP-AGT-04` (agent version policy and admin device visibility) end-to-end.
+
+## What was done
+- **Core** (`caf539f`): nullable tenant `min_agent_version` (off by default) and
+  `enforce_agent_version` (log-only default) with explicit-null clearing; deployment
+  `PLATFORM_MIN_AGENT_VERSION` floor; semver policy evaluator (`NOT_CONFIGURED`,
+  `COMPLIANT`, `LOG_ONLY`, `UPGRADE_REQUIRED`) and
+  `GET /internal/tenants/{id}/agent-policy?agent_version=`; migration `coreagt0001`.
+- **IAM** (`2c44942`): service-token guarded `POST /internal/tenants/{id}/audit` so policy
+  decisions appear in the existing admin audit log.
+- **Monitoring** (`40cf7cf`): device lease/session start and heartbeat evaluate policy;
+  blocked agents get `426 agent_upgrade_required`, log-only returns `X-Agent-Policy:
+  LOG_ONLY`; notable transitions write outbox events and IAM audit entries. Devices store
+  `agent_version`, `last_heartbeat_at`, `policy_state`, `policy_checked_at` and
+  `trust_level` (`STANDARD` default; enrollment remains `IMP-AGT-06`); migration
+  `monagt0003`. New `GET /monitor/admin/devices` returns policy summary, device version,
+  heartbeat, policy state, trust tier and recent gaps/deletions.
+- **Worklog** (`d406fa1`): `/work/start` and `/work/sync` evaluate policy for
+  device-backed requests, add `agent_version`/`platform` fields and return the same 426 or
+  log-only headers/audit/outbox events.
+- **Desktop** (`9b53429`): reports build version on registration, `/work/start`, monitoring
+  start/heartbeat and `/work/sync`.
+- **Web** (`a20bb68`): admin settings edit `min_agent_version` and
+  `enforce_agent_version`; new `/admin/devices` page shows rollout mode, policy summary and
+  device inventory; Admin nav item gated by `monitor:device:manage`.
+- **Contracts** (`c9376f5`): Core settings fields, Monitoring admin devices endpoint/schemas and
+  `agent.policy_logged`/`blocked`/`compliant` events documented.
+
+## Verification
+- Core 22 tests (incl. policy matrix), IAM 107, Monitoring 34, Worklog 63, Web 142; ruff/mypy/
+  lint/typecheck and CI passed on all seven service PRs; desktop 52 cargo tests + clippy/fmt.
+- Migrations `coreagt0001` and `monagt0003` applied locally.
+- Live `acme-labs` check (tenant settings restored afterwards; test entry deleted; test device
+  revoked): log-only allowed work start/sync, monitoring start/heartbeat with
+  `X-Agent-Policy: LOG_ONLY`; admin inventory showed `agent_version=0.1.0`,
+  `policy_state=LOG_ONLY`, heartbeat and effective minimum `9.9.9`; IAM audit contained
+  `agent.policy_logged`. With enforcement on, old-agent work start, sync, monitoring start and
+  heartbeat all returned `426 agent_upgrade_required`; inventory showed
+  `UPGRADE_REQUIRED`; IAM audit contained `agent.policy_blocked`.
+
+## Decisions / assumptions
+- Platform floor is always enforced when set; tenant minimum is log-only until
+  `enforce_agent_version` is on. Unknown/missing agent versions count as below a configured
+  policy. Legacy agents remain compatible while policy is off.
+- `trust_level` is stored/displayed as `STANDARD` now; the `MANAGED` enrollment workflow and
+  tenant `require_managed_devices` stay in `IMP-AGT-06`.
+- Policy decision events are deduplicated on Monitoring by device state transition; Worklog
+  records each non-compliant start/sync.
+
+## Blocked
+- `IMP-AGT-05` still needs owner-provided Windows Authenticode and Apple Developer ID/
+  notarisation credentials.
+
+## Next
+- `IMP-AGT-06` managed-device tier/enrollment, then `IMP-AGT-07` trust-model/legal/watchdog
+  reconciliation, then `IMP-AGT-05` once certificates exist.

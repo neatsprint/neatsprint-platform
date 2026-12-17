@@ -365,6 +365,16 @@ counts as a failure. Destinations that resolve to private/loopback addresses are
 | GET | `/core/usage` | Seats/projects usage | `core:tenant:read` |
 | POST | `/core/tenants` | Provision tenant (operator) | `platform:tenant:create` |
 
+**Agent version policy (`IMP-AGT-04`, ADR-049):** `GET/PATCH /core/tenants/current/settings`
+include nullable `min_agent_version` (semver `x.y.z`; explicit `null` clears it) and
+`enforce_agent_version` (default `false` = log-only). The deployment
+`PLATFORM_MIN_AGENT_VERSION` floor can raise but never lower the effective minimum and is
+always enforced. Core's internal `GET /internal/tenants/{id}/agent-policy?agent_version=`
+returns `tenant_min_version`, `platform_min_version`, `effective_min_version`,
+`enforce_tenant_version`, `status` (`NOT_CONFIGURED`, `COMPLIANT`, `LOG_ONLY`,
+`UPGRADE_REQUIRED`), `enforced` and `allowed`. Unknown or missing versions count as below a
+configured policy.
+
 ### 2.4 Task — `/api/v1/tasks`
 
 | Method | Path | Purpose | P |
@@ -501,6 +511,13 @@ applied when it reconnects.
 drawer's Time tab and always returns the caller's own entries (or the target user's when the
 caller holds `work:log:view_team`/`view_all`).
 
+**Agent policy gate (`IMP-AGT-04`, ADR-049):** Device-backed `/work/start` and
+`/work/sync` carry optional `agent_version` and are evaluated against the tenant/platform
+policy. A blocked agent receives `426 agent_upgrade_required`; log-only decisions allow the
+request with `X-Agent-Policy: LOG_ONLY` and write an `agent.policy_logged` outbox event plus
+an IAM audit record; enforced blocks do the same with `agent.policy_blocked`. Web requests
+without a device skip the gate, and old agents stay compatible while the policy is off.
+
 #### 2.6.1 Idle review and effective time (ADR-025)
 
 `POST /work/stop` and `POST /work/sync` accept an optional `idle_segments` array; each item is
@@ -548,6 +565,7 @@ See §3.7 for payload examples.
 | POST | `/monitor/devices/{id}/capture-leases` | Issue or renew the device's capture lease | `work:timer:start` (self) |
 | POST | `/monitor/capture-deletions` | Signed deletion intent/tombstone for a lease slot | `work:timer:start` (device-bound owner) |
 | GET | `/monitor/capture-gaps` | Manager list of reconciled capture gaps | `monitor:data:view_team` |
+| GET | `/monitor/admin/devices` | Admin device inventory: version, heartbeat, policy state, trust tier, recent gaps/deletions | `monitor:device:manage` |
 | GET | `/monitor/devices/{id}/commands` | Pending device commands | self or `monitor:device:manage` |
 | POST | `/monitor/devices/{id}/commands/{commandId}/ack` | Acknowledge command | self or `monitor:device:manage` |
 | POST | `/monitor/sessions/start` | Start monitoring session | `work:timer:start` |
@@ -591,6 +609,18 @@ expired slot), `capture_receipt_invalid` (422; bad signature/content hash), `cap
 heartbeat-covered intervals; sleep/power-off/lock/untracked periods create no expectations. The
 `/monitor/policy` response adds `capture_min_interval_seconds`, `capture_max_interval_seconds`,
 `capture_lease_hours` and `verification_states`.
+
+**Agent policy (`IMP-AGT-04`, ADR-049):** Device registration accepts `agent_version`.
+`/monitor/devices/{id}/capture-leases`, `/monitor/sessions/start` and
+`/monitor/sessions/{id}/heartbeat` evaluate the tenant/platform policy using the reported or
+stored version. Blocked agents get `426 agent_upgrade_required`; log-only responses carry
+`X-Agent-Policy: LOG_ONLY`. Notable decisions/transitions enqueue `agent.policy_logged`/
+`agent.policy_blocked`/`agent.policy_compliant` and append IAM audit records. Device payloads
+add `agent_version`, `last_heartbeat_at`, `policy_state`, `policy_checked_at` and
+`trust_level` (`STANDARD`/`MANAGED`). `GET /monitor/admin/devices?user_id=&status=`
+(`monitor:device:manage`) returns `{policy, devices}`, where `policy` carries the tenant
+minimum, enforcement mode, platform floor and effective minimum, and each device includes
+recent capture gaps/deletions and counts.
 
 **Deletion intents and gaps (`IMP-AGT-02`, ADR-049):**
 

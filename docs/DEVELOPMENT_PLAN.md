@@ -31,7 +31,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 11 | In progress (T01-T11) |
-| Agent integrity (IMP-AGT) | 7 | 3 | In progress - IMP-AGT-01..03 done 2026-12-17 (`3e752ee`, `4909dfb`, `0323526`, `60384ec`); next IMP-AGT-04 |
+| Agent integrity (IMP-AGT) | 7 | 4 | In progress - IMP-AGT-01..04 done 2026-12-17 (`caf539f`, `40cf7cf`, `d406fa1`, `a20bb68`); next IMP-AGT-06 |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -946,13 +946,19 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   shipped. Live `acme-labs` check: manual -> `UNVERIFIED/MANUAL`, server timer -> `VERIFIED`,
   30s claimed skew -> `UNVERIFIED/CLOCK_SKEW`, offline sync -> `UNVERIFIED/OFFLINE_NO_LEASE`,
   legacy row -> `LEGACY`, and `/reports/time` + CSV exposed verified/unverified fields.
-- [ ] **IMP-AGT-04 (Agent policy and admin device visibility)**: Add nullable tenant
+- [x] **IMP-AGT-04 (Agent policy and admin device visibility)**: Add nullable tenant
   `min_agent_version` (off by default) and a deployment floor; session start, heartbeat and sync
   evaluate policy and return a documented upgrade-required error for blocked agents. Support a
   log-only rollout before enforcement. Add an admin device view showing version, last heartbeat,
   policy state, trust level and recent gaps/deletions; current agents stay compatible while policy
   is off. *AC*: below-floor agent is blocked when enforcement is on, only recorded when log-only;
   admin sees version/last seen/policy status; audit entries written for policy decisions.
+  Done 2026-12-17: core `caf539f`, iam `2c44942`, monitoring `40cf7cf`, worklog `d406fa1`,
+  desktop `9b53429`, web `a20bb68`, contracts `c9376f5`. Unit/contract tests and live
+  `acme-labs` matrix: log-only allowed with `X-Agent-Policy: LOG_ONLY`, admin inventory showed
+  version/heartbeat/`LOG_ONLY`, IAM audit recorded `agent.policy_logged`; enforcement returned
+  `426 agent_upgrade_required` for old-agent start, sync, monitoring start and heartbeat,
+  inventory showed `UPGRADE_REQUIRED`, and `agent.policy_blocked` was audited; settings restored.
 - [ ] **IMP-AGT-05 (Production release integrity)**: Add production Authenticode signing for Windows
   and Developer ID + notarisation for macOS to the release pipeline (owner-provided certificates),
   publish a signed release manifest with SHA-256 and SBOM, document and CI-check reproducible-build
