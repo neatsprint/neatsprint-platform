@@ -295,6 +295,18 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-028 | Launch the agent while it is already running | Single-instance focuses the existing window; its session and timer are untouched |
 | TC-DSK-029 | Restore the window from the tray after a hidden idle period | Show NeatSprint restores the same page fully painted (no blank surface); on Windows the window materializes from the tray and is no longer minimized/off-taskbar; repeated hide/show cycles keep the UI rendered |
 
+### 5.8b Agent integrity (ADR-049, IMP-AGT)
+
+| ID | Scenario | Expected |
+| :--- | :--- | :--- |
+| TC-AGT-004 | Replay/duplicate/out-of-order/wrong-device capture receipt | Rejected with stable codes (`capture_receipt_duplicate`, `capture_receipt_out_of_order`, `capture_receipt_invalid`, `capture_lease_not_found`); chain head unchanged; identical retry returns original capture |
+| TC-AGT-005 | Offline valid-lease capture | Queued with receipt metadata, uploaded on reconnect and verified/chained; claimed time or slot beyond lease expiry is rejected/unverified |
+| TC-AGT-011 | Machine sleep/hibernate/power-off/lock with timer running | No expected slots for the off/sleep period; timer reconciles to paused; desktop advances its slot cursor so no late capture; slot inside the accepted pre-sleep active interval still needs a receipt or deletion intent |
+
+`TC-AGT-004/005/011` core checks shipped in `IMP-AGT-01` (unit, contract-vector and SQLCipher v5
+tests). Gap-row, deletion-intent and transparency/UI checks (`TC-AGT-001..003`, `006..010`) land
+with their slices.
+
 ### 5.9 TS-09..TS-10 (deferred suites)
 
 Defined when P2/P3 start. Baseline cases already reserved:
@@ -569,6 +581,7 @@ gates and recorded with screenshots.
 | :--- | :--- | :--- |
 | 2026-11-21 | Plan v1 created | Initial planning cycle |
 | 2026-11-24 | M5 verification executed (`LOAD_TEST.md`, `UAT.md`, `SBOM.md`, `ASVS_L2.md`) | v1.0.0–v1.0.2 release |
+| 2026-12-17 | Added `TC-AGT-004/005/011` for capture leases, signed receipts and sleep/off expectations | `IMP-AGT-01` (ADR-049) |
 
 ---
 

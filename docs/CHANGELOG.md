@@ -18,6 +18,20 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Added
 
+- 2026-12-17 - **Capture leases and signed capture receipts (`IMP-AGT-01`, ADR-049)**: Monitoring
+  now issues 24 h capture leases with deterministic seed-derived slot schedules
+  (`POST /monitor/devices/{id}/capture-leases`, renewed online near expiry) and stores signed
+  capture receipts with a per-lease hash chain. Capture uploads can include `lease_id`,
+  `slot_index`, `client_capture_id`, `ciphertext_sha256`, `prev_hash` and `receipt_signature`;
+  Monitoring rejects unknown/expired/mistimed slots, bad signatures/content hashes, duplicates
+  and out-of-order receipts with stable error codes, while legacy uploads stay accepted and are
+  marked `LEGACY_UNVERIFIED`. Expected slots are computed only inside heartbeat-covered awake
+  intervals, so sleep/power-off/lock/untracked periods create no expectations; the desktop
+  advances its slot cursor past paused/sleeping slots and signs receipts with the device key.
+  The desktop store migrates to schema v5 with lease metadata on queued captures. Monitoring
+  `d337fa0`, desktop `22c25f1`, contracts `90796b9`; unit/DB tests pass in CI and a live
+  `acme-labs` check verified a signed upload as `VERIFIED`, idempotent retry (200) and duplicate
+  slot rejection (`409 capture_receipt_duplicate`).
 - 2026-12-15 - **Profile pictures on the web**: `/me` now has a Profile picture section. Users can
   upload a saved PNG/JPEG/WebP (up to 5 MB) or, when the browser exposes a camera, take a photo in a
   live-preview dialog. Images are centre-cropped and downscaled to 512 px, uploaded through the

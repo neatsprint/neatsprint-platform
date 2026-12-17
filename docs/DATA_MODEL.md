@@ -271,7 +271,9 @@ partitions.
 | :--- | :--- | :--- |
 | `devices` | `tenant_id`, `user_id`, `name`, `platform`, `public_key`, `fingerprint_hash`, `status`, `last_seen_at`, `revoked_at`, `wipe_requested_at` | key pair, not hardware serials |
 | `monitoring_sessions` | `tenant_id`, `user_id`, `work_session_id`, `device_id`, `started_at`, `ended_at`, `state` | mirrors the work session |
-| `screenshots` | `tenant_id`, `session_id`, `user_id`, `device_id`, `captured_at`, `storage_key`, `kms_key_id`, `content_hash`, `size_bytes`, `width`, `height`, `display_index`, `state`, `visible_after`, `deleted_by_user`, `deleted_at`, `deleted_by`, `retention_expires_at` | partitioned weekly on `captured_at` |
+| `screenshots` | `tenant_id`, `session_id`, `user_id`, `device_id`, `captured_at`, `storage_key`, `kms_key_id`, `content_hash`, `size_bytes`, `width`, `height`, `display_index`, `state`, `visible_after`, `deleted_by_user`, `deleted_at`, `deleted_by`, `retention_expires_at`, `verification_state` (`VERIFIED`/`LEGACY_UNVERIFIED`), `lease_id`, `slot_index`, `client_capture_id` | partitioned weekly on `captured_at`; legacy rows are `LEGACY_UNVERIFIED` |
+| `capture_leases` | `tenant_id`, `user_id`, `device_id`, `seed`, `issued_at`, `expires_at`, `min_interval_seconds`, `max_interval_seconds`, `max_slots`, `status`, `closed_at`, `chain_head_hash`, `receipt_count` | one ACTIVE lease per device; schedule derived from `seed` (ADR-049) |
+| `capture_receipts` | `tenant_id`, `lease_id`, `user_id`, `device_id`, `slot_index`, `client_capture_id`, `screenshot_id`, `captured_at`, `content_hash`, `prev_hash`, `receipt_hash`, `signature` | signed metadata-only chain; one receipt per lease slot and client capture id |
 | `activity_heartbeats` | `tenant_id`, `session_id`, `user_id`, `recorded_at`, `active_seconds`, `idle_seconds`, `device_state` | no content, aggregate only |
 | `deletion_audit` | `screenshot_id`, `tenant_id`, `user_id`, `deleted_at`, `request_source` (`AGENT`/`WEB`), `blob_confirmed_deleted`, `embedding_confirmed_deleted` | pairs with IAM audit |
 
@@ -444,12 +446,13 @@ The agent keeps its offline queue in SQLCipher (AES-256) under
 | :--- | :--- | :--- |
 | `local_tasks` | `id`, `project_id`, `sprint_id`, `key`, `title`, `status`, `updated_at` | Offline task cache |
 | `pending_worklogs` | `client_id`, `item_id`, `sprint_id`, `started_at`, `ended_at`, `duration_seconds`, `idle_seconds`, `idle_note`, `segments` (JSON per-period list), `comment`, `created_at`, `attempts`, `next_attempt_at`, `last_error` | Queued time entries (UUIDv7 client ids) |
-| `pending_screenshots` | `id`, `captured_at`, `blob_path`, `state`, `attempts`, `next_attempt_at`, `last_error` | Encrypted captures awaiting upload |
+| `pending_screenshots` | `id`, `captured_at`, `blob_path`, `state`, `session_id`, `lease_id`, `slot_index`, `prev_hash`, `receipt_signature`, `attempts`, `next_attempt_at`, `last_error` | Encrypted captures awaiting upload; legacy rows have NULL receipt metadata |
 | `sync_state` | `key`, `value`, `updated_at` | Cursors, settings and the timer anchors (`timer.state`, `timer.started_at`, `timer.last_seen_at`, `timer.accumulated_ms`, `timer.item_id`) |
 
-Schema version lives in `PRAGMA user_version` (currently `4`; v2 added
+Schema version lives in `PRAGMA user_version` (currently `5`; v2 added
 `pending_screenshots.session_id`, v3 added the idle columns, v4 added the per-segment `segments`
-JSON used by ADR-025).
+JSON used by ADR-025, v5 added capture-lease receipt columns and encrypted lease/slot-chain state
+keys in `sync_state` for ADR-049).
 
 `%APPDATA%\NeatSprint\transparency.log` is a plain-text JSONL companion: one line per outbound
 request, auth/device event, sync push/pull and capture create/delete. It rotates at 2 MB

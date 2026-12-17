@@ -31,7 +31,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 11 | In progress (T01-T11) |
-| Agent integrity (IMP-AGT) | 7 | 0 | Approved 2026-12-17 - starting `IMP-AGT-01` (`docs/AGENT_INTEGRITY_PLAN.md`, ADR-049) |
+| Agent integrity (IMP-AGT) | 7 | 1 | In progress - IMP-AGT-01 done 2026-12-17 (`d337fa0`, `22c25f1`, `90796b9`); next IMP-AGT-02 |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -893,11 +893,11 @@ severity before starting Phase 2:
 
 ### 8.2 Agent Integrity & Tamper-Evidence Backlog (Approved 2026-12-17)
 
-Full design and decisions D-1..D-10: `docs/AGENT_INTEGRITY_PLAN.md`; ADR-049. **Do not start until
-the owner answers §8 of the plan.** These tasks make tampering visible and keep the server
+Full design and decisions D-1..D-10: `docs/AGENT_INTEGRITY_PLAN.md`; ADR-049. **Approved by
+Laksiri on 2026-12-17; execute in order.** These tasks make tampering visible and keep the server
 authoritative; they do not claim an admin-controlled endpoint can be made unmodifiable.
 
-- [ ] **IMP-AGT-01 (Capture leases, deterministic slots and signed receipts)**: Monitoring issues
+- [x] **IMP-AGT-01 (Capture leases, deterministic slots and signed receipts)**: Monitoring issues
   server-recorded capture leases (device/user, random seed, window, tenant min/max interval, max
   slots); the desktop renews leases online and uploads each capture with `lease_id`, `slot_index`,
   `client_capture_id`, `captured_at`, `ciphertext_sha256`, `prev_hash` and a device-key signature.
@@ -909,6 +909,12 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   hibernation, power-off, lock and untracked periods create no expected slots or gaps (the timer
   pauses at the last heartbeat); contracts and migrations cover the new fields; tests include
   offline lease renewal, sleep/off reconciliation and legacy compatibility.
+  Done 2026-12-17: monitoring `d337fa0`, desktop `22c25f1`, contracts `90796b9`. Unit/DB tests cover
+  deterministic slot vectors, signed receipts/chain order, duplicate/wrong-device/slot errors,
+  legacy `LEGACY_UNVERIFIED` uploads, SQLCipher v5 metadata, paused/sleep slot skipping and
+  lease policy. Live check on `acme-labs`: lease -> signed capture upload returned `VERIFIED`, identical
+  retry returned 200, second capture for the same slot returned 409 `capture_receipt_duplicate`;
+  the test capture was deleted and the device revoked. Gap reconciliation follows in `IMP-AGT-02`.
 - [ ] **IMP-AGT-02 (Deletion intents, tombstones and gap reconciliation)**: Owner deletion inside the
   privacy window becomes a signed `DELETE_CAPTURE` intent for a slot; Monitoring writes the
   tombstone/audit immediately even when no blob was uploaded, destroys the blob/embeddings if

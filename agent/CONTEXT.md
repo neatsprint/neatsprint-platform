@@ -23,7 +23,7 @@
   nine logical databases; optional S3 copies, systemd timers or a Kubernetes CronJob, Prometheus
   alerts, and a weekly restore drill. `IMP-BKP-03` (PITR) remains.
 - The timesheet Log time drawer defaults a new entry's Date to the current local date rather than the viewed week's start (editing keeps the entry date).
-- Desktop agent integrity plan is **proposed** (2026-12-17): `docs/AGENT_INTEGRITY_PLAN.md` + ADR-049 + unchecked `IMP-AGT-01..07` in `DEVELOPMENT_PLAN.md` section 8.2. Trust model: tamper-evident, server-authoritative (capture leases/receipts, deletion intents/gaps, VERIFIED/UNVERIFIED time, min agent version, managed-device tier, production signing). Awaiting Laksiri review of plan section 8; no code yet.
+- Desktop agent integrity (ADR-049 approved 2026-12-17): **IMP-AGT-01 shipped** - Monitoring issues 24 h capture leases with deterministic slots and verifies signed receipt chains (`POST /monitor/devices/{id}/capture-leases`; upload fields; legacy `LEGACY_UNVERIFIED`), the desktop renews leases, records SQLCipher v5 receipt metadata and signs receipts, and paused/sleeping slots are skipped (no expectations). Monitoring `d337fa0`, desktop `22c25f1`, contracts `90796b9`. Next: `IMP-AGT-02` (deletion intents, tombstones, gap reconciliation, alerts).
 - Desktop agent: hide-to-tray now syncs WebView2 `IsVisible` and on Windows minimizes off the taskbar (shared `hide_to_tray` Rust path) so restoring from the tray after idle does not paint blank.
 - Users can edit their first/last name on `/me` (`PATCH /auth/me`, canonical `full_name`) and change
   their password on `/me/security` (`POST /auth/me/password`, other sessions revoked; ADR-048).
@@ -40,21 +40,21 @@
 
 | Repo | Commit | Notes |
 | :--- | :--- | :--- |
-| platform | `1af2b74` | Web polish batch (idle-note focus, page headers, CSV export names/times); profile/password; backups |
+| platform | IMP-AGT-01 | Agent capture leases/receipts (IMP-AGT-01); web polish batch, profile/password, backups |
 | mobile | `f805c28` | Expo client: auth, writes + queue, chat, push, deep links, timer card, EAS release, smoke test ids |
 | lib | `v0.9.0` | shared runtime; tenant snapshot primitives incl. vectors |
 | core | `a17f07d` | tenancy, settings, modules; lifecycle orchestration; blob archive, S3 copies, retention, backup metrics |
 | iam | `afd4132` | API keys/webhooks, chat permissions, notification prefs, FCM push; tenant snapshots; profile name + password change; `avatar_url` on `/auth/me` |
 | worklog | `7a8ac85` | idle review; effective time events + backfill; human-readable timesheet CSV; tenant export/import/purge |
-| monitoring | `7adb2ca` | devices, captures, privacy; internal STOP_TIMER (owner-checked); tenant purge with objects|
+| monitoring | `d337fa0` | devices, captures, privacy; capture leases, deterministic slots, signed receipt chain, `VERIFIED`/`LEGACY_UNVERIFIED`; tenant purge with objects |
 | team | `457ecb6` | teams + members; AI team documents; tenant export/import/purge|
 | task | `3b88df3` | sprint/comment edits, GitHub linking, AI indexing + delete purge; sprint docs name their project; tenant export/import/purge |
 | ai | `078e94e` | AI service: grounded ask + SSE, summaries, drafts, scope, audit, PII, quotas, pgvector retrieval; tenant purge|
 | reports | `b4d235b` | agile/monitoring reports; effective time report (ADR-025); tenant snapshots + purge |
 | chat | `785ad29` | channels, live WS, reports, presence, scrum, socket limits; tenant export/import/purge|
-| desktop | `c6bac96` | idle segments v4; remote STOP_TIMER; starts signed out on every launch; tray hide/show syncs WebView2 visibility |
+| desktop | `22c25f1` | capture lease renewal, deterministic slot scheduling, signed receipts, SQLCipher v5; idle segments; remote STOP_TIMER; signed-out launch; tray hide/show fix |
 | web | `f1b337d` | Chat, prefs, scrum UI, admin console, assistant panel; profile name + password UI; profile picture upload/camera; header cleanup; privacy tooltip |
-| contracts | `fa38c50` | Regenerated IAM OpenAPI (profile name + password, effective_seconds) |
+| contracts | `90796b9` | `openapi/monitoring.yaml` capture lease/receipt contract; regenerated IAM OpenAPI |
 | apigw | `17afa56` | API key exchange; chat WS route without IP limit |
 
 ## Decisions to respect
@@ -68,6 +68,8 @@
   renders Yesterday/Today/Blockers server-side; system messages have a null author.
 - ADR-029 API keys are hash-only in IAM and exchanged for 15-minute scoped tokens; webhooks are
   signed HMAC deliveries from the IAM event consumer (5 retries, SSRF guard).
+- ADR-049 desktop monitoring is tamper-evident and server-authoritative, not tamper-proof; capture
+  leases/receipts, deletion intents/gaps, time verification, min version and managed tier land in order.
 
 ## Environment
 

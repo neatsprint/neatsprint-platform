@@ -540,6 +540,7 @@ See §3.7 for payload examples.
 | DELETE | `/monitor/devices/{id}` | Revoke device | `monitor:device:manage` or self |
 | POST | `/monitor/devices/{id}/wipe` | Remote wipe | `monitor:device:manage` |
 | POST | `/monitor/devices/{id}/suspend` | Suspend a device | `monitor:device:manage` |
+| POST | `/monitor/devices/{id}/capture-leases` | Issue or renew the device's capture lease | `work:timer:start` (self) |
 | GET | `/monitor/devices/{id}/commands` | Pending device commands | self or `monitor:device:manage` |
 | POST | `/monitor/devices/{id}/commands/{commandId}/ack` | Acknowledge command | self or `monitor:device:manage` |
 | POST | `/monitor/sessions/start` | Start monitoring session | `work:timer:start` |
@@ -555,6 +556,34 @@ See §3.7 for payload examples.
 | GET | `/monitor/sessions` | Session list | `monitor:data:view_team` |
 | GET | `/monitor/transparency` | Personal log | self |
 | GET | `/monitor/policy` | Effective capture policy | — |
+
+**Capture leases and signed receipts (`IMP-AGT-01`, ADR-049):**
+
+`POST /monitor/devices/{id}/capture-leases` returns the device's ACTIVE lease (`id`, `tenant_id`,
+`user_id`, `device_id`, `seed`, `issued_at`, `expires_at`, `min_interval_seconds`,
+`max_interval_seconds`, `max_slots`, `status`). In the last hour before expiry it closes the old
+lease and issues a fresh one. Slot `i` is `min_interval_seconds +` the first 8 bytes (big-endian)
+of `SHA-256("neatsprint-capture-slot-v1" || seed_bytes || i_be_u64)` modulo
+`(max-min+1)` seconds after the previous slot; slots after `expires_at` do not exist.
+
+`POST /monitor/screenshots` accepts optional lease fields `lease_id`, `slot_index`,
+`client_capture_id` (UUIDv7), `ciphertext_sha256` (SHA-256 of the uploaded file bytes),
+`prev_hash` and `receipt_signature`. All six are required together. The receipt signs canonical
+sorted-key compact JSON over `captured_at` (UTC milliseconds `...Z`), `ciphertext_sha256`,
+`client_id`, `device_id`, `lease_id`, `prev_hash`, `slot_index`, `tenant_id`, `user_id` with the
+device Ed25519 key; `receipt_hash = SHA-256(canonical)` becomes the lease's next chain head.
+Screenshot payloads expose `verification_state` (`VERIFIED` or `LEGACY_UNVERIFIED`), `lease_id`,
+`slot_index` and `client_capture_id`. Omitting all lease fields keeps legacy uploads accepted with
+`LEGACY_UNVERIFIED`.
+
+Stable errors: `capture_lease_not_found` (404), `capture_slot_invalid` (422; unknown/mistimed/
+expired slot), `capture_receipt_invalid` (422; bad signature/content hash), `capture_receipt_duplicate`
+(409; same slot or capture id with different contents), `capture_receipt_out_of_order` (409;
+`prev_hash` does not match the lease chain head). An identical retry with the same
+`client_capture_id` returns the original capture. Expected slots are computed only inside active
+heartbeat-covered intervals; sleep/power-off/lock/untracked periods create no expectations. The
+`/monitor/policy` response adds `capture_min_interval_seconds`, `capture_max_interval_seconds`,
+`capture_lease_hours` and `verification_states`.
 
 **Deletion contract** (important):
 

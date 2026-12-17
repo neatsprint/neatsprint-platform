@@ -1,6 +1,6 @@
 # Desktop Agent Tamper-Evidence & Integrity Plan (ADR-049)
 
-> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; implementation starting with `IMP-AGT-01`
+> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01` shipped 2026-12-17, next `IMP-AGT-02`
 > **Author**: OpenCade (AI) - **Owner / approver**: Laksiri Fernando
 > **Related**: ADR-005 (KMS screenshot encryption), ADR-010 (device key binding), ADR-017
 > (monotonic time + server clamp), ADR-020 (desktop toolchain), ADR-049; `SECURITY.md` §2/§3/§9;
@@ -237,13 +237,29 @@ an ADR-049 amendment.
 
 | Task | Scope | Acceptance criteria (summary) | Depends |
 | :--- | :--- | :--- | :--- |
-| **IMP-AGT-01** | Capture leases, deterministic slots, receipt signing/chain, migrations, contracts, desktop lease/renewal + upload metadata, legacy compatibility | Tampered client skipping a slot produces a server gap when the lease closes; unknown/replayed/tampered slots rejected; offline captures inside a valid lease upload and verify after reconnect; legacy uploads flagged | ADR-049 approved |
+| **IMP-AGT-01 (Done 2026-12-17)** | Capture leases, deterministic slots, receipt signing/chain, migrations, contracts, desktop lease/renewal + upload metadata, legacy compatibility | Tampered client skipping a slot produces a server gap when the lease closes; unknown/replayed/tampered slots rejected; offline captures inside a valid lease upload and verify after reconnect; legacy uploads flagged | ADR-049 approved |
 | **IMP-AGT-02** | Deletion intents/tombstones, lease reconciliation worker, `capture_gap` records, anomaly metrics/alerts, employee transparency visibility | Local delete queues signed intent; server tombstone/audit written even if no blob; deleting before upload + dropping intent yields a visible gap; Prometheus alert for gap/deletion spikes | IMP-AGT-01 |
 | **IMP-AGT-03** | Worklog verification state/reasons, migration/backfill, API/reports/CSV, timesheet/profile/admin badges, unit/integration tests | Manual/legacy/offline-unleased entries show UNVERIFIED with reasons; server-backed timer entries show VERIFIED; totals unchanged; existing tests cover both paths | Contract + Worklog |
 | **IMP-AGT-04** | Tenant/platform `min_agent_version` policy, kernel policy checks on session/heartbeat/sync, admin device view (version/last seen/policy state/gaps), rollout flag | Below-floor agent is blocked with documented error, admin sees devices state, rollout can start in log-only then enforce; current agents remain compatible when off | IMP-AGT-01/03 |
 | **IMP-AGT-05** | Production Authenticode + Developer ID/notarisation pipeline, signed release manifest with SHA-256/SBOM, reproducible-build docs/CI check | Release artifacts verify with OS tools; updater rejects wrong/missing signatures; verification instructions reproduce hashes; owner-provided certs documented | Owner certificates |
 | **IMP-AGT-06** | `device.trust_level`, admin approval/MDM one-time enrollment token, tenant `require_managed_devices`, UI; reserved `ATTESTED` hook | Admin can mark/enroll a device as MANAGED and require it; non-managed sessions blocked when setting on; no vendor assumed; audit events written | IMP-AGT-04 + ADR for enrollment UX |
 | **IMP-AGT-07** | Trust-model docs/legal/customer/admin copy, `SECURITY.md` reconciliation, optional signed-manifest startup check + best-effort watchdog if D-9 approved, test plan `TC-AGT-*` | No "tamper-proof" claim remains; docs list real implemented controls and limitations; watchdog/check either implemented with tests or removed from claims; legal copy reviewed | All above / legal review |
+
+Implementation notes for `IMP-AGT-01` (monitoring `d337fa0`, desktop `22c25f1`, contracts `90796b9`):
+
+- Slot delay for index `i`: `min + first_u64_be(SHA256("neatsprint-capture-slot-v1" || seed || i_be_u64)) % (max - min + 1)`.
+- Receipt canonical JSON is sorted-key compact JSON over `{captured_at, ciphertext_sha256,
+  client_id, device_id, lease_id, prev_hash, slot_index, tenant_id, user_id}` with UTC
+  millisecond timestamps; `receipt_hash = SHA-256(canonical)` is the next `prev_hash`.
+- `POST /monitor/devices/{id}/capture-leases` returns the active lease or closes it in the last
+  hour and issues a new one. The desktop renews it on sign-in/session start and every sync tick.
+- Scheduled slots capture the primary selected monitor (one receipt per slot); manual captures
+  still cover every selected monitor and remain `LEGACY_UNVERIFIED`. Uploads without all receipt
+  fields remain accepted as legacy and are labelled `LEGACY_UNVERIFIED`.
+- Expected slots intersect the lease schedule with heartbeat-covered active intervals; paused,
+  sleeping, locked, idle or untracked time produces no expectations. The desktop advances its
+  slot cursor past paused/sleeping slots so they are never captured late. Gap rows and the
+  reconciliation worker ship in `IMP-AGT-02`.
 
 Suggested order: `01 -> 02 -> 03 -> 04 -> 06`, with `05` in parallel once certificates exist and
 `07` last (plus docs updates in each slice). Each task follows the normal DoD: service PR, tests,
