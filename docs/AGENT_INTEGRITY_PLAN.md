@@ -1,11 +1,11 @@
 # Desktop Agent Tamper-Evidence & Integrity Plan (ADR-049)
 
-> **Status**: Proposed for review (2026-12-17) - no code implemented
+> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; implementation starting with `IMP-AGT-01`
 > **Author**: OpenCade (AI) - **Owner / approver**: Laksiri Fernando
 > **Related**: ADR-005 (KMS screenshot encryption), ADR-010 (device key binding), ADR-017
 > (monotonic time + server clamp), ADR-020 (desktop toolchain), ADR-049; `SECURITY.md` §2/§3/§9;
 > `DEVELOPMENT_PLAN.md` §8.2; `DESKTOP_AGENT_SETUP.md`; `TEST_PLAN.md` §5.8
-> **Backlog**: `IMP-AGT-01` ... `IMP-AGT-07` (unchecked, awaiting approval)
+> **Backlog**: `IMP-AGT-01` ... `IMP-AGT-07` (approved 2026-12-17; ticked as each slice ships)
 
 ---
 
@@ -110,7 +110,7 @@ Gaps / risks in the current state:
 
 ---
 
-## 3. Decisions requested
+## 3. Decisions (approved 2026-12-17)
 
 | # | Question | Proposed default |
 | :--- | :--- | :--- |
@@ -125,7 +125,8 @@ Gaps / risks in the current state:
 | D-9 | Watchdog/integrity documentation | In `IMP-AGT-07`, either implement a lightweight signed resource manifest check + optional watchdog/heartbeat as defense-in-depth, or remove those claims from `SECURITY.md`. Proposed: implement the manifest/startup check plus a best-effort watchdog, and explicitly document that an admin can bypass both. |
 | D-10 | Vendor/cost scope | No new vendor or paid attestation service in Phase 1. Production code-signing certificates are the only expected owner cost; managed-device enrollment uses existing IAM/tenant features. Revisit hardware attestation vendor only if a customer requires it. |
 
-If any default is wrong, say `adjust D-x` before implementation.
+All proposed defaults above were accepted by Laksiri on 2026-12-17. Any later change is recorded as
+an ADR-049 amendment.
 
 ---
 
@@ -232,7 +233,7 @@ If any default is wrong, say `adjust D-x` before implementation.
 
 ---
 
-## 5. Backlog (proposed `IMP-AGT-*`, unchecked until approved)
+## 5. Backlog (approved `IMP-AGT-*`, ticked as each slice ships)
 
 | Task | Scope | Acceptance criteria (summary) | Depends |
 | :--- | :--- | :--- | :--- |
@@ -300,7 +301,7 @@ migration.
 
 ---
 
-## 8. Open questions for Laksiri (must be resolved before coding)
+## 8. Open questions for Laksiri (resolved 2026-12-17: all defaults accepted as recommended)
 
 1. **D-1 positioning**: approve "tamper-evident, server-authoritative" for docs, admin UI and
    customer/legal wording? Legal review of contracts/privacy notice is still required.

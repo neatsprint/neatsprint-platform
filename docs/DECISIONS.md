@@ -1305,7 +1305,7 @@ password signs out other devices by design.
 
 ## ADR-049 - Desktop monitoring is tamper-evident and server-authoritative, not tamper-proof
 
-**Status**: Proposed (2026-12-17) - awaiting Laksiri's review; see `docs/AGENT_INTEGRITY_PLAN.md`
+**Status**: Accepted (2026-12-17) - Laksiri approved the decision and all proposed defaults in `docs/AGENT_INTEGRITY_PLAN.md` 3/8
 **Deciders**: Laksiri (owner), OpenCade (author)
 
 **Context**: NeatSprint is open source and the desktop agent runs on endpoints the employee can

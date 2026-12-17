@@ -31,7 +31,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 11 | In progress (T01-T11) |
-| Agent integrity (IMP-AGT) | 7 | 0 | Proposed 2026-12-17 - awaiting Laksiri review (`docs/AGENT_INTEGRITY_PLAN.md`, ADR-049) |
+| Agent integrity (IMP-AGT) | 7 | 0 | Approved 2026-12-17 - starting `IMP-AGT-01` (`docs/AGENT_INTEGRITY_PLAN.md`, ADR-049) |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -891,7 +891,7 @@ severity before starting Phase 2:
 
 - [x] **IMP-T22 (S1 TOTP MFA for admin roles - FR-IAM-10 / IMP-SCP-04)**: Account-level TOTP second factor for `OWNER`/`ADMIN` (opt-in for Manager/Lead) ahead of public cloud sign-ups. Scope proposal: `docs/MFA_PLAN.md` (decision table M-1..M-8, data model `user_mfa`, `/iam/me/mfa/*` + `/auth/login/mfa`, web login step 2 and `/me/security`, audit and rollout). *AC*: enrolled admins must present a valid TOTP or recovery code before tokens are issued; wrong/replayed codes are rejected and audited; recovery codes are single-use and hashed; an admin can reset another admin's MFA with an audit entry; Google sign-in and device-link approval honour the account-level factor; password-only non-admin users are unaffected. **Done**: IAM `024036d` (PR #23: `user_mfa` + RLS migration `iammfa0001`, AES-GCM secrets, Argon2 recovery codes, step replay guard, audited reset, 30 unit tests), gateway `bf54141` (`/auth/login/mfa` public), web `b8f8903` (MFA login step, `/me/security`, admin reset). Verified live: 21 API assertions (enrol, challenge, replay rejection, recovery single-use, regeneration, disable, re-enrol, admin reset) plus the browser login step and security page. Enforcement defaults to `grace`.
 
-### 8.2 Agent Integrity & Tamper-Evidence Backlog (Proposed 2026-12-17 - awaiting Laksiri review)
+### 8.2 Agent Integrity & Tamper-Evidence Backlog (Approved 2026-12-17)
 
 Full design and decisions D-1..D-10: `docs/AGENT_INTEGRITY_PLAN.md`; ADR-049. **Do not start until
 the owner answers §8 of the plan.** These tasks make tampering visible and keep the server
