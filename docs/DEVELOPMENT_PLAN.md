@@ -31,6 +31,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 11 | In progress (T01-T11) |
+| Agent integrity (IMP-AGT) | 7 | 0 | Proposed 2026-12-17 - awaiting Laksiri review (`docs/AGENT_INTEGRITY_PLAN.md`, ADR-049) |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -890,9 +891,77 @@ severity before starting Phase 2:
 
 - [x] **IMP-T22 (S1 TOTP MFA for admin roles - FR-IAM-10 / IMP-SCP-04)**: Account-level TOTP second factor for `OWNER`/`ADMIN` (opt-in for Manager/Lead) ahead of public cloud sign-ups. Scope proposal: `docs/MFA_PLAN.md` (decision table M-1..M-8, data model `user_mfa`, `/iam/me/mfa/*` + `/auth/login/mfa`, web login step 2 and `/me/security`, audit and rollout). *AC*: enrolled admins must present a valid TOTP or recovery code before tokens are issued; wrong/replayed codes are rejected and audited; recovery codes are single-use and hashed; an admin can reset another admin's MFA with an audit entry; Google sign-in and device-link approval honour the account-level factor; password-only non-admin users are unaffected. **Done**: IAM `024036d` (PR #23: `user_mfa` + RLS migration `iammfa0001`, AES-GCM secrets, Argon2 recovery codes, step replay guard, audited reset, 30 unit tests), gateway `bf54141` (`/auth/login/mfa` public), web `b8f8903` (MFA login step, `/me/security`, admin reset). Verified live: 21 API assertions (enrol, challenge, replay rejection, recovery single-use, regeneration, disable, re-enrol, admin reset) plus the browser login step and security page. Enforcement defaults to `grace`.
 
+### 8.2 Agent Integrity & Tamper-Evidence Backlog (Proposed 2026-12-17 - awaiting Laksiri review)
+
+Full design and decisions D-1..D-10: `docs/AGENT_INTEGRITY_PLAN.md`; ADR-049. **Do not start until
+the owner answers §8 of the plan.** These tasks make tampering visible and keep the server
+authoritative; they do not claim an admin-controlled endpoint can be made unmodifiable.
+
+- [ ] **IMP-AGT-01 (Capture leases, deterministic slots and signed receipts)**: Monitoring issues
+  server-recorded capture leases (device/user, random seed, window, tenant min/max interval, max
+  slots); the desktop renews leases online and uploads each capture with `lease_id`, `slot_index`,
+  `client_capture_id`, `captured_at`, `ciphertext_sha256`, `prev_hash` and a device-key signature.
+  Monitoring rejects unknown/expired/duplicate/replayed slots and verifies the receipt chain per
+  device/lease; legacy uploads remain accepted during transition and are flagged `LEGACY_UNVERIFIED`.
+  *AC*: a modified/stopped client that skips a slot produces a server-recorded expected slot with
+  no receipt; offline captures inside a valid lease upload and verify after reconnect; unknown,
+  duplicate, wrong-device and bad-signature receipts are rejected with stable codes; contracts and
+  migrations cover the new fields; tests include offline lease renewal and legacy compatibility.
+- [ ] **IMP-AGT-02 (Deletion intents, tombstones and gap reconciliation)**: Owner deletion inside the
+  privacy window becomes a signed `DELETE_CAPTURE` intent for a slot; Monitoring writes the
+  tombstone/audit immediately even when no blob was uploaded, destroys the blob/embeddings if
+  present, and queues the intent offline from the desktop. A reconciliation worker scans closed or
+  expired leases, computes expected slots from timer-active intervals and leases, and records
+  `capture_gap` rows for slots with neither receipt nor deletion intent. Add Prometheus metrics and
+  alerts for gap/deletion spikes and make the employee's own gaps/deletions visible in the
+  transparency view. *AC*: local delete before upload with intent delivered leaves a tombstone and
+  audit; dropping the intent produces a visible gap; gap/deletion metrics and alerts fire; privacy
+  window and tombstone rules (ADR-005) are unchanged.
+- [ ] **IMP-AGT-03 (Time verification states)**: Worklog stores `verification_state` (`VERIFIED` /
+  `UNVERIFIED`) and reason codes (`MANUAL`, `LEGACY`, `OFFLINE_NO_LEASE`, `CLOCK_SKEW`,
+  `AGENT_POLICY`, ...). `VERIFIED` requires a server work session with valid heartbeats,
+  monotonic/clamp checks within policy and skew within threshold; manual/legacy/unleased-offline
+  entries are `UNVERIFIED`. Migrate existing rows to `UNVERIFIED (LEGACY)`. Expose the state and
+  reasons in API responses, timesheet, reports and CSV without changing tracked/effective totals;
+  keep capture gaps separate from time verification. *AC*: the TC-AGT-006 matrix passes (server
+  timer -> VERIFIED, manual -> MANUAL, legacy -> LEGACY, offline-no-lease -> OFFLINE_NO_LEASE,
+  excessive skew -> CLOCK_SKEW); totals are unchanged; existing tests and exports cover both
+  states.
+- [ ] **IMP-AGT-04 (Agent policy and admin device visibility)**: Add nullable tenant
+  `min_agent_version` (off by default) and a deployment floor; session start, heartbeat and sync
+  evaluate policy and return a documented upgrade-required error for blocked agents. Support a
+  log-only rollout before enforcement. Add an admin device view showing version, last heartbeat,
+  policy state, trust level and recent gaps/deletions; current agents stay compatible while policy
+  is off. *AC*: below-floor agent is blocked when enforcement is on, only recorded when log-only;
+  admin sees version/last seen/policy status; audit entries written for policy decisions.
+- [ ] **IMP-AGT-05 (Production release integrity)**: Add production Authenticode signing for Windows
+  and Developer ID + notarisation for macOS to the release pipeline (owner-provided certificates),
+  publish a signed release manifest with SHA-256 and SBOM, document and CI-check reproducible-build
+  hash instructions. *AC*: released installers/executables verify with OS tools; signed updater
+  rejects missing/wrong signatures; release verification docs reproduce the hashes; no secrets in
+  the agent or repository.
+- [ ] **IMP-AGT-06 (Managed-device trust tier)**: Add `device.trust_level` (`STANDARD` default /
+  `MANAGED`) with an admin approval or one-time MDM enrollment-token flow, tenant
+  `require_managed_devices` (off by default) and audit events for approval/revocation. Reserve an
+  `ATTESTED` hook/interface for a future ADR; no hardware-attestation vendor is assumed. *AC*:
+  admin can enroll/approve a device as MANAGED and require managed devices; a required-managed
+  tenant rejects non-managed sessions; approved device works; workflow and errors are covered by
+  tests and docs.
+- [ ] **IMP-AGT-07 (Trust-model docs, legal copy and integrity-check reconciliation)**: Update
+  `SECURITY.md` threat model and §9 to match reality, customer/admin/contract wording and employee
+  transparency copy to "tamper-evident" (legal review required), and `TEST_PLAN.md` with
+  `TC-AGT-001..010`. If D-9 is approved, implement a signed resource manifest startup check plus a
+  best-effort watchdog and tests; otherwise remove the watchdog/startup-integrity claim. *AC*: no
+  tamper-proof claim remains; documented controls match implemented code; transparency log shows
+  the employee's own gaps/deletions; legal wording reviewed; tests cover the manifest check if
+  implemented.
+
+Suggested order: `01 -> 02 -> 03 -> 04 -> 06`, with `05` in parallel once certificates exist and
+`07` last. Phase 1 (`IMP-AGT-01..03`) does not depend on the blocked store/Google OAuth items.
+
 ---
 
-## 9. Phase 2 — Collaboration (deferred)
+## 9. Phase 2 - Collaboration (deferred)
 
 Kept here so the design does not accidentally preclude it.
 

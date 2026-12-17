@@ -23,6 +23,7 @@
   nine logical databases; optional S3 copies, systemd timers or a Kubernetes CronJob, Prometheus
   alerts, and a weekly restore drill. `IMP-BKP-03` (PITR) remains.
 - The timesheet Log time drawer defaults a new entry's Date to the current local date rather than the viewed week's start (editing keeps the entry date).
+- Desktop agent integrity plan is **proposed** (2026-12-17): `docs/AGENT_INTEGRITY_PLAN.md` + ADR-049 + unchecked `IMP-AGT-01..07` in `DEVELOPMENT_PLAN.md` section 8.2. Trust model: tamper-evident, server-authoritative (capture leases/receipts, deletion intents/gaps, VERIFIED/UNVERIFIED time, min agent version, managed-device tier, production signing). Awaiting Laksiri review of plan section 8; no code yet.
 - Desktop agent: hide-to-tray now syncs WebView2 `IsVisible` and on Windows minimizes off the taskbar (shared `hide_to_tray` Rust path) so restoring from the tray after idle does not paint blank.
 - Users can edit their first/last name on `/me` (`PATCH /auth/me`, canonical `full_name`) and change
   their password on `/me/security` (`POST /auth/me/password`, other sessions revoked; ADR-048).

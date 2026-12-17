@@ -1303,6 +1303,78 @@ claims, chat, notifications, AI indexing, reports, invitations and admin lists) 
 representable separately from the family name (documented in the profile UI), and changing a
 password signs out other devices by design.
 
+## ADR-049 - Desktop monitoring is tamper-evident and server-authoritative, not tamper-proof
+
+**Status**: Proposed (2026-12-17) - awaiting Laksiri's review; see `docs/AGENT_INTEGRITY_PLAN.md`
+**Deciders**: Laksiri (owner), OpenCade (author)
+
+**Context**: NeatSprint is open source and the desktop agent runs on endpoints the employee can
+usually control. An administrator can patch/rebuild the agent, skip captures, delete a local
+pending capture before upload, block updates, or submit fabricated time. The current controls
+(Ed25519 device proof, SQLCipher, AES-GCM local captures, KMS envelope, signed updater, monotonic
+time/server clamp, privacy-window tombstones) protect records once they reach the server, but they
+do not let the server prove that an expected capture was skipped or deleted locally before upload.
+`SECURITY.md` currently also claims a watchdog/startup integrity check that is not present in the
+desktop source. No client-side mechanism can make an admin-controlled endpoint unmodifiable.
+
+**Decision**: Adopt a **tamper-evident, server-authoritative** trust model and deliver it in
+`IMP-AGT-01..07` (design in `docs/AGENT_INTEGRITY_PLAN.md`):
+
+1. **Positioning**: product, contracts, admin UI and legal copy describe the agent as
+   tamper-evident on employee-administered devices; never claim tamper-proof there. Customers who
+   need non-bypassable monitoring use employer-managed devices or a controlled VDI environment.
+2. **Capture expectations**: Monitoring issues server-recorded capture leases (device/user, random
+   seed, window, tenant min/max interval, max slots). Slot times derive from the seed, so the
+   server can compute expected slots for timer-active intervals. Default lease validity is 24 h,
+   renewable online. Expected slots without a capture or deletion intent become `CAPTURE_GAP`
+   records when reconciliation closes/expires the lease. Legacy uploads stay accepted during
+   transition and are marked `LEGACY_UNVERIFIED`.
+3. **Deletion**: Owner deletion inside the privacy window stays allowed, but it is a signed
+   `DELETE_CAPTURE` intent to Monitoring. The server writes the tombstone/audit immediately (even
+   if the blob never uploaded) and destroys content if present; only dropping the intent leaves a
+   gap. Local file deletion queues the same intent. Gaps/deletion metadata are visible to the
+   employee's transparency log and tenant admins.
+4. **Receipts**: Each capture/deletion receipt is signed by the device key over canonical fields
+   `{tenant, device, user, lease_id, slot_index, client_id, captured_at, ciphertext_sha256,
+   prev_hash}`. Monitoring enforces one owner per slot, verifies the hash chain per device/lease,
+   and rejects unknown, expired, duplicate, replayed or bad-signature receipts.
+5. **Time verification**: Worklog tags entries/sessions `VERIFIED` or `UNVERIFIED` with reason codes
+   (`MANUAL`, `LEGACY`, `OFFLINE_NO_LEASE`, `CLOCK_SKEW`, `AGENT_POLICY`, ...). `VERIFIED` requires a
+   server work session with heartbeat/monotonic/clamp checks within policy; manual, legacy and
+   unleased offline time are `UNVERIFIED`. Existing rows backfill as `UNVERIFIED (LEGACY)`. Totals
+   are unchanged; API, timesheet, reports and CSV expose the state. Capture gaps and time
+   verification remain separate signals.
+6. **Agent policy**: Add tenant `min_agent_version` (nullable, off by default) plus a deployment
+   floor. Session start, heartbeat and sync evaluate policy and return a documented
+   upgrade-required error for blocked agents. Version/build reports are advisory, not integrity
+   proof; signed releases and managed enrollment complement them.
+7. **Managed-device tier**: Add `device.trust_level` (`STANDARD` default / `MANAGED`), an admin
+   approval or one-time MDM enrollment-token flow, and optional tenant `require_managed_devices`.
+   `MANAGED` is administrative trust, not hardware attestation. Reserve an `ATTESTED` hook for a
+   separate future ADR; no attestation vendor is selected.
+8. **Release integrity**: Require production Authenticode and Apple Developer ID/notarisation,
+   signed release manifests with SHA-256/SBOM, reproducible-build verification and CI provenance.
+   Certificates are owner-supplied; no secrets ship in the agent.
+9. **Documentation reconciliation**: In `IMP-AGT-07`, either implement a signed resource manifest
+   startup check plus a best-effort watchdog or remove the claim from `SECURITY.md`; do not leave
+   unimplemented tamper-detection claims. Add `TC-AGT-001..010` to `TEST_PLAN.md` as slices land.
+10. **Scope/cost**: No new vendor or paid attestation service in the first delivery. Only
+    production code-signing certificates are an expected owner cost. Out of scope: kernel
+    anti-tamper/DRM, content spoofing over VDI/remote desktop, and automatic payroll rejection of
+    unverified time.
+
+**Consequences**: A modified agent can still choose not to report or upload, but skipping expected
+captures, deleting pending captures silently, replaying slots and presenting unleased/forged time
+give the server evidence and an unverified/gap record instead of being trusted. It requires new
+Monitoring/Worklog/desktop/contracts/web work, a migration/backlog and a rollout flag with legacy
+compatibility, plus legal review of the "tamper-evident" wording. The product stops overstating
+what BYOD endpoints can guarantee and offers a clearer enterprise path (managed devices or VDI).
+
+**Open questions for the owner**: the defaults in `docs/AGENT_INTEGRITY_PLAN.md` §8 (positioning,
+24 h lease, deletion tombstone semantics, label-only time states, min-version rollout,
+managed-tier approval, certificate ownership, watchdog decision, and scheduling versus blocked P2
+items).
+
 - [ ] **IMP-ADR-01 (Update ADR-014 for Next.js 16 & npm)**: Record an amendment to ADR-014 noting
   the M5 upgrade from Next.js 15 to **Next.js 16.4.6** (Vitest 5 / Vite 7) to clear high/critical
   dependency advisories, the use of `npm` (`package-lock.json`), and the removal of route-level

@@ -34,7 +34,7 @@ Method: data-flow review per component; threats ranked by impact × likelihood.
 | T-01 | Spoofing | Stolen access token replayed from another machine | Account takeover | Short TTL, device-bound refresh, `X-Device-ID` match, revocation | TC-IAM-012, TC-DSK-017 |
 | T-02 | Spoofing | Forged `X-User-ID`/`X-Tenant-ID` headers | Tenant impersonation | Gateway strips inbound headers; services validate JWT via JWKS | TC-IAM-014, TC-SEC-005 |
 | T-03 | Tampering | Client alters time entries / durations | Billing fraud | Monotonic client clock, server clamp, anomaly flags, audit | TC-WRK-004, TC-WRK-008 |
-| T-04 | Tampering | Modified desktop binary disables monitoring | False records | Code signing, update signature, heartbeat, process watchdog | TC-DSK-013 |
+| T-04 | Tampering | Modified desktop binary disables monitoring or deletes local captures | False records / missing evidence | Signed updates, server-issued capture leases + signed receipts and gap detection, audited deletion intents, time verification states (ADR-049, planned); production code signing and watchdog/check remain owner/backlog items | TC-DSK-013, TC-AGT-001..008 (planned) |
 | T-05 | Repudiation | User denies deleting/viewing a screenshot | Dispute | Append-only audit, deletion audit, view audit | TC-MON-007, TC-MON-015 |
 | T-06 | Information disclosure | Cross-tenant IDOR on any resource | Catastrophic leak | Tenant filter helper, 404 for foreign ids, isolation suite | TC-SEC-004..009 |
 | T-07 | Information disclosure | Deleted screenshot still retrievable from storage/backup | Privacy breach | Blob delete + tombstone, blobs excluded from backups, embeddings purged | TC-MON-003..005 |
@@ -53,7 +53,10 @@ Method: data-flow review per component; threats ranked by impact × likelihood.
 Residual risks accepted for MVP:
 
 - A determined user with admin rights on their own machine can tamper with the agent; heartbeat
-  and audit detect it, prevention is out of scope.
+  and audit detect it, prevention is out of scope. ADR-049 (proposed) formalises this as a
+  **tamper-evident, server-authoritative** model (server-issued capture leases, gap detection,
+  audited deletion intents, unverified time labels) and offers a managed-device tier / VDI guidance
+  instead of claiming unmanaged endpoints can be made unmodifiable.
 - Single-region deployment has a regional outage risk.
 - No third-party penetration test before v1.0 (scheduled post-MVP).
 
@@ -636,16 +639,23 @@ JWT signing keys rotate every 90 days with overlapping JWKS; secrets every 180 d
 
 | Control | Implementation |
 | :--- | :--- |
-| Code signing | Authenticode (Windows), Developer ID + notarisation (macOS), Ed25519 updates |
+| Code signing | Authenticode (Windows), Developer ID + notarisation (macOS) are required for official releases; dev signing exists in the desktop repo and production certificates are owner-supplied (`IMP-AGT-05`). Ed25519 signed updates are implemented |
 | Update integrity | Signature verified before install; monotonic version prevents downgrade |
 | Local encryption | SQLCipher; key wrapped in OS keychain; never written to disk unwrapped |
-| Tamper detection | Watchdog process, heartbeat, startup integrity check of critical resources |
-| Secure time | Monotonic clock for durations; server clamp on sync |
-| Remote controls | Suspend, revoke, wipe — delivered as signed commands, acknowledged |
+| Tamper detection | Device proofs, audit, session heartbeat and clock-skew checks are implemented. **Planned (ADR-049 / `IMP-AGT-01..03`)**: server-issued capture leases, signed capture/deletion receipts, expectation gaps and `VERIFIED`/`UNVERIFIED` time states. A watchdog/startup integrity check is **not implemented today** and is tracked in `IMP-AGT-07` (implement or remove the claim) |
+| Secure time | Monotonic clock for durations; server clamp on sync; per-entry verification state is planned in `IMP-AGT-03` |
+| Remote controls | Suspend, revoke, wipe - delivered as signed commands, acknowledged |
 | Least privilege | No admin rights required to run; no kernel drivers in MVP |
 | Diagnostics | Local log readable by the user; no screen content in logs |
 | Uninstall | Removes local DB and temp captures; documented residual files |
 | Crash reports | Opt-in, PII-scrubbed, no screenshots attached |
+
+> **Trust model (ADR-049, proposed 2026-12-17)**: on employee-administered devices the agent is
+> **tamper-evident, not tamper-proof**. An administrator can patch or block any local client;
+> NeatSprint instead makes skipped captures, silent deletions and unleased/forged time visible on
+> the server and marks unverified records. Customers requiring non-bypassable monitoring should use
+> employer-managed devices or a controlled VDI environment. Full design:
+> `docs/AGENT_INTEGRITY_PLAN.md`.
 
 ---
 

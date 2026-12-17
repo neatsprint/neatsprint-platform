@@ -144,6 +144,14 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-17 - **Proposed desktop agent tamper-evidence design (ADR-049)**: `docs/AGENT_INTEGRITY_PLAN.md`
+  sets out the threat model, decisions D-1..D-10, target architecture and `IMP-AGT-01..07` backlog
+  for a tamper-evident, server-authoritative agent (server-issued capture leases and signed
+  receipts, audited deletion intents and gap detection, `VERIFIED`/`UNVERIFIED` time states,
+  agent version policy, managed-device tier and production release integrity). No code is
+  implemented yet; awaiting Laksiri's review of §8. `DEVELOPMENT_PLAN.md` §8.2 lists the
+  unchecked tasks and `SECURITY.md` now states the real trust model and flags the unimplemented
+  watchdog/startup-integrity claim for `IMP-AGT-07`.
 - 2026-12-09 - **Unreleased**: mobile Google sign-in scheduled as `P2-T24` (ADR-038), after
   `P2-T13` release signing and before `P2-T20` store submission. No code change: the task reuses the
   existing `POST /auth/social/google`, and its blocking dependency is owner-provisioned Google Cloud
