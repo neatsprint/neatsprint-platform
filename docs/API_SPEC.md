@@ -541,6 +541,8 @@ See §3.7 for payload examples.
 | POST | `/monitor/devices/{id}/wipe` | Remote wipe | `monitor:device:manage` |
 | POST | `/monitor/devices/{id}/suspend` | Suspend a device | `monitor:device:manage` |
 | POST | `/monitor/devices/{id}/capture-leases` | Issue or renew the device's capture lease | `work:timer:start` (self) |
+| POST | `/monitor/capture-deletions` | Signed deletion intent/tombstone for a lease slot | `work:timer:start` (device-bound owner) |
+| GET | `/monitor/capture-gaps` | Manager list of reconciled capture gaps | `monitor:data:view_team` |
 | GET | `/monitor/devices/{id}/commands` | Pending device commands | self or `monitor:device:manage` |
 | POST | `/monitor/devices/{id}/commands/{commandId}/ack` | Acknowledge command | self or `monitor:device:manage` |
 | POST | `/monitor/sessions/start` | Start monitoring session | `work:timer:start` |
@@ -584,6 +586,27 @@ expired slot), `capture_receipt_invalid` (422; bad signature/content hash), `cap
 heartbeat-covered intervals; sleep/power-off/lock/untracked periods create no expectations. The
 `/monitor/policy` response adds `capture_min_interval_seconds`, `capture_max_interval_seconds`,
 `capture_lease_hours` and `verification_states`.
+
+**Deletion intents and gaps (`IMP-AGT-02`, ADR-049):**
+
+`POST /monitor/capture-deletions` takes `{lease_id, slot_index, client_id, slot_time, signature}`.
+The device signs canonical sorted-key compact JSON for `DELETE_CAPTURE`:
+`{action:"DELETE_CAPTURE", client_id, device_id, lease_id, slot_index, slot_time, tenant_id, user_id}`
+(`slot_time` equals the scheduled slot in UTC milliseconds). The server requires a device-bound
+session for the lease's active device and records a tombstone in `capture_deletions` even when
+the slot was never uploaded; if an uploaded screenshot exists it must still be inside the privacy
+window and its blob/embeddings are destroyed with a `DeletionAudit` row. Repeating a slot returns
+the existing tombstone (200); errors are `capture_lease_not_found` (404), `capture_slot_invalid`
+or `capture_deletion_invalid` (422), `window_closed`, `device_required` or `permission_denied`
+(403). Web `DELETE /monitor/screenshots/{id}` on a leased capture also writes a `WEB` tombstone
+and clears any gap for that slot.
+
+The reconciliation worker processes closed/expired leases, computes expected slots only from
+heartbeat-covered awake intervals, ignores slots with a receipt or deletion intent, and inserts
+`capture_gaps` (`reason=MISSING_CAPTURE`) idempotently. Counters:
+`neatsprint_capture_gaps_total{reason}` and `neatsprint_capture_deletions_total{source}`.
+`GET /monitor/transparency` adds `capture_gaps` and `capture_deletions` arrays (metadata only);
+`GET /monitor/capture-gaps?user_id=&from=&to=` lists gaps for permitted managers.
 
 **Deletion contract** (important):
 

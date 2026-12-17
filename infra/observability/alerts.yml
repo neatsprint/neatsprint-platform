@@ -64,3 +64,19 @@ groups:
         annotations:
           summary: "No successful tenant backup in 26 hours"
           runbook_url: "https://github.com/neatsprint/neatsprint-platform/blob/main/docs/RUNBOOKS.md#nightly-tenant-backups"
+
+      - alert: CaptureGapSpike
+        expr: increase(neatsprint_capture_gaps_total[1h]) > 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 10 expected capture slots were recorded as gaps in the last hour"
+
+      - alert: CaptureDeletionSpike
+        expr: increase(neatsprint_capture_deletions_total[1h]) > 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 10 capture deletion intents were recorded in the last hour"

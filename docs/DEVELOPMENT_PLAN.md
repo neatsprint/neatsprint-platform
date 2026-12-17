@@ -31,7 +31,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 11 | In progress (T01-T11) |
-| Agent integrity (IMP-AGT) | 7 | 1 | In progress - IMP-AGT-01 done 2026-12-17 (`d337fa0`, `22c25f1`, `90796b9`); next IMP-AGT-02 |
+| Agent integrity (IMP-AGT) | 7 | 2 | In progress - IMP-AGT-01..02 done 2026-12-17 (`452ee85`, `0224304`, `373f66e`, `ea77042`); next IMP-AGT-03 |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -915,7 +915,7 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   lease policy. Live check on `acme-labs`: lease -> signed capture upload returned `VERIFIED`, identical
   retry returned 200, second capture for the same slot returned 409 `capture_receipt_duplicate`;
   the test capture was deleted and the device revoked. Gap reconciliation follows in `IMP-AGT-02`.
-- [ ] **IMP-AGT-02 (Deletion intents, tombstones and gap reconciliation)**: Owner deletion inside the
+- [x] **IMP-AGT-02 (Deletion intents, tombstones and gap reconciliation)**: Owner deletion inside the
   privacy window becomes a signed `DELETE_CAPTURE` intent for a slot; Monitoring writes the
   tombstone/audit immediately even when no blob was uploaded, destroys the blob/embeddings if
   present, and queues the intent offline from the desktop. A reconciliation worker scans closed or
@@ -925,6 +925,12 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   transparency view. *AC*: local delete before upload with intent delivered leaves a tombstone and
   audit; dropping the intent produces a visible gap; gap/deletion metrics and alerts fire; privacy
   window and tombstone rules (ADR-005) are unchanged.
+  Done 2026-12-17: monitoring `452ee85`, desktop `0224304`, contracts `373f66e`, web `ea77042`.
+  Tombstones for pre-upload deletion, signed offline desktop intents, reconciliation gaps,
+  Prometheus counters/alerts and transparency/manager visibility shipped. Live check on
+  `acme-labs`: pre-upload deletion intent created a tombstone (retry 200), a heartbeat-covered
+  slot with no receipt/intent became `MISSING_CAPTURE` for slot 0, and the tombstoned slot 1 was
+  not reported as a gap.
 - [ ] **IMP-AGT-03 (Time verification states)**: Worklog stores `verification_state` (`VERIFIED` /
   `UNVERIFIED`) and reason codes (`MANUAL`, `LEGACY`, `OFFLINE_NO_LEASE`, `CLOCK_SKEW`,
   `AGENT_POLICY`, ...). `VERIFIED` requires a server work session with valid heartbeats,

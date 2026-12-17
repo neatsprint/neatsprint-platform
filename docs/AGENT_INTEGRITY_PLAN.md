@@ -1,6 +1,6 @@
 # Desktop Agent Tamper-Evidence & Integrity Plan (ADR-049)
 
-> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01` shipped 2026-12-17, next `IMP-AGT-02`
+> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01..02` shipped 2026-12-17, next `IMP-AGT-03`
 > **Author**: OpenCade (AI) - **Owner / approver**: Laksiri Fernando
 > **Related**: ADR-005 (KMS screenshot encryption), ADR-010 (device key binding), ADR-017
 > (monotonic time + server clamp), ADR-020 (desktop toolchain), ADR-049; `SECURITY.md` §2/§3/§9;
@@ -238,7 +238,7 @@ an ADR-049 amendment.
 | Task | Scope | Acceptance criteria (summary) | Depends |
 | :--- | :--- | :--- | :--- |
 | **IMP-AGT-01 (Done 2026-12-17)** | Capture leases, deterministic slots, receipt signing/chain, migrations, contracts, desktop lease/renewal + upload metadata, legacy compatibility | Tampered client skipping a slot produces a server gap when the lease closes; unknown/replayed/tampered slots rejected; offline captures inside a valid lease upload and verify after reconnect; legacy uploads flagged | ADR-049 approved |
-| **IMP-AGT-02** | Deletion intents/tombstones, lease reconciliation worker, `capture_gap` records, anomaly metrics/alerts, employee transparency visibility | Local delete queues signed intent; server tombstone/audit written even if no blob; deleting before upload + dropping intent yields a visible gap; Prometheus alert for gap/deletion spikes | IMP-AGT-01 |
+| **IMP-AGT-02 (Done 2026-12-17)** | Deletion intents/tombstones, lease reconciliation worker, `capture_gap` records, anomaly metrics/alerts, employee transparency visibility | Local delete queues signed intent; server tombstone/audit written even if no blob; deleting before upload + dropping intent yields a visible gap; Prometheus alert for gap/deletion spikes | IMP-AGT-01 |
 | **IMP-AGT-03** | Worklog verification state/reasons, migration/backfill, API/reports/CSV, timesheet/profile/admin badges, unit/integration tests | Manual/legacy/offline-unleased entries show UNVERIFIED with reasons; server-backed timer entries show VERIFIED; totals unchanged; existing tests cover both paths | Contract + Worklog |
 | **IMP-AGT-04** | Tenant/platform `min_agent_version` policy, kernel policy checks on session/heartbeat/sync, admin device view (version/last seen/policy state/gaps), rollout flag | Below-floor agent is blocked with documented error, admin sees devices state, rollout can start in log-only then enforce; current agents remain compatible when off | IMP-AGT-01/03 |
 | **IMP-AGT-05** | Production Authenticode + Developer ID/notarisation pipeline, signed release manifest with SHA-256/SBOM, reproducible-build docs/CI check | Release artifacts verify with OS tools; updater rejects wrong/missing signatures; verification instructions reproduce hashes; owner-provided certs documented | Owner certificates |
@@ -260,6 +260,26 @@ Implementation notes for `IMP-AGT-01` (monitoring `d337fa0`, desktop `22c25f1`, 
   sleeping, locked, idle or untracked time produces no expectations. The desktop advances its
   slot cursor past paused/sleeping slots so they are never captured late. Gap rows and the
   reconciliation worker ship in `IMP-AGT-02`.
+
+Implementation notes for `IMP-AGT-02` (monitoring `452ee85`, desktop `0224304`, contracts `373f66e`, web `ea77042`):
+
+- `POST /monitor/capture-deletions` accepts a device-signed `DELETE_CAPTURE` intent over sorted-key
+  compact JSON `{action, client_id, device_id, lease_id, slot_index, slot_time, tenant_id, user_id}`
+  with UTC millisecond `slot_time` matching the deterministic lease slot. The server writes a
+  snapshot of the expected slot into `capture_deletions` and destroys an uploaded blob/audit when
+  present inside the privacy window; repeats return the existing tombstone.
+- Web `DELETE /monitor/screenshots/{id}` for a leased capture also writes a `WEB` tombstone and
+  clears any gap for that slot. The desktop queue `pending_capture_deletions` (SQLCipher v6)
+  stores signed intents offline; `review::delete` queues one before removing a leased local frame.
+- The reconciliation worker processes closed/expired leases, intersects the schedule with
+  heartbeat-covered awake intervals, skips slots with a receipt or deletion intent, inserts
+  `capture_gaps` with `reason=MISSING_CAPTURE` (on-conflict idempotent), emits
+  `capture.gaps_recorded` and increments `neatsprint_capture_gaps_total`; accepted intents
+  increment `neatsprint_capture_deletions_total`. Alerts `CaptureGapSpike` and
+  `CaptureDeletionSpike` fire above 10/hour.
+- `GET /monitor/capture-gaps` exposes tenant/team-scoped gaps to managers, and
+  `GET /monitor/transparency` adds `capture_gaps` and `capture_deletions`; the web
+  transparency page renders both.
 
 Suggested order: `01 -> 02 -> 03 -> 04 -> 06`, with `05` in parallel once certificates exist and
 `07` last (plus docs updates in each slice). Each task follows the normal DoD: service PR, tests,
