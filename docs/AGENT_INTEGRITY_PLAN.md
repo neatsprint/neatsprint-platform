@@ -115,7 +115,7 @@ Gaps / risks in the current state:
 | # | Question | Proposed default |
 | :--- | :--- | :--- |
 | D-1 | Positioning | Adopt **tamper-evident, server-authoritative** as the documented guarantee; never claim tamper-proof on employee-controlled machines. Put the trust statement in docs, contracts and admin UI; legal review tracks the wording. |
-| D-2 | Capture expectation model | Monitoring issues short-lived **capture leases** to an authenticated device (`lease_id`, random seed, window, min/max interval from the tenant capture policy, max slots). Slot times are derived deterministically from the seed (`slot_index` -> time), so the server can compute expected slots for timer-active intervals and the agent cannot silently choose a long interval. Default offline lease validity **24 h**, renewable online via heartbeat; a session beyond lease expiry is marked unverified/expected-gap rather than trusted. Confirm the default. |
+| D-2 | Capture expectation model | Monitoring issues short-lived **capture leases** to an authenticated device (`lease_id`, random seed, window, min/max interval from the tenant capture policy, max slots). Slot times are derived deterministically from the seed (`slot_index` -> time), so the server can compute expected slots for timer-active intervals and the agent cannot silently choose a long interval. Default offline lease validity **24 h**, renewable online via heartbeat. **Expected slots exist only during awake, actively tracked intervals** (timer running, not paused, not idle-skipped, covered by a live heartbeat or a valid offline lease); power-off, sleep, hibernation, lock, paused and untracked periods produce **no expected slots and are ignored, not treated as untrusted**. Claimed active time without lease/heartbeat coverage is `UNVERIFIED` rather than trusted. Confirm the 24 h default and this sleep/off rule. |
 | D-3 | Deletion semantics | Keep the privacy promise: an owner can delete a pending screenshot inside the window. Deletion is a **server action** (signed intent `DELETE_CAPTURE` for a slot). The server writes a tombstone/audit immediately, even if the blob was never uploaded. Local deletion queues the same signed intent offline. Missing expected slot + no deletion intent = `CAPTURE_GAP`. |
 | D-4 | Receipt chain | Each capture receipt signs `{tenant, device, user, lease_id, slot_index, client_id, captured_at, ciphertext_sha256, prev_hash}` with the device key. Server enforces one capture per slot, verifies the chain per device/lease, rejects unknown/expired slots and replays. Server keeps the chain head and stores receipts with metadata only (no extra content retention). |
 | D-5 | Time verification states | `VERIFIED` only when the entry is backed by a server work session with its heartbeat/monotonic/clamp checks within policy (and clock skew within threshold). `UNVERIFIED` for manual entries, legacy entries, unleased offline time, policy violations, and any entry with unresolved anomalies. Reasons are carried as codes (`MANUAL`, `LEGACY`, `OFFLINE_NO_LEASE`, `CLOCK_SKEW`, `AGENT_POLICY`, ...). Totals are not silently changed; UI, API and CSV expose the state. Default: label only, no automatic rejection; a tenant-level "require verified for approval" policy is a later decision. |
@@ -148,7 +148,20 @@ If any default is wrong, say `adjust D-x` before implementation.
    the device) intersected with the lease window. When a lease closes/expires, reconciliation
    records a `capture_gap` for every expected slot without a capture receipt or deletion intent.
    Gaps are metadata only (slot time, lease id, device, reason) - never screenshot content.
-5. Captures uploaded by legacy agents without a lease remain accepted for compatibility during
+5. **Sleep, power-off, lock and untracked periods are ignored, not untrusted.** Expected slots are
+   never derived from raw lease wall-clock. When a machine is off, hibernating, sleeping or locked,
+   there is no timer heartbeat; the existing reconciliation pauses the timer at the last heartbeat
+   (10 s grace) and the off/sleep period is not tracked, so it has no expected slots and produces
+   no gaps. On wake the timer remains paused until the user resumes, starting a new active interval.
+   If an agent claims active time without heartbeat/lease coverage, that *time* is `UNVERIFIED`
+   (`OFFLINE_NO_LEASE` / `HEARTBEAT_GAP`), but the unknown period is not turned into capture gaps;
+   a slot is expected only inside an accepted awake, actively tracked interval. A modified agent
+   can of course report "off" or "idle"; the server treats that claim as earning no verified time
+   or capture receipts, not as proof of tampering. If the timer was genuinely active and the agent
+   disappears, the session is reconciled/clamped at the last confirmed heartbeat (minus tolerance)
+   and any expected slot inside the accepted pre-loss interval with neither capture nor deletion
+   intent is still a gap.
+6. Captures uploaded by legacy agents without a lease remain accepted for compatibility during
    the transition but are marked `LEGACY_UNVERIFIED`; tenants enable strict lease enforcement per
    policy (D-6 / rollout in §6).
 
@@ -257,9 +270,9 @@ migration.
 
 ## 7. Planned verification (`TEST_PLAN.md` additions at implementation)
 
-- **TC-AGT-001** Skip a capture slot with a patched/stopped agent -> after lease closure the
-  expected slot has `capture_gap`, no capture receipt, admin/employee views show the gap, alert
-  metric increments.
+- **TC-AGT-001** Skip a capture slot inside an accepted awake, actively tracked lease interval
+  with a patched agent -> after lease closure the expected slot has `capture_gap`, no capture
+  receipt, admin/employee views show the gap, alert metric increments.
 - **TC-AGT-002** Delete a pending local capture before upload with intent delivered -> server
   tombstone + audit; no blob; slot is not a silent gap; privacy window rules still hold.
 - **TC-AGT-003** Delete local capture and drop the intent (offline/simulated tamper) -> slot ends as
@@ -267,7 +280,8 @@ migration.
 - **TC-AGT-004** Replay/duplicate/out-of-order/wrong-device capture receipt -> rejected with stable
   error codes; chain head unchanged; audit records the rejection.
 - **TC-AGT-005** Offline valid-lease capture -> queued, uploaded on reconnect, verifies and chains;
-  lease expiry beyond 24 h -> unverified/expected-gap not trusted.
+  claimed active time beyond lease expiry is `UNVERIFIED` (not trusted) and its captures stay
+  unverified, not expected-gap.
 - **TC-AGT-006** Time verification matrix: server timer -> VERIFIED; manual -> UNVERIFIED/MANUAL;
   legacy backfill -> UNVERIFIED/LEGACY; offline-no-lease -> UNVERIFIED/OFFLINE_NO_LEASE; excessive
   skew -> UNVERIFIED/CLOCK_SKEW; totals unchanged.
@@ -279,6 +293,10 @@ migration.
   released artifacts; tampered artifact rejected by updater.
 - **TC-AGT-010** Docs/legal audit: no tamper-proof promise; `SECURITY.md` controls match the
   implemented code; transparency log shows employee's own gaps/deletions.
+- **TC-AGT-011** Machine sleep/hibernate/power-off with the timer running or stopped -> no expected
+  slots and no `capture_gap`/unverified label for the off/sleep period; timer reconciles to paused
+  at the last heartbeat (within grace) and resumes a fresh active interval on wake; a slot expected
+  inside the accepted pre-sleep active interval still needs a capture or deletion tombstone.
 
 ---
 
@@ -287,7 +305,9 @@ migration.
 1. **D-1 positioning**: approve "tamper-evident, server-authoritative" for docs, admin UI and
    customer/legal wording? Legal review of contracts/privacy notice is still required.
 2. **D-2 lease defaults**: 24 h offline lease, renewable via heartbeat; slot interval derived from
-   existing capture min/max policy. Are those defaults acceptable for privacy/workflow?
+   existing capture min/max policy; expected slots only in awake, actively tracked intervals, so
+   sleep/power-off/lock/untracked periods are ignored (not untrusted). Are those defaults and the
+   sleep/off rule acceptable?
 3. **D-3 deletion**: approve server-audited deletion intents so deleting before upload leaves a
    tombstone, and missing slots without a tombstone become gaps?
 4. **D-5 time states**: approve `VERIFIED`/`UNVERIFIED` labels without changing totals/payroll by

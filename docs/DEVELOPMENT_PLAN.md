@@ -905,8 +905,10 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   device/lease; legacy uploads remain accepted during transition and are flagged `LEGACY_UNVERIFIED`.
   *AC*: a modified/stopped client that skips a slot produces a server-recorded expected slot with
   no receipt; offline captures inside a valid lease upload and verify after reconnect; unknown,
-  duplicate, wrong-device and bad-signature receipts are rejected with stable codes; contracts and
-  migrations cover the new fields; tests include offline lease renewal and legacy compatibility.
+  duplicate, wrong-device and bad-signature receipts are rejected with stable codes; sleep,
+  hibernation, power-off, lock and untracked periods create no expected slots or gaps (the timer
+  pauses at the last heartbeat); contracts and migrations cover the new fields; tests include
+  offline lease renewal, sleep/off reconciliation and legacy compatibility.
 - [ ] **IMP-AGT-02 (Deletion intents, tombstones and gap reconciliation)**: Owner deletion inside the
   privacy window becomes a signed `DELETE_CAPTURE` intent for a slot; Monitoring writes the
   tombstone/audit immediately even when no blob was uploaded, destroys the blob/embeddings if

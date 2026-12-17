@@ -144,6 +144,13 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Docs
 
+- 2026-12-17 - **Clarified sleep/power-off handling in the proposed agent integrity plan**:
+  expected capture slots exist only inside awake, actively tracked intervals covered by a live
+  heartbeat or valid offline lease. Power-off, sleep, hibernation, lock, paused and untracked
+  periods produce no expected slots and are ignored (not marked untrusted); the timer reconciles
+  to paused at the last heartbeat. Claimed active time without lease/heartbeat coverage is
+  `UNVERIFIED`, not trusted. Updated `AGENT_INTEGRITY_PLAN.md` (D-2, §4.1, `TC-AGT-001/005/011`),
+  ADR-049 and `DEVELOPMENT_PLAN.md` §8.2 (`IMP-AGT-01`).
 - 2026-12-17 - **Proposed desktop agent tamper-evidence design (ADR-049)**: `docs/AGENT_INTEGRITY_PLAN.md`
   sets out the threat model, decisions D-1..D-10, target architecture and `IMP-AGT-01..07` backlog
   for a tamper-evident, server-authoritative agent (server-issued capture leases and signed

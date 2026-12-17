@@ -1325,9 +1325,13 @@ desktop source. No client-side mechanism can make an admin-controlled endpoint u
    need non-bypassable monitoring use employer-managed devices or a controlled VDI environment.
 2. **Capture expectations**: Monitoring issues server-recorded capture leases (device/user, random
    seed, window, tenant min/max interval, max slots). Slot times derive from the seed, so the
-   server can compute expected slots for timer-active intervals. Default lease validity is 24 h,
-   renewable online. Expected slots without a capture or deletion intent become `CAPTURE_GAP`
-   records when reconciliation closes/expires the lease. Legacy uploads stay accepted during
+   server can compute expected slots for timer-active intervals. Expected slots exist only during
+   awake, actively tracked intervals (timer running, not paused/idle-skipped, covered by live
+   heartbeat or valid offline lease); sleep, hibernation, power-off, lock, paused and untracked
+   periods have no expected slots and are ignored, not treated as untrusted. Default lease
+   validity is 24 h, renewable online. Expected slots without a capture or deletion intent become
+   `CAPTURE_GAP` records when reconciliation closes/expires the lease. Claimed active time without
+   lease/heartbeat coverage is `UNVERIFIED` instead of trusted. Legacy uploads stay accepted during
    transition and are marked `LEGACY_UNVERIFIED`.
 3. **Deletion**: Owner deletion inside the privacy window stays allowed, but it is a signed
    `DELETE_CAPTURE` intent to Monitoring. The server writes the tombstone/audit immediately (even
