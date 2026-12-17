@@ -4307,3 +4307,58 @@ On Windows the tray-first flow called `window.hide()` on the host window, which 
 ## Blocked / Next
 
 No blockers. Ask the user to restart the agent/dev build and confirm that showing from the tray after an idle period renders normally.
+
+
+# AI Message: 20261217034434
+
+Designed and documented the proposed desktop-agent integrity plan for review. No code was implemented.
+
+## Delivered (docs only)
+
+- **`docs/AGENT_INTEGRITY_PLAN.md`** - full design: threat model and trust tiers, verified current
+  controls and gaps, decisions D-1..D-10, target architecture, rollout/compatibility, planned
+  `TC-AGT-001..010`, open questions, out-of-scope limits.
+- **ADR-049 (Proposed)** in `docs/DECISIONS.md`: desktop monitoring is **tamper-evident and
+  server-authoritative, not tamper-proof** on employee-controlled endpoints.
+- **`docs/DEVELOPMENT_PLAN.md`** status row and §8.2 with unchecked `IMP-AGT-01..07`:
+  01 capture leases/deterministic slots/signed receipt chain; 02 audited deletion intents,
+  tombstones and gap reconciliation/alerts; 03 time `VERIFIED`/`UNVERIFIED` states with reasons;
+  04 `min_agent_version` policy + admin device visibility; 05 production Authenticode/notarisation
+  + signed manifest/SBOM/reproducible-build docs; 06 `MANAGED` device tier/enrollment; 07
+  trust-model/legal docs and watchdog/integrity-claim reconciliation.
+- **`docs/SECURITY.md`** corrected: T-04 and §9 now separate implemented controls from planned
+  ADR-049 work, record the tamper-evident trust model, and flag the currently unimplemented
+  watchdog/startup-integrity claim for `IMP-AGT-07` (implement or remove).
+- Changelog Docs entry and `CONTEXT` updated.
+
+## Proposed approach (highlights)
+
+- Server-issued **capture leases** (seed-derived slot schedule; default 24 h offline lease,
+  renewable) make skipped captures visible as `CAPTURE_GAP` records.
+- Local screenshot deletion inside the privacy window becomes a signed server **deletion intent**
+  (tombstone + audit even if no blob was uploaded); dropping the intent leaves a gap.
+- Signed capture/deletion receipts with hash chain per device/lease; duplicates/replays/tampering
+  rejected.
+- Time entries get `VERIFIED`/`UNVERIFIED` + reason codes; manual/legacy/unleased-offline time is
+  unverified, totals unchanged; migration backfills existing rows unverified.
+- Agent policy (`min_agent_version`, log-only first), optional `MANAGED` device tier (admin/MDM
+  enrollment), production release signing, and honest docs/legal wording. No new vendor in Phase 1.
+
+## Decisions requested from Laksiri (plan §8)
+
+1. D-1 tamper-evident positioning and legal/customer wording.
+2. D-2 24 h lease default / seed-derived slots.
+3. D-3 deletion intents and gap semantics.
+4. D-5 label-only `VERIFIED`/`UNVERIFIED` time states (no automatic totals change).
+5. D-6 nullable `min_agent_version` with log-only rollout before enforcement.
+6. D-7 `MANAGED` device tier without choosing an attestation vendor.
+7. D-8 Windows Authenticode certificate ownership/procurement (Apple already budgeted).
+8. D-9 implement signed resource manifest + best-effort watchdog, or remove the claim.
+9. Scope/sequencing: Phase 1 (`IMP-AGT-01..03`) is independent of blocked P2 items; should it
+   start next?
+
+## Verification / state
+
+- Documentation-only change; no services or tests changed. Platform commit `f631e6e`.
+- Awaiting your review; after approval I will mark ADR-049 Accepted, resolve the D-x defaults, and
+  implement in the proposed order.
