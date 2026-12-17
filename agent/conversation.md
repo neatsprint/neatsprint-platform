@@ -4362,3 +4362,62 @@ Designed and documented the proposed desktop-agent integrity plan for review. No
 - Documentation-only change; no services or tests changed. Platform commit `f631e6e`.
 - Awaiting your review; after approval I will mark ADR-049 Accepted, resolve the D-x defaults, and
   implement in the proposed order.
+
+
+# AI Message: 20261217054323
+
+Implemented ADR-049 through `IMP-AGT-03` (three slices); `IMP-AGT-04`, `06` and `07` remain for the next pass (and `05` still needs owner certificates).
+
+## IMP-AGT-01 - Capture leases, deterministic slots, signed receipts
+- **Monitoring** (`d337fa0`): `POST /monitor/devices/{id}/capture-leases` issues/renews 24 h leases
+  with seed-derived slots; `POST /monitor/screenshots` verifies Ed25519 receipts and per-lease
+  hash chains, rejects unknown/mistimed/duplicate/out-of-order/wrong-device captures with stable
+  codes, and keeps legacy uploads as `LEGACY_UNVERIFIED`; migration `monagt0001` (+ RLS).
+- **Desktop** (`22c25f1`): fetches/renews leases, schedules deterministic slots, signs receipts
+  with the device key, stores SQLCipher v5 lease/receipt metadata, advances past paused/sleeping
+  slots, and falls back to legacy uploads when no lease exists.
+- **Contracts** (`90796b9`): added `openapi/monitoring.yaml`.
+- **Verified**: monitoring 28 tests + ruff/mypy; desktop 50 cargo tests + clippy/fmt; live
+  `acme-labs` check uploaded a signed slot (`VERIFIED`), identical retry returned 200, and a
+  second capture for the slot returned `409 capture_receipt_duplicate`.
+
+## IMP-AGT-02 - Deletion intents, tombstones, gaps, reconciliation and alerts
+- **Monitoring** (`452ee85`): signed `DELETE_CAPTURE` endpoint writes `capture_deletions`
+  tombstones even before upload and destroys uploaded blobs/audits inside the privacy window; web
+  deletes also tombstone leased captures; reconciliation worker records `capture_gaps` only in
+  heartbeat-covered awake intervals; Prometheus counters + alert rules; manager gap endpoint and
+  transparency fields. Migration `monagt0002`.
+- **Desktop** (`0224304`): SQLCipher v6 queue for offline-signed deletion intents; local delete
+  of a leased capture queues an intent before removing the frame; sync submits with backoff and
+  permanent-error handling.
+- **Contracts** (`373f66e`) and **Web** (`ea77042`): deletion/gap/transparency contract and
+  transparency page sections for gaps and deletion intents.
+- **Verified**: monitoring 30 tests, desktop 52 tests, web 142 tests + lint/typecheck/build;
+  live `acme-labs` check created a pre-upload tombstone (retry 200), recorded a heartbeat-covered
+  missing slot as `MISSING_CAPTURE` gap 0, and confirmed the tombstoned slot 1 was not a gap.
+
+## IMP-AGT-03 - Time verification states and reasons
+- **Worklog** (`3e752ee`): `verification_state`/`verification_reasons` on time entries with
+  migration `wrgver0001` backfilling existing rows as `UNVERIFIED`/`LEGACY`; server timer stop
+  is `VERIFIED` only with heartbeat marker and skew <= 5 s (else `NO_HEARTBEAT`/`CLOCK_SKEW`);
+  manual/offline/import/edited reasons; API/events/CSV exposure; totals unchanged.
+- **Reports** (`4909dfb`): migration `rptver0001`; facts project verification fields;
+  `/reports/time` adds `verified_seconds`/`unverified_seconds`; CSV/background exports include
+  verification and reasons.
+- **Web** (`0323526`): timesheet Verified/Unverified badge with reason codes; time report
+  verified/unverified columns.
+- **Contracts** (`60384ec`): `asyncapi/events.yaml` records verification fields.
+- **Verified**: worklog 58 tests + ruff/mypy; reports 21 tests + ruff/mypy; web 142 tests +
+  lint/typecheck; live `acme-labs` check passed all matrix rows (manual, server timer, 30 s skew,
+  offline sync, legacy row) and report/CSV output.
+
+## Platform state
+- ADR-049 marked Accepted (2026-12-17) in `docs/DECISIONS.md`; `docs/AGENT_INTEGRITY_PLAN.md`
+  approved; `DEVELOPMENT_PLAN.md` now shows 3/7 IMP-AGT tasks done.
+- Platform pins/docs: `9707194` (IMP-AGT-03); prior pins `f4bf6e5` (02), `b483c2e` (01).
+  Platform CI passed on `9707194`. Migrations `monagt0001/0002`, `wrgver0001`, `rptver0001`
+  applied on the local stack; demo tenant `acme-labs` used for live checks (test entries cleaned,
+  test devices revoked).
+- `IMP-AGT-04` (min agent version policy + admin device view), `IMP-AGT-06` (managed-device tier)
+  and `IMP-AGT-07` (legal/watchdog reconciliation) are next; `IMP-AGT-05` waits on owner
+  Authenticode/Apple certificates. No blockers for 04/06.
