@@ -1,6 +1,6 @@
 # Desktop Agent Tamper-Evidence & Integrity Plan (ADR-049)
 
-> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01..02` shipped 2026-12-17, next `IMP-AGT-03`
+> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01..03` shipped 2026-12-17, next `IMP-AGT-04`
 > **Author**: OpenCade (AI) - **Owner / approver**: Laksiri Fernando
 > **Related**: ADR-005 (KMS screenshot encryption), ADR-010 (device key binding), ADR-017
 > (monotonic time + server clamp), ADR-020 (desktop toolchain), ADR-049; `SECURITY.md` §2/§3/§9;
@@ -239,7 +239,7 @@ an ADR-049 amendment.
 | :--- | :--- | :--- | :--- |
 | **IMP-AGT-01 (Done 2026-12-17)** | Capture leases, deterministic slots, receipt signing/chain, migrations, contracts, desktop lease/renewal + upload metadata, legacy compatibility | Tampered client skipping a slot produces a server gap when the lease closes; unknown/replayed/tampered slots rejected; offline captures inside a valid lease upload and verify after reconnect; legacy uploads flagged | ADR-049 approved |
 | **IMP-AGT-02 (Done 2026-12-17)** | Deletion intents/tombstones, lease reconciliation worker, `capture_gap` records, anomaly metrics/alerts, employee transparency visibility | Local delete queues signed intent; server tombstone/audit written even if no blob; deleting before upload + dropping intent yields a visible gap; Prometheus alert for gap/deletion spikes | IMP-AGT-01 |
-| **IMP-AGT-03** | Worklog verification state/reasons, migration/backfill, API/reports/CSV, timesheet/profile/admin badges, unit/integration tests | Manual/legacy/offline-unleased entries show UNVERIFIED with reasons; server-backed timer entries show VERIFIED; totals unchanged; existing tests cover both paths | Contract + Worklog |
+| **IMP-AGT-03 (Done 2026-12-17)** | Worklog verification state/reasons, migration/backfill, API/reports/CSV, timesheet/profile/admin badges, unit/integration tests | Manual/legacy/offline-unleased entries show UNVERIFIED with reasons; server-backed timer entries show VERIFIED; totals unchanged; existing tests cover both paths | Contract + Worklog |
 | **IMP-AGT-04** | Tenant/platform `min_agent_version` policy, kernel policy checks on session/heartbeat/sync, admin device view (version/last seen/policy state/gaps), rollout flag | Below-floor agent is blocked with documented error, admin sees devices state, rollout can start in log-only then enforce; current agents remain compatible when off | IMP-AGT-01/03 |
 | **IMP-AGT-05** | Production Authenticode + Developer ID/notarisation pipeline, signed release manifest with SHA-256/SBOM, reproducible-build docs/CI check | Release artifacts verify with OS tools; updater rejects wrong/missing signatures; verification instructions reproduce hashes; owner-provided certs documented | Owner certificates |
 | **IMP-AGT-06** | `device.trust_level`, admin approval/MDM one-time enrollment token, tenant `require_managed_devices`, UI; reserved `ATTESTED` hook | Admin can mark/enroll a device as MANAGED and require it; non-managed sessions blocked when setting on; no vendor assumed; audit events written | IMP-AGT-04 + ADR for enrollment UX |
@@ -280,6 +280,21 @@ Implementation notes for `IMP-AGT-02` (monitoring `452ee85`, desktop `0224304`, 
 - `GET /monitor/capture-gaps` exposes tenant/team-scoped gaps to managers, and
   `GET /monitor/transparency` adds `capture_gaps` and `capture_deletions`; the web
   transparency page renders both.
+
+Implementation notes for `IMP-AGT-03` (worklog `3e752ee`, reports `4909dfb`, web `0323526`, contracts `60384ec`):
+
+- `time_entries` and `report_time_facts` carry `verification_state` (`VERIFIED`/`UNVERIFIED`) and
+  JSON `verification_reasons`. Migration backfills every existing row as `UNVERIFIED` +
+  `["LEGACY"]`; totals/effective-time definitions are unchanged.
+- `/work/stop` produces `VERIFIED` only for a server work session with a heartbeat marker and
+  `abs(client_clock_skew_ms) <= 5000`; otherwise `NO_HEARTBEAT` or `CLOCK_SKEW`. Manual entries
+  are `MANUAL`; offline `/work/sync` entries are `OFFLINE_NO_LEASE` (or `MANUAL`/`IMPORT`);
+  time edits to a verified entry make it `UNVERIFIED` + `EDITED`.
+- Entry APIs, timesheet rows, `time_entry.*` events/contracts and report facts expose both
+  fields. `/reports/time` adds `verified_seconds`/`unverified_seconds` per row and totals;
+  both CSV exports add `verification_state`/`verification_reasons` or a Verification column.
+  The web timesheet shows Verified/Unverified badges with reasons and the time report shows
+  verified/unverified columns.
 
 Suggested order: `01 -> 02 -> 03 -> 04 -> 06`, with `05` in parallel once certificates exist and
 `07` last (plus docs updates in each slice). Each task follows the normal DoD: service PR, tests,

@@ -231,7 +231,7 @@ CREATE INDEX ix_team_members_user ON team_members (user_id);
 | Table | Key columns | Notes |
 | :--- | :--- | :--- |
 | `work_sessions` | `tenant_id`, `user_id`, `item_id`, `project_id`, `sprint_id`, `device_id`, `state`, `started_at`, `ended_at`, `last_heartbeat_at`, `monotonic_elapsed_seconds`, `client_clock_skew_ms`, `comment` | one open session per user (partial unique) |
-| `time_entries` | `tenant_id`, `session_id`, `user_id`, `item_id`, `project_id`, `sprint_id`, `started_at`, `ended_at`, `duration_seconds`, `source` (`TIMER`/`MANUAL`/`IMPORT`), `comment`, `client_id`, `sync_status` | partitioned by month on `started_at` |
+| `time_entries` | `tenant_id`, `session_id`, `user_id`, `item_id`, `project_id`, `sprint_id`, `started_at`, `ended_at`, `duration_seconds`, `source` (`TIMER`/`MANUAL`/`IMPORT`), `comment`, `client_id`, `sync_status`, `verification_state` (`VERIFIED`/`UNVERIFIED`), `verification_reasons` (JSONB codes) | partitioned by month on `started_at`; legacy rows backfilled `UNVERIFIED`/`LEGACY` (ADR-049) |
 | `idle_segments` | `tenant_id`, `entry_id`, `session_id`, `started_at`, `ended_at`, `idle_seconds`, `resolution` (`AUTO`), `comment`, `note`, `review_state` (`PENDING`/`APPROVED`/`REJECTED`), `reviewed_by`, `reviewed_at` | one row per idle period; `entry_id` links it to its `time_entries` row (ADR-025) |
 
 ```sql
@@ -301,7 +301,7 @@ Read model only; no source-of-truth tables.
 
 | Table | Key columns | Purpose |
 | :--- | :--- | :--- |
-| `report_time_facts` | `entry_id` PK, `tenant_id`, `user_id`, `project_id`, `item_id`, `started_at`, `duration_seconds`, `effective_seconds`, `source`, `updated_at` | one row per entry; `effective_seconds` follows ADR-025 (pending/rejected idle excluded, approved idle counted) |
+| `report_time_facts` | `entry_id` PK, `tenant_id`, `user_id`, `project_id`, `item_id`, `started_at`, `duration_seconds`, `effective_seconds`, `source`, `verification_state`, `verification_reasons`, `updated_at` | one row per entry; `effective_seconds` follows ADR-025 (pending/rejected idle excluded, approved idle counted); verification follows ADR-049 |
 | `report_item_facts` | `tenant_id`, `date`, `project_id`, `sprint_id`, `status_from`, `status_to`, `count`, `points` | completion/flow |
 | `report_sprint_snapshots` | `tenant_id`, `sprint_id`, `date`, `scope_points`, `remaining_points`, `completed_points`, `scope_items` | burndown/velocity |
 | `report_monitor_facts` | `tenant_id`, `date`, `user_id`, `team_id`, `session_count`, `active_seconds`, `idle_seconds`, `captures`, `deletions` | monitoring summary |

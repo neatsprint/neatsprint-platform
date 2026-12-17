@@ -516,8 +516,13 @@ Each entry returned by `/work/timesheet` (and `/work/entries`) carries:
   `comment` is the server-generated `IDLE at HH:MM` marker (formatted in UTC for storage); clients
   that show local time should format `started_at` in the viewer's timezone instead.
 - `effective_seconds`: `max(0, duration_seconds − Σ idle where review_state != APPROVED)`.
+- `verification_state`: `VERIFIED` or `UNVERIFIED`; `verification_reasons`: array of stable codes
+  (`MANUAL`, `LEGACY`, `OFFLINE_NO_LEASE`, `CLOCK_SKEW`, `NO_HEARTBEAT`, `IMPORT`, `EDITED`, ...).
+  `VERIFIED` requires a server work session with heartbeat/clock-skew checks within policy; totals
+  are unchanged and both fields appear on entry APIs, timesheet rows, events and reports.
 
-`/work/timesheet` also returns `total_effective_seconds` and per-day `effective_seconds`.
+`/work/timesheet` also returns `total_effective_seconds` and per-day `effective_seconds`. The
+`/work/export` CSV appends `Verification` and `Reasons` columns before `Timezone`.
 `GET /work/timesheet?user={uuid}` targets a subordinate when the caller holds `view_team`
 (team-scoped) or `view_all`; `user_id` is accepted as an alias for compatibility.
 
@@ -622,7 +627,7 @@ DELETE /api/v1/monitor/screenshots/{id}
 
 | Method | Path | Purpose | P |
 | :--- | :--- | :--- | :--- |
-| GET | `/reports/time` | Time by project/user/team | `report:productivity:view` |
+| GET | `/reports/time` | Time by project/user/team; rows and totals add `verified_seconds`/`unverified_seconds` | `report:productivity:view` |
 | GET | `/reports/completion` | Created vs completed (agile permission) | `report:agile:view` |
 | GET | `/reports/velocity` | Velocity, last N sprints | `report:agile:view` |
 | GET | `/reports/burndown` | Sprint burndown | `report:agile:view` |

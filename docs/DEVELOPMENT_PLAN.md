@@ -31,7 +31,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 11 | In progress (T01-T11) |
-| Agent integrity (IMP-AGT) | 7 | 2 | In progress - IMP-AGT-01..02 done 2026-12-17 (`452ee85`, `0224304`, `373f66e`, `ea77042`); next IMP-AGT-03 |
+| Agent integrity (IMP-AGT) | 7 | 3 | In progress - IMP-AGT-01..03 done 2026-12-17 (`3e752ee`, `4909dfb`, `0323526`, `60384ec`); next IMP-AGT-04 |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -931,7 +931,7 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   `acme-labs`: pre-upload deletion intent created a tombstone (retry 200), a heartbeat-covered
   slot with no receipt/intent became `MISSING_CAPTURE` for slot 0, and the tombstoned slot 1 was
   not reported as a gap.
-- [ ] **IMP-AGT-03 (Time verification states)**: Worklog stores `verification_state` (`VERIFIED` /
+- [x] **IMP-AGT-03 (Time verification states)**: Worklog stores `verification_state` (`VERIFIED` /
   `UNVERIFIED`) and reason codes (`MANUAL`, `LEGACY`, `OFFLINE_NO_LEASE`, `CLOCK_SKEW`,
   `AGENT_POLICY`, ...). `VERIFIED` requires a server work session with valid heartbeats,
   monotonic/clamp checks within policy and skew within threshold; manual/legacy/unleased-offline
@@ -941,6 +941,11 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   timer -> VERIFIED, manual -> MANUAL, legacy -> LEGACY, offline-no-lease -> OFFLINE_NO_LEASE,
   excessive skew -> CLOCK_SKEW); totals are unchanged; existing tests and exports cover both
   states.
+  Done 2026-12-17: worklog `3e752ee`, reports `4909dfb`, web `0323526`, contracts `60384ec`.
+  Verification state/reasons, LEGACY backfill, API/timesheet/reports/CSV/UI exposure and tests
+  shipped. Live `acme-labs` check: manual -> `UNVERIFIED/MANUAL`, server timer -> `VERIFIED`,
+  30s claimed skew -> `UNVERIFIED/CLOCK_SKEW`, offline sync -> `UNVERIFIED/OFFLINE_NO_LEASE`,
+  legacy row -> `LEGACY`, and `/reports/time` + CSV exposed verified/unverified fields.
 - [ ] **IMP-AGT-04 (Agent policy and admin device visibility)**: Add nullable tenant
   `min_agent_version` (off by default) and a deployment floor; session start, heartbeat and sync
   evaluate policy and return a documented upgrade-required error for blocked agents. Support a
