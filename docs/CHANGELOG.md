@@ -112,6 +112,7 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Fixed
 
+- 2026-12-18 - **Desktop password sign-in with TOTP MFA**: The agent now treats an IAM `/auth/login` response carrying `mfa_required` + `mfa_token` as a second-factor challenge instead of failing with `unexpected response: missing field access_token`. The Account tab swaps to "Confirm it's you", accepts a 6-digit authenticator code or a recovery code, posts it to `/auth/login/mfa`, and then runs the same device registration/session binding as the password and browser flows. The password is cleared from the form when the challenge starts and the challenge token stays in memory; wrong codes show the server error and an expired challenge returns to sign-in. `ApiClient::login` returns a typed `LoginOutcome` with parser regression tests and `device_probe` supports MFA through `NEATSPRINT_MFA_CODE`/`NEATSPRINT_RECOVERY_CODE`; docs and `TC-DSK-030` updated. Desktop `3d8a4bd`.
 - 2026-12-16 - **Desktop agent could show a blank window after restoring from the tray**: hiding the
   Windows window did not update WebView2's visibility state, and the hidden window could restore
   with a stale/blank surface while idle. Hide-to-tray now also tells the WebView2 controller

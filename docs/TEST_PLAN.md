@@ -294,6 +294,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-027 | Launch the agent after a previous run signed in | Starts signed out; Start and Resume are disabled until sign-in; queued worklogs and the device registration survive |
 | TC-DSK-028 | Launch the agent while it is already running | Single-instance focuses the existing window; its session and timer are untouched |
 | TC-DSK-029 | Restore the window from the tray after a hidden idle period | Show NeatSprint restores the same page fully painted (no blank surface); on Windows the window materializes from the tray and is no longer minimized/off-taskbar; repeated hide/show cycles keep the UI rendered |
+| TC-DSK-030 | Password sign-in with TOTP MFA enabled | `/auth/login` challenge swaps the agent form to "Confirm it's you"; TOTP or recovery code completes sign-in and binds the device; wrong code shows an error; expired challenge returns to sign-in cleanly |
 
 ### 5.8b Agent integrity (ADR-049, IMP-AGT)
 

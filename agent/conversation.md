@@ -4481,3 +4481,47 @@ Implemented `IMP-AGT-04` (agent version policy and admin device visibility) end-
 ## Next
 - `IMP-AGT-06` managed-device tier/enrollment, then `IMP-AGT-07` trust-model/legal/watchdog
   reconciliation, then `IMP-AGT-05` once certificates exist.
+
+# AI Message: 20261218094256
+
+Fixed the desktop agent's email/password sign-in for accounts with TOTP MFA enabled.
+
+## What was done
+- **Desktop** (`3d8a4bd`, PR neatsprint/neatsprint-desktop#29): `ApiClient::login` now returns a
+  typed `LoginOutcome` and recognises IAM's `{"mfa_required": true, "mfa_token": ...}` challenge
+  instead of failing with `unexpected response: missing field access_token`. Added
+  `ApiClient::complete_mfa` for `/auth/login/mfa` (TOTP or recovery code). New `connect_mfa`
+  command completes the second factor and then runs the existing device registration/session
+  binding path. The Account tab swaps to "Confirm it's you" with the standard copy, supports
+  authenticator/recovery toggling and "Back to sign in", clears the password when the challenge
+  starts, keeps the challenge token in memory, and handles expired challenges by returning to
+  sign-in. Added parser regression tests and `device_probe` MFA env support
+  (`NEATSPRINT_MFA_CODE`/`NEATSPRINT_RECOVERY_CODE`).
+- **Docs**: `docs/DESKTOP_AGENT_SETUP.md` describes the password+MFA flow; `docs/TEST_PLAN.md`
+  adds `TC-DSK-030`; `docs/CHANGELOG.md` records the fix; this platform commit pins desktop
+  `3d8a4bd`.
+
+## Verification
+- Desktop: `npm run lint`, `npm run format:check`, `npm run build`, `cargo fmt --check`,
+  `cargo clippy --all-targets -- -D warnings`, `cargo test` (57 passed); GitHub Actions `build`,
+  CodeQL and `Analyze (actions)` passed on PR #29.
+- Live local IAM check: enrolled MFA on `member@acme-labs.com`; `/auth/login` returned
+  `mfa_required` + `mfa_token` with no `access_token`; `/auth/login/mfa` returned tokens for both
+  a TOTP code and a recovery code; member's MFA was reset afterwards.
+
+## Decisions / assumptions
+- Password MFA uses the same challenge-token model as the web login; tokens never reach the
+  webview and the short-lived challenge is held only in the UI state.
+- No IAM or contract changes were needed; the existing `/auth/login` and `/auth/login/mfa`
+  contracts already supported this. Browser sign-in was already working and was left unchanged.
+
+## Blocked
+- `IMP-AGT-05` remains waiting on owner-provided Windows Authenticode credentials/choice and the
+  Windows-first/macOS-deferred split confirmation.
+- `ben@neatsprint.com` was not modified or tested with its real credentials; the fix is verified
+  with a temporary local MFA enrolment.
+
+## Next
+- Rebuild the desktop agent from `main` and retry password sign-in with the owner account; the
+  agent should now show "Confirm it's you" after the password step.
+- Then continue `IMP-AGT-06` managed-device enrollment.

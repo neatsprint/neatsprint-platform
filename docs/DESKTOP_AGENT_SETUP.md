@@ -187,6 +187,12 @@ npx tauri build          # MSI + NSIS + updater .sig files
 Browser sign-in (ADR-021) keeps the PKCE verifier in memory and never passes tokens to the
 webview: the Rust side polls IAM, registers the device and stores the bound tokens.
 
+Email/password sign-in handles accounts with TOTP enabled: `/auth/login` returns an
+`mfa_required` challenge instead of tokens, the agent swaps the form to "Confirm it's you", and
+the authentication or recovery code completes `/auth/login/mfa` before the same device
+registration and session binding runs. The challenge token stays in memory and the password is
+cleared from the form when the second-factor step starts.
+
 ### 5.3 Session on restart
 
 The agent starts **signed out on every launch** (owner decision, 2026-12-13). The refresh token is
