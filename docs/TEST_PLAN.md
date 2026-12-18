@@ -295,6 +295,8 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-028 | Launch the agent while it is already running | Single-instance focuses the existing window; its session and timer are untouched |
 | TC-DSK-029 | Restore the window from the tray after a hidden idle period | Show NeatSprint restores the same page fully painted (no blank surface); on Windows the window materializes from the tray and is no longer minimized/off-taskbar; repeated hide/show cycles keep the UI rendered |
 | TC-DSK-030 | Password sign-in with TOTP MFA enabled | `/auth/login` challenge swaps the agent form to "Confirm it's you"; TOTP or recovery code completes sign-in and binds the device; wrong code shows an error; expired challenge returns to sign-in cleanly |
+| TC-DSK-031 | Start tracking without a task when the tenant requires a sprint | `/work/start` returns `sprint_required`; the agent cancels the local timer, shows "Choose a task in a sprint to log time…", queues no worklog and captures no orphaned screenshots |
+| TC-DSK-032 | Capture worker with no live monitoring session | No scheduled screenshots are created; manual Capture now returns "Start a timer to capture screenshots."; captures without a session are backed off rather than blocking later uploads |
 
 ### 5.8b Agent integrity (ADR-049, IMP-AGT)
 

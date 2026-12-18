@@ -193,6 +193,13 @@ the authentication or recovery code completes `/auth/login/mfa` before the same 
 registration and session binding runs. The challenge token stays in memory and the password is
 cleared from the form when the second-factor step starts.
 
+Starting a timer opens a Worklog session and a Monitoring session. If Worklog rejects the start
+with a terminal policy error (`sprint_required`, `agent_upgrade_required`, invalid item/sprint,
+permission/device errors or a timer already running elsewhere), the agent cancels the local
+timer and shows the reason instead of queueing work that can never sync. Scheduled and manual
+captures require a live monitoring session; a timer started offline keeps tracking locally and
+queues its worklog, but does not create screenshots until a monitoring session exists.
+
 ### 5.3 Session on restart
 
 The agent starts **signed out on every launch** (owner decision, 2026-12-13). The refresh token is

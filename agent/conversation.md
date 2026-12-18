@@ -4525,3 +4525,62 @@ Fixed the desktop agent's email/password sign-in for accounts with TOTP MFA enab
 - Rebuild the desktop agent from `main` and retry password sign-in with the owner account; the
   agent should now show "Confirm it's you" after the password step.
 - Then continue `IMP-AGT-06` managed-device enrollment.
+
+# AI Message: 20261218114535
+
+Diagnosed and fixed the desktop sync stall where 1 worklog and 5 screenshots stayed local.
+
+## Root cause
+- The desktop timer started without a task while the `neatsprint` tenant has
+  `allow_time_without_sprint = false`. `POST /work/start` returned `422 sprint_required`
+  (`Choose a sprint to log time.`), but the agent kept the local timer running with only a
+  warning. The stopped entry queued with no task/sprint, so `/work/sync` kept failing with the
+  same `422 sprint_required`.
+- Because the Worklog start failed, no monitoring session was opened. The capture worker still
+  ran against the still-active lease from the earlier session and wrote 5 local captures with
+  `session_id = NULL`. `upload_pending` silently skipped rows without a session, and no
+  `/monitor/screenshots` request was ever made.
+
+## What was done
+- **Desktop** (`e9b3903`, PR neatsprint/neatsprint-desktop#30):
+  - Terminal `/work/start` rejections (`sprint_required`, `agent_upgrade_required`, invalid
+    item/sprint, permission/device errors, timer already running elsewhere) now cancel the
+    just-started local timer, log `session.start_rejected`, and return an actionable error
+    ("Choose a task in a sprint to log time, or ask an admin to allow logging time without a
+    sprint.") instead of queueing unsyncable work.
+  - Added `timer::cancel` (no worklog queued), cleared idle state on cancel, and added
+    regression tests.
+  - Scheduled captures now require a live monitoring session; manual Capture now returns
+    "Start a timer to capture screenshots." without one.
+  - `upload_pending` marks rows with no session and backs them off instead of retrying them
+    ahead of new captures forever; the first upload error per row is logged as
+    `capture.upload_error`.
+- **Docs**: `docs/CHANGELOG.md`, `docs/DESKTOP_AGENT_SETUP.md`, `docs/TEST_PLAN.md`
+  (`TC-DSK-031`, `TC-DSK-032`) updated; platform commit pins desktop `e9b3903`.
+
+## Verification
+- Desktop: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
+  (61 passed); GitHub Actions `build`, CodeQL and `Analyze (actions)` passed on PR #30.
+- Server/gateway logs confirmed the failed `/work/start` 422 at 05:34:02 UTC, repeated
+  `/work/sync` 422s (`sprint_required`), 6 `capture.created` events and zero
+  `/monitor/screenshots` requests.
+
+## Existing queued items / recovery
+- The 5 existing screenshots were captured with no monitoring session and cannot be attached to
+  a session retroactively; they remain local review items and can be deleted from the desktop
+  Capture tab. New captures will require a live monitoring session and sync normally.
+- The 1 existing worklog has no sprint and is rejected while `allow_time_without_sprint` is
+  off. Turning on **Allow logging time without a sprint** in Admin -> Settings lets it sync;
+  otherwise choose a task in a sprint for future tracking and remove the test entry if not
+  needed.
+- Tenant settings and `ben@neatsprint.com` were not changed.
+
+## Blocked
+- `IMP-AGT-05` remains blocked on owner-provided Windows Authenticode credentials/choice and
+  the Windows-first/macOS-deferred split confirmation.
+
+## Next
+- Rebuild the desktop agent from `main`; start a timer on a task that belongs to a sprint (or
+  enable the no-sprint setting), keep the session active past the idle threshold, and confirm
+  the worklog and captures reach the web.
+- Then continue `IMP-AGT-06` managed-device enrollment.
