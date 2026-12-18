@@ -297,6 +297,10 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-030 | Password sign-in with TOTP MFA enabled | `/auth/login` challenge swaps the agent form to "Confirm it's you"; TOTP or recovery code completes sign-in and binds the device; wrong code shows an error; expired challenge returns to sign-in cleanly |
 | TC-DSK-031 | Start tracking without a task when the tenant requires a sprint | `/work/start` returns `sprint_required`; the agent cancels the local timer, shows "Choose a task in a sprint to log time…", queues no worklog and captures no orphaned screenshots |
 | TC-DSK-032 | Capture worker with no live monitoring session | No scheduled screenshots are created; manual Capture now returns "Start a timer to capture screenshots."; captures without a session are backed off rather than blocking later uploads |
+| TC-DSK-033 | Tenant requires a sprint and no sprint task is selected | Start/Resume are disabled with "Choose a task in a sprint to log time…"; backend rejects the start; no worklog or screenshot is queued |
+| TC-DSK-034 | Signed-out desktop tabs and IPC | Track, Capture and Sync tabs are disabled/hidden while signed out; list/status commands return empty/hidden data; sync, capture delete/preview, timer changes and policy calls return "Sign in to use this feature." |
+| TC-DSK-035 | Second account signs in on the same desktop | Previous account's queued worklogs, captures, cached tasks and transparency log are wiped before the new account's data loads; the same account signing back in keeps its hidden queue |
+| TC-DSK-036 | Discard queued worklog on Sync | Confirming "Discard queued" removes the queued entries and updates the queue count; Cancel keeps them |
 
 ### 5.8b Agent integrity (ADR-049, IMP-AGT)
 

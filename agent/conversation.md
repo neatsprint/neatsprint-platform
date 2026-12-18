@@ -4584,3 +4584,60 @@ Diagnosed and fixed the desktop sync stall where 1 worklog and 5 screenshots sta
   enable the no-sprint setting), keep the session active past the idle threshold, and confirm
   the worklog and captures reach the web.
 - Then continue `IMP-AGT-06` managed-device enrollment.
+
+# AI Message: 20261218121845
+
+Added the sprint policy gate and signed-out/account privacy controls to the desktop agent.
+
+## What was done
+- **Desktop** (`852efb4`, PR neatsprint/neatsprint-desktop#31):
+  - Fetches the tenant time policy `/work/policy` (`allow_time_without_sprint` and
+    `idle_threshold_minutes`) during `sync_policy`, caches it in the encrypted store and exposes
+    it in the Timer snapshot.
+  - When the tenant requires a sprint, **Start** is disabled without a selected task that has a
+    sprint, and **Resume** is disabled for a paused timer without a sprint task; both show
+    "Choose a task in a sprint to log time…" and the Rust backend refuses the start/resume
+    locally as well as on the server.
+  - **Track, Capture and Sync** tabs are disabled in the tab bar while signed out, their sections
+    are hidden, and sign-out returns to Account and clears in-memory task/capture/sync/timer data.
+    Sensitive IPC commands now require sign-in: timer pause/resume/stop, task transition, task
+    refresh, capture now/cleanup/toggle/list/preview/delete, sync now, policy sync, remote poll,
+    signed probe. Read commands return empty/hidden defaults while signed out, and
+    `transparency_tail` returns no events.
+  - Local data is scoped to the last signed-in account: the same account keeps its hidden queue
+    across sign-out/restart (preserving existing restart behaviour), while a different account
+    signing in wipes the previous account's queued worklogs, screenshots, cached tasks,
+    transparency log and state before loading the new account. Owner markers are copied on the
+    first sign-out so existing installs preserve the current owner's queue once.
+  - Added a signed-in **Discard queued** button on Sync to clear unsyncable queued worklogs after
+    confirmation, plus the `discard_pending_worklogs` command.
+  - Fixed `remote::wipe_local` to delete the transparency log beside the store instead of the
+    global data directory (also keeps tests from touching the real log).
+- **Docs**: `docs/CHANGELOG.md`, `docs/DESKTOP_AGENT_SETUP.md`, `docs/TEST_PLAN.md`
+  (`TC-DSK-033..036`) updated; this platform commit pins desktop `852efb4`.
+
+## Verification
+- Desktop: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
+  (63 passed; includes sprint-policy and account-switch wipe regression tests), `npm run lint`,
+  `npm run format:check`, `npm run build`; GitHub Actions `build`, CodeQL and
+  `Analyze (actions)` passed on PR #31.
+
+## Decisions / assumptions
+- When `allow_time_without_sprint` is false and no sprint task exists, the desktop cannot start
+  tracking; the person needs a task assigned in a sprint or an admin must enable
+  **Allow logging time without a sprint**.
+- Same-account queued data stays encrypted on disk while signed out but is not visible or
+  actionable; a different account triggers a full local wipe at sign-in. This keeps restart
+  offline queue survival without exposing data across accounts.
+- The 1 existing queued worklog has no sprint and still cannot sync; after rebuilding, use the
+  new **Discard queued** button on Sync to remove it (or enable the no-sprint setting).
+
+## Blocked
+- `IMP-AGT-05` remains blocked on owner-provided Windows Authenticode credentials/choice and the
+  Windows-first/macOS-deferred split confirmation.
+
+## Next
+- Rebuild the desktop agent from `main`; sign in as `ben`, verify Track/Capture/Sync are
+  unavailable before sign-in, verify the old queued worklog can be discarded, and confirm a
+  different account cannot see `ben`'s local queue/captures.
+- Then continue `IMP-AGT-06` managed-device enrollment.

@@ -193,12 +193,24 @@ the authentication or recovery code completes `/auth/login/mfa` before the same 
 registration and session binding runs. The challenge token stays in memory and the password is
 cleared from the form when the second-factor step starts.
 
-Starting a timer opens a Worklog session and a Monitoring session. If Worklog rejects the start
-with a terminal policy error (`sprint_required`, `agent_upgrade_required`, invalid item/sprint,
-permission/device errors or a timer already running elsewhere), the agent cancels the local
-timer and shows the reason instead of queueing work that can never sync. Scheduled and manual
-captures require a live monitoring session; a timer started offline keeps tracking locally and
-queues its worklog, but does not create screenshots until a monitoring session exists.
+Starting a timer opens a Worklog session and a Monitoring session. The agent caches the tenant
+time policy: when `allow_time_without_sprint` is false, Start/Resume without a task in a sprint
+is disabled and refused locally, and the server also rejects a task that has no sprint. If
+Worklog rejects the start with a terminal policy error (`sprint_required`,
+`agent_upgrade_required`, invalid item/sprint, permission/device errors or a timer already
+running elsewhere), the agent cancels the local timer and shows the reason instead of queueing
+work that can never sync. Scheduled and manual captures require a live monitoring session; a
+timer started offline keeps tracking locally and queues its worklog, but does not create
+screenshots until a monitoring session exists.
+
+Track, Capture and Sync — and their IPC commands — are available only while signed in. Their
+sections are hidden and the tabs are disabled while signed out, and list/status commands return
+empty or hidden defaults instead of the previous session's data. The local queue and captures
+belong to the last signed-in account: the same account keeps its hidden queue across sign-out
+and restart, while signing in as a different account wipes the previous account's queued
+worklogs, screenshots, cached tasks and transparency log before the new account loads. A
+signed-in **Discard queued** action on the Sync tab clears unsyncable worklogs after
+confirmation.
 
 ### 5.3 Session on restart
 
@@ -206,7 +218,8 @@ The agent starts **signed out on every launch** (owner decision, 2026-12-13). Th
 kept in the OS keychain only for the life of the running process and is discarded during startup, so
 nothing can sync, capture or track time until the person signs in again. The device key pair, the
 registration and queued worklogs survive the restart, so re-signing in does not require a new device
-approval. Launching the app again while it is already running focuses the existing window and keeps
+approval. The queued worklogs and captures stay hidden while signed out and are wiped if a different
+account signs in. Launching the app again while it is already running focuses the existing window and keeps
 its session; an update restart follows the same rule and asks for a sign-in.
 
 ## 6. CI
