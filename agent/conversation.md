@@ -4641,3 +4641,52 @@ Added the sprint policy gate and signed-out/account privacy controls to the desk
   unavailable before sign-in, verify the old queued worklog can be discarded, and confirm a
   different account cannot see `ben`'s local queue/captures.
 - Then continue `IMP-AGT-06` managed-device enrollment.
+
+# AI Message: 20261218124203
+
+Gated the desktop About tab's support tools behind sign-in.
+
+## Assessment
+- **Diagnostics / Test request / Copy**: not good practice while signed out. Diagnostics exposed
+  local paths (including the Windows username), the masked device id prefix, device state,
+  database size/path, queue and cached-task counts, capture/sync timestamps and transparency log
+  path; `Test request` is a signed API probe; Copy could exfiltrate the snapshot with one click.
+- **Crash reporting / Save DSN / Send test report**: crash logging itself is device-level, but
+  the interactive opt-in, DSN write and test-report network egress should not be available to an
+  arbitrary signed-out person on a shared device; the card also showed the crash log path.
+
+## What was done
+- **Desktop** (`3053013`, PR neatsprint/neatsprint-desktop#32):
+  - About hides Diagnostics (text, Test request, Copy), Crash reporting (opt-in, Save DSN, Send
+    test report) and Local database cards while signed out, with a "Support tools" note:
+    "Sign in to view diagnostics, manage crash reporting and see local database details."
+  - Backend returns empty diagnostics text, hidden telemetry status, hidden store status and
+    empty transparency path while signed out; `diagnostics`, `set_crash_opt_in`,
+    `set_sentry_dsn`, `send_test_crash_report` and `diagnostics_text` require sign-in, and
+    `agent_status` reports `timer_state` as idle while signed out.
+  - Device-level version, signed update check/install and the privacy copy remain visible.
+  - Local crash logging still records scrubbed crashes via the panic hook; only management and
+    sending controls are gated.
+- **Docs**: `docs/CHANGELOG.md`, `docs/DESKTOP_AGENT_SETUP.md`, `docs/TEST_PLAN.md`
+  (`TC-DSK-037`) updated; platform commit pins desktop `3053013`.
+
+## Verification
+- Desktop: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`
+  (63 passed), `npm run lint`, `npm run format:check`, `npm run build`; GitHub Actions `build`,
+  CodeQL and `Analyze (actions)` passed on PR #32.
+
+## Decisions / assumptions
+- Crash-report management is treated as an account-scoped support tool on shared devices; if a
+  future requirement needs pre-sign-in crash reporting opt-in, it can be reintroduced with
+  redacted status and no local path/DSN controls.
+- Local database details were gated in the same pass because they expose the store path,
+  queue counts and cached task count.
+
+## Blocked
+- `IMP-AGT-05` remains blocked on owner-provided Windows Authenticode credentials/choice and the
+  Windows-first/macOS-deferred split confirmation.
+
+## Next
+- Rebuild the desktop agent from `main`; verify About shows the Support tools sign-in note while
+  signed out and all diagnostics/crash/database controls return after sign-in.
+- Then continue `IMP-AGT-06` managed-device enrollment.

@@ -301,6 +301,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-DSK-034 | Signed-out desktop tabs and IPC | Track, Capture and Sync tabs are disabled/hidden while signed out; list/status commands return empty/hidden data; sync, capture delete/preview, timer changes and policy calls return "Sign in to use this feature." |
 | TC-DSK-035 | Second account signs in on the same desktop | Previous account's queued worklogs, captures, cached tasks and transparency log are wiped before the new account's data loads; the same account signing back in keeps its hidden queue |
 | TC-DSK-036 | Discard queued worklog on Sync | Confirming "Discard queued" removes the queued entries and updates the queue count; Cancel keeps them |
+| TC-DSK-037 | About tab while signed out | Diagnostics/Test request/Copy, Crash reporting options and Local database details are hidden with a sign-in note; their IPC commands return hidden/empty data or "Sign in to use this feature."; version, updates and privacy copy remain available |
 
 ### 5.8b Agent integrity (ADR-049, IMP-AGT)
 

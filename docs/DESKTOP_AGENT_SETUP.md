@@ -210,7 +210,10 @@ belong to the last signed-in account: the same account keeps its hidden queue ac
 and restart, while signing in as a different account wipes the previous account's queued
 worklogs, screenshots, cached tasks and transparency log before the new account loads. A
 signed-in **Discard queued** action on the Sync tab clears unsyncable worklogs after
-confirmation.
+confirmation. The About tab likewise hides Diagnostics (text, Test request, Copy), Crash
+reporting (opt-in, Save DSN, Send test report) and Local database details while signed out,
+showing a sign-in note instead; only version, signed update checks and privacy copy remain
+available to a signed-out device user.
 
 ### 5.3 Session on restart
 
