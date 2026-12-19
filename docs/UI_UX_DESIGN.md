@@ -468,7 +468,8 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 ### S-15 Transparency log
 
 - **Layout**: filterable timeline (date, project, status) with export.
-- **Rows**: time, project/item, device, capture status, deletion time.
+- **Rows**: time, project/item, device, capture status, deletion time, shown in the tenant
+  timezone (e.g. Asia/Colombo) with the zone noted on the page.
 - **Copy**: "This is everything NeatSprint recorded about your work."
 
 ### S-16 Reports hub
@@ -924,7 +925,8 @@ card with **Stop timer** (the desktop agent performs the stop, ADR-040).
 ### 10.3 Dates, numbers, time
 
 - Dates: `21 Nov 2026`; relative within 7 days (`Yesterday`, `Tue 18 Nov`).
-- Time: 24-hour (`14:30`) with the user's timezone shown in settings.
+- Time: 24-hour (`14:30`) in the tenant timezone from tenant settings; server-rendered
+  monitoring, transparency, audit and device/user timestamps use that zone and label it.
 - Durations: `1h 24m`, never `84m` in UI (exact seconds in tooltips).
 - Numbers: locale-aware thousands separators; points shown without decimals unless half-points.
 

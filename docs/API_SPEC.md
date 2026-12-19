@@ -589,6 +589,12 @@ accounts are excluded from another user's team scope. Out-of-scope captures are 
 `404` for content/filter), and a failed scope lookup returns `503`. `view_all` (OWNER) sees the
 whole tenant.
 
+`from`/`to` on `/monitor/screenshots`, `/monitor/screenshots/mine`, `/monitor/sessions`,
+`/monitor/capture-gaps` and `/monitor/transparency` are calendar days in the tenant's configured
+timezone (`tenant_settings.timezone`, read through Core `GET /internal/tenants/{id}/display-settings`;
+UTC fallback when missing or invalid) and are converted to UTC query bounds. Response timestamps
+stay UTC ISO values; the web renders them in the tenant timezone and labels the zone.
+
 **Capture leases and signed receipts (`IMP-AGT-01`, ADR-049):**
 
 `POST /monitor/devices/{id}/capture-leases` returns the device's ACTIVE lease (`id`, `tenant_id`,

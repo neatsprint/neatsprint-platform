@@ -4735,3 +4735,47 @@ Scoped team-lead Monitoring so a team lead sees only their own and their team me
 - Refresh the web app as Laksiri and confirm Monitoring shows only his and Suran's captures;
   confirm Ben still sees everyone and Suran has no Monitoring tab. Cached scope clears within 60 s.
 - Then continue `IMP-AGT-06` managed-device enrollment.
+
+# AI Message: 20261219210732
+
+Fixed the Transparency (and other monitoring/admin) timestamps showing UTC instead of Asia/Colombo.
+
+## Root cause
+- Server-rendered Next.js pages called `new Date(...).toLocaleString()`, which uses the web
+  container's UTC timezone, not the tenant timezone configured in `tenant_settings` (Asia/Colombo).
+- The monitoring API interpreted `from`/`to` as UTC calendar days, and the web defaulted the
+  date range using UTC, so local-day filtering was also offset by 5.5 hours.
+
+## What was done
+- **Monitoring** (`9f594c9`, PR neatsprint/neatsprint-monitoring#15):
+  - Resolves the tenant timezone from Core `GET /internal/tenants/{id}/display-settings`
+    (60 s cache, UTC fallback when missing/unavailable/invalid).
+  - `_range` now builds tenant-timezone calendar-day boundaries (`.astimezone(UTC)`) and all
+    screenshot/session/gap/transparency date ranges use it.
+  - Added `tzdata` for reliable ZoneInfo on Windows/minimal environments; tests for boundaries,
+    caching and fallbacks (38 passed).
+- **Web** (`d24c185`, PR neatsprint/neatsprint-web#40):
+  - Timezone-aware date/time helpers with tests (`formatDateTime` now supports `timeZone`,
+    `isoDayInTimeZone`, `shiftIsoDay`, `resolveTimeZone`).
+  - Server pages fetch the tenant timezone from Core settings and render timestamps in it with
+    the 24-hour `19 Dec 2026 · 20:02` format and a \"Times are shown in Asia/Colombo.\" label.
+  - Applied to Transparency, Team monitoring, admin audit, devices and users; default
+    date-range days are computed in the tenant timezone too.
+  - Lint (0 errors), typecheck, tests (144 passed), build passed.
+- **Docs**: `API_SPEC.md`, `UI_UX_DESIGN.md`, `TEST_PLAN.md` (`TC-MON-018`), `CHANGELOG.md`
+  updated; platform commit pins Monitoring `9f594c9` and Web `d24c185`.
+
+## Verification
+- Live stack rebuilt/restarted for Monitoring and Web.
+- `acme-labs` owner Transparency page with `Asia/Colombo` now renders the `2026-12-17 05:03`
+  UTC capture as `17 Dec 2026 · 10:33` and notes `Times are shown in Asia/Colombo.`
+- `_range` for 2026-12-17 in `Asia/Colombo` resolves to 2026-12-16 18:30 UTC - 2026-12-17 18:30 UTC.
+- Both service PRs passed CI, CodeQL and analysis checks.
+
+## Blocked
+- `IMP-AGT-05` remains blocked on owner-provided Windows Authenticode credentials/choice and the
+  Windows-first/macOS-deferred split confirmation.
+
+## Next
+- Reload the web app as Laksiri; Transparency times should now show Asia/Colombo (e.g. +5:30)
+  with the timezone label. Then continue `IMP-AGT-06` managed-device enrollment.

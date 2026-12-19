@@ -237,6 +237,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-MON-015 | Transparency log completeness | Every capture/delete appears for the owner |
 | TC-MON-016 | Remote wipe command | Agent clears DB/tokens and exits, server records ack |
 | TC-MON-017 | Team lead opens Monitoring gallery | Sees own and team members' visible captures only; tenant OWNER's captures are excluded even if the owner is on the team; direct content access to out-of-scope captures returns 404; scope lookup failure returns 503 |
+| TC-MON-018 | Tenant timezone Asia/Colombo with a 14:32 UTC capture | Transparency, Team monitoring, audit, device and user timestamps render in the tenant timezone (e.g. `19 Dec 2026 · 20:02`) and label the zone; `from`/`to` calendar days and default ranges use the tenant timezone; missing/invalid zone falls back to UTC |
 
 ### 5.7 TS-07 Web UI & Accessibility
 
