@@ -262,6 +262,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-UI-017 | Page headers without eyebrows | `/reports`, `/admin/users`, `/admin/roles`, `/admin/settings`, `/admin/audit` and `/me` render the title as the first line at the top left (no "Insights", "Administration", "Admin / Audit" or "Account" line) |
 | TC-UI-018 | Sidebar privacy tooltip | The card shows the shield icon, "Your privacy" and a chevron control; clicking the chevron opens the screenshot sentence in a tooltip pop-up, a second click/Escape/outside click closes it, and hover does not open it |
 | TC-UI-019 | Log time default date | Opening "Log time" for a new entry on `/timesheet` pre-fills the Date field with today's local date even when another week is being viewed; editing an entry keeps that entry's date |
+| TC-UI-020 | Security tab change password | `/me/security` shows a "Change password" option and no password inputs until chosen; choosing it reveals Current password, New password, Confirm new password, "Update password" and "Cancel"; Cancel hides and clears the fields; success closes the form and toasts; Google-only accounts see only the Google note and no option |
 
 ### 5.8 TS-08 Desktop Agent
 

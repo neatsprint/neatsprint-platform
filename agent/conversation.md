@@ -4779,3 +4779,39 @@ Fixed the Transparency (and other monitoring/admin) timestamps showing UTC inste
 ## Next
 - Reload the web app as Laksiri; Transparency times should now show Asia/Colombo (e.g. +5:30)
   with the timezone label. Then continue `IMP-AGT-06` managed-device enrollment.
+
+# AI Message: 20261219230312
+
+Collapsed the Security tab password change behind an explicit Change password option.
+
+## What was done
+- **Web** (`78922f5`, PR neatsprint/neatsprint-web#41): `/me/security` Password card now shows
+  only a **Change password** button by default. Choosing it reveals Current password, New
+  password, Confirm new password, **Update password** and **Cancel**.
+  - **Cancel** hides and clears the fields and clears any inline error.
+  - A successful update closes the form, clears the fields and shows the existing
+    "Password updated" toast.
+  - Google-only accounts still see only the existing Google sign-in note with no change option.
+  - Added unit tests for hidden-by-default, reveal, cancel reset, mismatch, success closing the
+    form and Google-only accounts (5 in `password-panel.test.tsx`).
+- **Docs**: `UI_UX_DESIGN.md` S-32, `TEST_PLAN.md` (`TC-UI-020`) and `CHANGELOG.md` updated;
+  platform commit pins Web `78922f5`.
+
+## Verification
+- Web: `npm run lint` (0 errors), `npm run typecheck`, `npm test` (145 passed), `npm run build`.
+- GitHub Actions CI, CodeQL and Analyze checks passed on PR #41.
+
+## Decisions / assumptions
+- The form starts collapsed on every page load; after success or Cancel it returns to the
+  collapsed Change password option.
+- Existing password validation, server error handling and session-revocation behaviour are
+  unchanged.
+
+## Blocked
+- `IMP-AGT-05` remains blocked on owner-provided Windows Authenticode credentials/choice and the
+  Windows-first/macOS-deferred split confirmation.
+
+## Next
+- Rebuild/reload the web app and open `/me/security`: confirm only Change password is shown until
+  selected, and that Cancel/success collapse the fields again. Then continue `IMP-AGT-06`
+  managed-device enrollment.

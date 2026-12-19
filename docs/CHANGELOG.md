@@ -75,6 +75,12 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-19 - **Security tab password change is opt-in**: `/me/security` now shows a
+  **Change password** option on the Password card instead of displaying the password fields
+  immediately. Choosing it reveals Current password, New password, Confirm new password,
+  Update password and Cancel; Cancel hides and clears the fields, and a successful update closes
+  the form and clears them. Google-only accounts keep the existing note with no change option.
+  Web `78922f5`.
 - 2026-12-16 - **Timesheet "Log time" defaults to today**: a new manual time entry now opens with
   the current local date in the Date field instead of the start of the week being viewed; editing
   an existing entry still shows that entry's date.

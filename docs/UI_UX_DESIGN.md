@@ -614,12 +614,14 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 - **Layout**: two cards — **Password**, then **Authenticator app** — with a status chip
   (`Enabled` / `Not enabled`) on the second.
 - **Password card**: copy "Use at least 10 characters with uppercase, lowercase and a digit.
-  Changing your password signs out your other sessions." Fields **Current password**, **New
-  password**, **Confirm new password**, button **"Update password"**. Client checks the match and
-  minimum length; a server policy message appears inline. Success clears the fields and toasts
-  "Password updated" / *"Your other sessions were signed out."* Google-only accounts
-  (`has_password=false`) see a note instead of the form: "Your account signs in with Google and has
-  no password here. Use Forgot password on the sign-in page if you want to set one."
+  Changing your password signs out your other sessions." By default the card shows only a
+  **"Change password"** option; selecting it reveals the fields **Current password**, **New
+  password**, **Confirm new password**, button **"Update password"** and **"Cancel"**. Cancel
+  hides and clears the fields. Client checks the match and minimum length; a server policy
+  message appears inline. Success closes the form, clears the fields and toasts "Password updated"
+  / *"Your other sessions were signed out."* Google-only accounts (`has_password=false`) see a
+  note instead of the option: "Your account signs in with Google and has no password here. Use
+  Forgot password on the sign-in page if you want to set one."
 - **Not enrolled**: explanatory line and **"Set up authenticator"**. Starting enrolment shows a QR
   code, the manual base32 key, a 6-digit confirm field and **"Confirm and enable"** / **"Cancel"**.
 - **Just enabled**: a one-time panel listing 10 recovery codes with **"Copy codes"** and
