@@ -582,6 +582,13 @@ See §3.7 for payload examples.
 | GET | `/monitor/transparency` | Personal log | self |
 | GET | `/monitor/policy` | Effective capture policy | — |
 
+For `monitor:data:view_team` without `view_all`, `/monitor/screenshots`, `/monitor/sessions`,
+`/monitor/capture-gaps` and `/monitor/screenshots/{id}/content` are limited to the caller and
+members of their teams resolved through Team `/internal/users/{id}/scope`; tenant `OWNER`
+accounts are excluded from another user's team scope. Out-of-scope captures are omitted (or
+`404` for content/filter), and a failed scope lookup returns `503`. `view_all` (OWNER) sees the
+whole tenant.
+
 **Capture leases and signed receipts (`IMP-AGT-01`, ADR-049):**
 
 `POST /monitor/devices/{id}/capture-leases` returns the device's ACTIVE lease (`id`, `tenant_id`,
@@ -1259,9 +1266,9 @@ Service-to-service calls are authenticated with a service token (`aud=service:<n
 | Caller | Callee | Endpoint | Purpose |
 | :--- | :--- | :--- | :--- |
 | Task | IAM | `POST /internal/users/lookup` | Validate assignees (batch, tenant-scoped) |
-| Team | IAM | `POST /internal/users/lookup` | Membership validation |
+| Team | IAM | `POST /internal/users/lookup` | Membership validation and role codes for team-scope owner exclusion |
 | Task / Worklog | Team | `GET /internal/teams/{id}/members` | Access scope |
-| Worklog | Team | `GET /internal/users/{id}/scope` | Team-scoped idle review / timesheet scope (ADR-025) |
+| Worklog / Monitoring | Team | `GET /internal/users/{id}/scope` | Team-scoped idle review, timesheet and monitoring scope (ADR-025) |
 | Worklog | Task | `GET /internal/items/{id}` | Item/project existence |
 | Monitoring | Worklog | `GET /internal/sessions/{id}` | Session validity |
 | Reports | IAM | `POST /internal/users/lookup` | User display names in exports |

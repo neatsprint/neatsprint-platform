@@ -391,7 +391,9 @@ Access = f( permission in token, tenant match, resource scope, module enabled )
   - Task: a project with no linked teams is open to the tenant; otherwise membership in a
     linked team is required (`task:project:create` holders bypass).
   - Team: membership or tenant-wide permission.
-  - Worklog/Monitoring: own / team / tenant scope.
+  - Worklog/Monitoring: own / team / tenant scope. Team scope is the caller plus members of
+    their teams; tenant `OWNER` accounts are excluded from another user's team scope, so a team
+    lead sees only their own and team members' captures/time, never the owner's.
 - **Assignment scope.** An assignee must be an active tenant user and, for team-scoped projects,
   a member of a linked team; IAM is the source of truth, cached 60 s.
 - Permission checks are centralised in a dependency/decorator, never copy-pasted.
@@ -486,8 +488,12 @@ it to `PENDING` before the owner can correct it.
 | `monitor:config:manage` | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | `monitor:device:manage` | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
 
-Note: viewing **content** is additionally constrained by the pending/visible state and the
-deletion tombstone. No permission grants access to deleted pixels.
+Note: team-scoped callers (`monitor:data:view_team` without `view_all`) see only themselves
+and members of their teams. Tenant `OWNER` accounts are excluded from another user's team scope
+(via IAM's internal role lookup), so a team lead cannot view the owner's captures even when the
+owner is listed on the team. A failed scope lookup fails closed with `503`. Viewing **content**
+is additionally constrained by the pending/visible state and the deletion tombstone. No
+permission grants access to deleted pixels.
 
 **Reports**
 

@@ -462,7 +462,8 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
   retry.
 - **Pending**: never shown; if a date range includes pending captures the count says "in review".
 - **Audit notice**: "Viewing a screenshot is recorded in the audit log." persistent, small.
-- **Permission**: `monitor:data:view_team` / `view_all`.
+- **Permission**: `monitor:data:view_team` / `view_all`. Team-scoped viewers see only their own
+  and their team members' captures; tenant `OWNER` accounts are excluded from their team scope.
 
 ### S-15 Transparency log
 

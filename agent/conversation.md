@@ -4690,3 +4690,48 @@ Gated the desktop About tab's support tools behind sign-in.
 - Rebuild the desktop agent from `main`; verify About shows the Support tools sign-in note while
   signed out and all diagnostics/crash/database controls return after sign-in.
 - Then continue `IMP-AGT-06` managed-device enrollment.
+
+# AI Message: 20261219152157
+
+Scoped team-lead Monitoring so a team lead sees only their own and their team members' screenshots.
+
+## Root cause
+- The Monitoring gallery already uses team scope via Team `GET /internal/users/{user_id}/scope`,
+  but that scope returned every member of every team the caller belongs to.
+- In the `neatsprint` tenant, Ben (`OWNER`) is listed as a `MEMBER` of `AI Inv Team`, which is led
+  by Laksiri. Laksiri therefore resolved to `Ben + Laksiri + Suran` and could see Ben's captures.
+- Suran (`MEMBER`) has no `monitor:data:view_team`, so Monitoring stays hidden; Ben (`OWNER`)
+  keeps `monitor:data:view_all` and still sees the whole tenant.
+
+## What was done
+- **IAM** (`62f2c5f`, PR neatsprint/neatsprint-iam#36): `POST /internal/users/lookup` now includes
+  sorted `roles` per user.
+- **Team** (`15d9dde`, PR neatsprint/neatsprint-team#7): `GET /internal/users/{id}/scope` strips
+  tenant `OWNER` accounts from another user's scope using the IAM lookup; role lookup failure or
+  missing token fails closed with `503`. Added unit tests for owner exclusion and fail-closed
+  behaviour.
+- **Docs**: `SECURITY.md`, `API_SPEC.md`, `UI_UX_DESIGN.md`, `TEST_PLAN.md` (`TC-MON-017`),
+  `CHANGELOG.md` updated; platform commit pins IAM `62f2c5f` and Team `15d9dde`.
+- **Live stack** rebuilt for IAM and Team, Monitoring restarted to clear its 60 s scope cache.
+  Verified Laksiri's scope now returns only Laksiri and Suran; IAM lookup reports Ben as `OWNER`.
+  No tenant settings or team memberships were changed.
+
+## Verification
+- IAM: `ruff check .`, `mypy src`, `pytest` (108 passed); PR CI, CodeQL and Analyze passed.
+- Team: `ruff check .`, `mypy src`, `pytest` (11 passed); PR CI, CodeQL and Analyze passed.
+- Live `neatsprint` scope endpoint: `user_ids` = Laksiri + Suran (Ben excluded).
+
+## Decisions / assumptions
+- Tenant owners are excluded from another user's team scope by policy, rather than requiring the
+  owner to be removed from every team they join. Owners still have tenant-wide visibility.
+- Scope for Worklog uses the same Team endpoint, so a team lead also no longer sees an owner's
+  timesheet/idle data through team scope. Team memberships and tenant settings were left intact.
+
+## Blocked
+- `IMP-AGT-05` remains blocked on owner-provided Windows Authenticode credentials/choice and the
+  Windows-first/macOS-deferred split confirmation.
+
+## Next
+- Refresh the web app as Laksiri and confirm Monitoring shows only his and Suran's captures;
+  confirm Ben still sees everyone and Suran has no Monitoring tab. Cached scope clears within 60 s.
+- Then continue `IMP-AGT-06` managed-device enrollment.

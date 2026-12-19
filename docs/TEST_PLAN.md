@@ -236,6 +236,7 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-MON-014 | Cross-tenant screenshot id | 404 |
 | TC-MON-015 | Transparency log completeness | Every capture/delete appears for the owner |
 | TC-MON-016 | Remote wipe command | Agent clears DB/tokens and exits, server records ack |
+| TC-MON-017 | Team lead opens Monitoring gallery | Sees own and team members' visible captures only; tenant OWNER's captures are excluded even if the owner is on the team; direct content access to out-of-scope captures returns 404; scope lookup failure returns 503 |
 
 ### 5.7 TS-07 Web UI & Accessibility
 
