@@ -105,8 +105,8 @@ implemented on 2026-12-08; the remaining two have working workarounds.
 | :--- | :--- | :--- |
 | `PATCH /tasks/sprints/{id}` (rename, goal, dates) | `M2-T10` sprint CRUD | **Closed 2026-12-08** — task `a3fa699`, web `05a8a3d` |
 | `PATCH` / `DELETE /tasks/comments/{id}` | `M2-T08` comment edit/delete | **Closed 2026-12-08** — task `a3fa699`, web `05a8a3d`; edits set `edited_at` |
-| `GET /tasks/sync?since=` (task delta) | desktop task cache | Open — the agent pulls `/tasks/projects` and each project backlog |
-| `GET /reports/exports/{id}` (single job status) | export centre | Open — clients poll `GET /reports/exports` |
+| `GET /tasks/sync?since=` (task delta) | desktop task cache | **Closed 2026-12-20** - task `08a2bdb` |
+| `GET /reports/exports/{id}` (single job status) | export centre | **Closed 2026-12-20** - reports `83fc4e0` |
 
 The two closed gaps are verified by 18 live API assertions (author/moderator permissions, edited_at,
 soft delete, sprint edit/restore, invalid date range) and a Playwright drawer journey.

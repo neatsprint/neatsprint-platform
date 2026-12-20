@@ -439,7 +439,10 @@ linked PR merges, a valid transition moves the item to `DONE`. Unsupported event
 ignored.
 
 **Contract gaps.** Sprint editing and comment edit/soft-delete are implemented (2026-12-08). The
-remaining v1 gap is `GET /tasks/sync?since=` (desktop task delta); the agent pulls `/tasks/projects`
+`GET /tasks/sync?since=` is implemented (2026-12-20) for the desktop task delta: it returns
+accessible `projects`, `sprints`, active `items` and `deleted_item_ids` changed after an optional
+UTC `since` cursor (omitted returns a full non-deleted snapshot), plus `server_time` for the next
+cursor. The desktop agent still pulls `/tasks/projects`
 and each project backlog instead. It is tracked in `PRE_PHASE2_CLOSEOUT.md` §6. Comment edits set
 `edited_at`; the list payload now returns it.
 
@@ -697,10 +700,11 @@ DELETE /api/v1/monitor/screenshots/{id}
 | GET | `/reports/export` | Immediate CSV export | `report:export` |
 | POST | `/reports/exports` | Queue an export job (202) | `report:export` |
 | GET | `/reports/exports` | My export jobs | `report:export` |
+| GET | `/reports/exports/{id}` | Read one export job status (owner/tenant scoped) | `report:export` |
 | GET | `/reports/exports/{id}/download` | Download a completed export | `report:export` |
 
-The v1 catalogue's `GET /reports/exports/{id}` (single-job status) is not routed; clients poll
-`GET /reports/exports` for the job list. Backfill is internal: `POST /internal/backfill` (§4).
+`GET /reports/exports/{id}` returns the job status payload for its owner and `404 not_found` for
+foreign rows. Backfill is internal: `POST /internal/backfill` (§4).
 
 ### 2.9 Chat (P2) - `/api/v1/chat` — *ADR-030*
 

@@ -32,7 +32,8 @@ minio          :9000 (api) / :9001 (console)
 mailpit        :8025 (ui) / :1025 (smtp)
 ```
 
-Optional profile `observability`: prometheus `9090`, grafana `3001`, loki `3100`, promtail.
+Optional profile `observability`: prometheus `9090`, grafana `3001`, loki `3100`, promtail,
+otel-collector `4317/4318`.
 Optional profile `chaos`: toxiproxy for latency/failure testing.
 
 Rules:
@@ -340,9 +341,13 @@ Before a service is considered production-ready:
 - [x] **IMP-OPS-04 (Makefile completeness)**: Add `migrate`, `seed` and `staging` targets to the
   root `Makefile` (`IMP-T09`). **Done 2026-12-07**: all three targets exist (plus `test`, `lint`,
   `e2e`).
-- [ ] **IMP-OPS-05 (Loki / Promtail & OpenTelemetry Collector profiles)**: Wire Loki + Promtail and
+- [x] **IMP-OPS-05 (Loki / Promtail & OpenTelemetry Collector profiles)**: Wire Loki + Promtail and
   an OTel Collector into the `observability` Compose profile (currently only Prometheus and Grafana
   are defined in `docker-compose.yml`).
+  Done 2026-12-20: `docker-compose.yml` profile now defines `loki` (`:3100`), `promtail`
+  (Docker-socket log discovery to Loki), and `otel-collector` (OTLP `4317/4318`, batch processing,
+  debug metrics/traces and OTLP logs to Loki), with configs under `infra/observability/` and a
+  provisioned Loki datasource in Grafana; `.env.example` documents the optional ports.
 
 ---
 

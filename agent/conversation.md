@@ -4923,3 +4923,18 @@ Completed the test/quality improvements (`IMP-TST-03` and `IMP-TST-04`).
 ## Follow-ups
 - Full Playwright E2E suite will run in GitHub Actions `e2e` on main push (new journeys added; not all were executed locally in this batch).
 - Remaining: observability (Loki/OTel, dead-letter/consumer lag), API contract gaps, Dependabot triage/merge, release-notes prep, then AWS EC2/S3 website/blog.
+
+
+# AI Message: 20261220163000
+
+Completed the observability Compose profile (`IMP-OPS-05`) and closed the two remaining API contract gaps.
+
+## What was done
+- **IMP-OPS-05**: `docker-compose.yml` observability profile now includes `loki` (`:3100`), `promtail` (Docker-socket log discovery) and `otel-collector` (OTLP `4317/4318`, batch, debug traces/metrics and OTLP logs to Loki), with configs in `infra/observability/{loki,promtail,otel}/`, a provisioned Grafana Loki datasource, `.env.example` optional ports (`LOKI_PORT`, `OTEL_GRPC_PORT`, `OTEL_HTTP_PORT`) and updated DevOps docs. `docker compose --profile observability config` passes.
+- **API contract gap - Task** (`08a2bdb`, PR #15): added `GET /tasks/sync?since=` returning accessible projects, sprints, active items and `deleted_item_ids` updated after an optional UTC-normalised cursor (full non-deleted snapshot without `since`) plus `server_time`; ruff/mypy/pytest (53 passed).
+- **API contract gap - Reports** (`83fc4e0`, PR #13): added `GET /reports/exports/{export_id}` for the caller's export job status with tenant/user scoping and 404 for foreign rows; ruff/mypy/pytest (23 passed).
+- **Docs**: `API_SPEC.md`, `PRE_PHASE2_CLOSEOUT.md`, `DEVOPS.md` and `CHANGELOG.md` updated; Task and Reports submodule pins refreshed.
+
+## Not done / remaining
+- `IMP-ARC-04` (dead-letter stream routing and `outbox_pending`/`stream_consumer_lag` gauges) remains open; it needs coordinated changes in `neatsprint-lib` (outbox relay metrics) and the IAM/Reports/Task stream consumers plus a library release.
+- Dependabot PR triage/merge, release-notes prep, and the AWS EC2/S3 website/blog tasks are still pending.

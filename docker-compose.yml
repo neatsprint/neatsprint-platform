@@ -491,6 +491,44 @@ services:
     depends_on:
       - prometheus
 
+  loki:
+    image: grafana/loki:3.4.2
+    profiles: [observability]
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki-config.yml"]
+    networks: [neatsprint]
+    ports:
+      - "${LOKI_PORT:-3100}:3100"
+    volumes:
+      - ./infra/observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - lokidata:/loki
+
+  promtail:
+    image: grafana/promtail:3.4.2
+    profiles: [observability]
+    restart: unless-stopped
+    command: ["-config.file=/etc/promtail/promtail-config.yml"]
+    networks: [neatsprint]
+    volumes:
+      - ./infra/observability/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.123.0
+    profiles: [observability]
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yml"]
+    networks: [neatsprint]
+    ports:
+      - "${OTEL_GRPC_PORT:-4317}:4317"
+      - "${OTEL_HTTP_PORT:-4318}:4318"
+    volumes:
+      - ./infra/observability/otel/otel-collector.yml:/etc/otelcol/config.yml:ro
+    depends_on:
+      - loki
+
 networks:
   neatsprint:
     name: ${COMPOSE_PROJECT_NAME:-neatsprint}
@@ -499,5 +537,6 @@ volumes:
   pgdata:
   redisdata:
   miniodata:
+  lokidata:
 
 
