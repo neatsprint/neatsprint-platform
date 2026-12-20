@@ -24,19 +24,19 @@ project.
 
 ### 1.1 What changed from the reference documents
 
-| Reference claim | Problem | Resolution |
-| :--- | :--- | :--- |
-| Backend is "Node.js/Go/Rust" in Step 1 but "FastAPI" in tech-design | Contradiction | **Python 3.12 + FastAPI** (ADR-001) |
-| Gateway ports 8001–8008 in Step 4 vs 8001–8009 in README | Drift | Canonical port map in §3.2; all containers listen on 8000 internally |
-| "Server never sees unencrypted screenshots" (Step 14) yet AI analyses screenshots (Step 21) and managers view them (Step 7) | Impossible combination | **KMS envelope encryption**; server decrypts only for authorised, audited views (ADR-005) |
-| Deletion window described locally (Step 8) and server-side (Step 14) | Two conflicting truths | **Server-authoritative privacy window** with client-side review tray (ADR-006) |
-| Services "trust injected headers, do not re-verify" (Step 4) but "Zero Trust, services validate JWT" (Step 9) | Contradiction | **Both**: gateway validates, services also validate via JWKS (ADR-007) |
-| Reports join read replicas of several databases (Step 19) | Cross-database joins impossible | **Read-model projections** in the reports service (ADR-008) |
-| Device binding on CPU serial/MAC (Step 16) | Spoofable, privacy-invasive, brittle | **Device key pair + signed request nonce**, OS keychain (ADR-010) |
-| Screenshot E2E encryption while AI reads them | Impossible | Same as ADR-005 |
-| Two incompatible permission formats (`TASK_CREATE` vs `task:item:create`) | Drift | One format, lowercase `domain:resource:action` |
-| Chat described as DMs in Phase 2 but "one channel per team" in scope | Ambiguity | Team channels only in P2 MVP; DMs later |
-| MVP roadmap already ticked `[x]` | Misleading progress | Reset to `[ ]`; progress lives in this plan |
+| Reference claim                                                                                                             | Problem                              | Resolution                                                                                |
+| :-------------------------------------------------------------------------------------------------------------------------- | :----------------------------------- | :---------------------------------------------------------------------------------------- |
+| Backend is "Node.js/Go/Rust" in Step 1 but "FastAPI" in tech-design                                                         | Contradiction                        | **Python 3.12 + FastAPI** (ADR-001)                                                       |
+| Gateway ports 8001–8008 in Step 4 vs 8001–8009 in README                                                                    | Drift                                | Canonical port map in §3.2; all containers listen on 8000 internally                      |
+| "Server never sees unencrypted screenshots" (Step 14) yet AI analyses screenshots (Step 21) and managers view them (Step 7) | Impossible combination               | **KMS envelope encryption**; server decrypts only for authorised, audited views (ADR-005) |
+| Deletion window described locally (Step 8) and server-side (Step 14)                                                        | Two conflicting truths               | **Server-authoritative privacy window** with client-side review tray (ADR-006)            |
+| Services "trust injected headers, do not re-verify" (Step 4) but "Zero Trust, services validate JWT" (Step 9)               | Contradiction                        | **Both**: gateway validates, services also validate via JWKS (ADR-007)                    |
+| Reports join read replicas of several databases (Step 19)                                                                   | Cross-database joins impossible      | **Read-model projections** in the reports service (ADR-008)                               |
+| Device binding on CPU serial/MAC (Step 16)                                                                                  | Spoofable, privacy-invasive, brittle | **Device key pair + signed request nonce**, OS keychain (ADR-010)                         |
+| Screenshot E2E encryption while AI reads them                                                                               | Impossible                           | Same as ADR-005                                                                           |
+| Two incompatible permission formats (`TASK_CREATE` vs `task:item:create`)                                                   | Drift                                | One format, lowercase `domain:resource:action`                                            |
+| Chat described as DMs in Phase 2 but "one channel per team" in scope                                                        | Ambiguity                            | Team channels only in P2 MVP; DMs later                                                   |
+| MVP roadmap already ticked `[x]`                                                                                            | Misleading progress                  | Reset to `[ ]`; progress lives in this plan                                               |
 
 ---
 
@@ -151,21 +151,21 @@ graph TD
 
 ### 3.2 Service catalogue (canonical)
 
-| Service | Repo | Container port | Host (dev) | Path prefix | Owns |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| API Gateway | `neatsprint-apigw` | 8080 / 8443 | 8000 | `/api/v1` | — (stateless) |
-| IAM | `neatsprint-iam` | 8000 | 8001 | `/api/v1/auth`, `/api/v1/iam` | identity, roles, audit |
-| Core | `neatsprint-core` | 8000 | 8002 | `/api/v1/core` | tenants, plans, modules |
-| Task | `neatsprint-task` | 8000 | 8003 | `/api/v1/tasks` | projects, items, sprints |
-| Team | `neatsprint-team` | 8000 | 8004 | `/api/v1/teams` | teams, membership |
-| Worklog | `neatsprint-worklog` | 8000 | 8005 | `/api/v1/work` | sessions, time entries |
-| Monitoring | `neatsprint-monitoring` | 8000 | 8006 | `/api/v1/monitor` | devices, screenshots, privacy |
-| Chat (P2) | `neatsprint-chat` | 8000 | 8007 | `/api/v1/chat` | channels, messages |
-| Reports | `neatsprint-reports` | 8000 | 8008 | `/api/v1/reports` | projections, exports |
-| AI (P3) | `neatsprint-ai` | 8000 | 8009 | `/api/v1/ai` | conversations, summaries, embeddings |
-| Web | `neatsprint-web` | 3000 | 3000 | `/` | UI |
-| Desktop | `neatsprint-desktop` | — | — | — | local agent |
-| Mobile (P2) | `neatsprint-mobile` | — | — | — | app |
+| Service     | Repo                    | Container port | Host (dev) | Path prefix                   | Owns                                 |
+| :---------- | :---------------------- | :------------- | :--------- | :---------------------------- | :----------------------------------- |
+| API Gateway | `neatsprint-apigw`      | 8080 / 8443    | 8000       | `/api/v1`                     | — (stateless)                        |
+| IAM         | `neatsprint-iam`        | 8000           | 8001       | `/api/v1/auth`, `/api/v1/iam` | identity, roles, audit               |
+| Core        | `neatsprint-core`       | 8000           | 8002       | `/api/v1/core`                | tenants, plans, modules              |
+| Task        | `neatsprint-task`       | 8000           | 8003       | `/api/v1/tasks`               | projects, items, sprints             |
+| Team        | `neatsprint-team`       | 8000           | 8004       | `/api/v1/teams`               | teams, membership                    |
+| Worklog     | `neatsprint-worklog`    | 8000           | 8005       | `/api/v1/work`                | sessions, time entries               |
+| Monitoring  | `neatsprint-monitoring` | 8000           | 8006       | `/api/v1/monitor`             | devices, screenshots, privacy        |
+| Chat (P2)   | `neatsprint-chat`       | 8000           | 8007       | `/api/v1/chat`                | channels, messages                   |
+| Reports     | `neatsprint-reports`    | 8000           | 8008       | `/api/v1/reports`             | projections, exports                 |
+| AI (P3)     | `neatsprint-ai`         | 8000           | 8009       | `/api/v1/ai`                  | conversations, summaries, embeddings |
+| Web         | `neatsprint-web`        | 3000           | 3000       | `/`                           | UI                                   |
+| Desktop     | `neatsprint-desktop`    | —              | —          | —                             | local agent                          |
+| Mobile (P2) | `neatsprint-mobile`     | —              | —          | —                             | app                                  |
 
 Infrastructure in dev: PostgreSQL `5432`, Redis `6379`, MinIO `9000/9001`, Mailpit `8025`.
 Internal service-to-service calls use `http://neatsprint-<service>:8000`.
@@ -228,11 +228,11 @@ reuse. Access tokens are never stored in `localStorage` on the web.
 
 ### 4.3 Control plane vs data plane
 
-| Concern | Control plane | Data plane |
-| :--- | :--- | :--- |
-| Who may call | Gateway (signature, expiry, coarse permission) | Service (JWKS + permission + resource scope) |
-| Which tenant | Token `tid`; header must match | `tenant_id` filter on every repository call |
-| Which records | — | Project/team membership resolution in the owning service |
+| Concern       | Control plane                                  | Data plane                                               |
+| :------------ | :--------------------------------------------- | :------------------------------------------------------- |
+| Who may call  | Gateway (signature, expiry, coarse permission) | Service (JWKS + permission + resource scope)             |
+| Which tenant  | Token `tid`; header must match                 | `tenant_id` filter on every repository call              |
+| Which records | —                                              | Project/team membership resolution in the owning service |
 
 The gateway is an optimisation and a single choke point, **not** the security boundary.
 

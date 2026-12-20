@@ -28,6 +28,8 @@ messages or files.
 - Screenshots are encrypted at ingest and visible to the user first.
 - The user can delete a capture inside the configured privacy window; deletion destroys the image
   and any derived embeddings. Managers see a tombstone, never the image.
+- Monitoring is tamper-evident, not tamper-proof: server-issued capture leases, signed receipts and
+  audited deletion intents make skipped or deleted expected captures visible as gaps or tombstones.
 - The workspace admin chooses the interval, privacy window and retention within product limits.
 
 ## Legal bases

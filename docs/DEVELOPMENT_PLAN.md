@@ -31,7 +31,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 11 | In progress (T01-T11) |
-| Agent integrity (IMP-AGT) | 7 | 5 | In progress - IMP-AGT-01..04 done 2026-12-17, IMP-AGT-06 done 2026-12-20; IMP-AGT-05/05b deferred by owner (ADR-051); IMP-AGT-07 in progress |
+| Agent integrity (IMP-AGT) | 7 | 6 | In progress - IMP-AGT-01..04 done 2026-12-17, IMP-AGT-06/07 done 2026-12-20 (07 code/docs/tests; external legal review pending); IMP-AGT-05/05b deferred by owner (ADR-051) |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -982,7 +982,7 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   Monitoring `49e1dbb`, Worklog `c9da564`, Contracts `a928558`, Desktop `d22c7e1`, Web `6291e4d`.
   Unit/route tests and live checks cover approval, revocation, tenant requirement, enforcement
   errors and the desktop timer rollback.
-- [ ] **IMP-AGT-07 (Trust-model docs, legal copy and integrity-check reconciliation)**: Update
+- [x] **IMP-AGT-07 (Trust-model docs, legal copy and integrity-check reconciliation)**: Update
   `SECURITY.md` threat model and §9 to match reality, customer/admin/contract wording and employee
   transparency copy to "tamper-evident" (legal review required), and `TEST_PLAN.md` with
   `TC-AGT-001..010`. If D-9 is approved, implement a signed resource manifest startup check plus a
@@ -990,6 +990,13 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   tamper-proof claim remains; documented controls match implemented code; transparency log shows
   the employee's own gaps/deletions; legal wording reviewed; tests cover the manifest check if
   implemented.
+  Done 2026-12-20 (code/docs/tests; external legal-counsel review remains tracked in
+  `docs/RELEASE_READINESS_REVIEW.md`): `SECURITY.md` states production code signing is deferred
+  (ADR-051) and documents the best-effort signed resource manifest startup check plus in-process
+  watchdog (D-9) and its bypass limits; customer/admin/employee/legal draft copy uses the
+  tamper-evident trust statement (web Transparency log, legal drafts, admin Devices/settings);
+  `TEST_PLAN.md` adds `TC-AGT-009/010`; external counsel review is still required before public
+  launch. Desktop `c8366b7`, Web `d4d9e09`.
 
 Suggested order: `01 -> 02 -> 03 -> 04 -> 06`, with `05` in parallel once certificates exist and
 `07` last. Phase 1 (`IMP-AGT-01..03`) does not depend on the blocked store/Google OAuth items.

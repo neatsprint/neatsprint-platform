@@ -25,6 +25,11 @@ law. Hidden or covert capture is prohibited by product design.
 Monitoring is only available while a user's timer is running, with a visible indicator. Users can
 review and delete captures inside the configured privacy window. Workspace admins must provide the
 required notices and consult their works councils or employee representatives where applicable.
+Monitoring is tamper-evident, not tamper-proof: server-issued capture leases, signed receipts and
+audited deletion intents make skipped or deleted expected captures visible as gaps or tombstones,
+and a tenant may require administrator-approved managed devices. A local administrator can still
+modify or block the agent on a machine they control; non-bypassable monitoring requires an
+employer-managed device or a controlled remote environment.
 
 ## 5. Subscriptions and payment
 

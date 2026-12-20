@@ -4843,3 +4843,26 @@ Recorded the owner's decision to defer production code signing and the next rele
 
 ## Next
 - `IMP-AGT-07` (trust-model docs/copy, D-9 manifest/watchdog, `TC-AGT-009/010`), then `IMP-SEC-04`, `IMP-SBM-*`, `IMP-TST-*`, observability, API contract gaps and Dependabot cleanup; then AWS EC2 test, S3 website/blog.
+
+
+# AI Message: 20261220152053
+
+Completed `IMP-AGT-07` (code, docs and tests; external legal-counsel review remains a separate launch blocker).
+
+## What was done
+- **Desktop** (`c8366b7`, PR #34): `build.rs` now hashes `src-tauri/resources/*` into a manifest and signs it when `INTEGRITY_SIGNING_KEY` is present (unsigned dev builds report `UNSIGNED_DEV`). `integrity.rs` verifies the signature and resource hashes at startup and every 5 minutes in a best-effort in-process watchdog, exposing `integrity_status` to signed-in diagnostics. Bundled `resources/monitoring-notice.txt`. Tests cover valid signed manifest, tampered resource, invalid signature, missing resource, path traversal and unsigned dev builds; full Rust suite (66 passed), fmt and clippy pass.
+- **Web** (`d4d9e09`, PR #43): Terms/Privacy legal content and the employee Transparency log now state monitoring is tamper-evident, not tamper-proof and explain gaps/tombstones and local-admin limits; legal copy test added.
+- **Legal drafts**: `legal/monitoring-disclosure-template.md`, `legal/privacy-policy.md`, `legal/terms-of-service.md` updated with the trust wording (still drafts pending counsel review).
+- **Docs**: `SECURITY.md` states production code signing is deferred (ADR-051) and documents the D-9 manifest/watchdog plus bypass limits; `RELEASE_PIPELINES.md`, `AGENT_INTEGRITY_PLAN.md`, `DEVELOPMENT_PLAN.md`, `TEST_PLAN.md` (`TC-AGT-009` deferred, `TC-AGT-010` code/docs/tests done), `CHANGELOG.md` updated.
+
+## Verification
+- Desktop: `cargo test` (66 passed), `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, PR CI build passed.
+- Web: legal test (3 passed), typecheck, lint, PR CI passed.
+- Docs/copy audit: no remaining tamper-proof claim in product/admin/employee/legal copy; `SECURITY.md` docs now match implemented controls and deferred signing.
+
+## Blocked / pending
+- External legal-counsel review of `legal/` is still required before public cloud launch (`RELEASE_READINESS_REVIEW.md`).
+- Production code signing and release tag remain deferred by ADR-051.
+
+## Next
+- `IMP-SEC-04` BFF CSRF Origin check + `__Host-` cookie prefix in production HTTPS, then `IMP-SBM-*`, `IMP-TST-*`, observability, API contract gaps, Dependabot cleanup and release-notes prep, followed by AWS EC2/S3 website/blog.

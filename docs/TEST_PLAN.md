@@ -318,12 +318,16 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-AGT-008 | Managed-device requirement | With `require_managed_devices` off, STANDARD devices work; with it on, non-managed devices are rejected on monitoring session start/heartbeat/capture lease and worklog timer start/sync with `403 managed_device_required`; an admin approves the registered device key as MANAGED from `/admin/devices` (audited `device.trust_approved` + `device.trust_changed`), after which it works; revoking trust returns it to STANDARD (audited `device.trust_revoked`); revoked devices cannot be approved (`409 device_revoked`); web/no-device monitoring starts are rejected while the requirement is on; `ATTESTED` is reserved only and never issued |
 | TC-AGT-004 | Replay/duplicate/out-of-order/wrong-device capture receipt | Rejected with stable codes (`capture_receipt_duplicate`, `capture_receipt_out_of_order`, `capture_receipt_invalid`, `capture_lease_not_found`); chain head unchanged; identical retry returns original capture |
 | TC-AGT-005 | Offline valid-lease capture | Queued with receipt metadata, uploaded on reconnect and verified/chained; claimed time or slot beyond lease expiry is rejected/unverified |
+| TC-AGT-009 | Production release verification (deferred by ADR-051) | When code signing resumes: Authenticode/notarisation and signed manifest check pass on released artifacts; a tampered artifact is rejected by the updater; release notes do not claim signed production installers while `IMP-AGT-05` is deferred |
+| TC-AGT-010 | Trust-model docs, legal copy and integrity-check audit | No tamper-proof promise remains in product/admin/employee/legal copy; `SECURITY.md` controls match implemented code (leases/receipts/gaps, time verification, agent policy, managed devices, deferred production signing, best-effort manifest/watchdog limits); the employee Transparency log shows their own captures, gaps and deletion intents; external legal-counsel review remains a separate launch blocker |
 | TC-AGT-011 | Machine sleep/hibernate/power-off/lock with timer running | No expected slots for the off/sleep period; timer reconciles to paused; desktop advances its slot cursor so no late capture; slot inside the accepted pre-sleep active interval still needs a receipt or deletion intent |
 
 `TC-AGT-004/005/011` core checks shipped in `IMP-AGT-01`; `TC-AGT-001..003` and the transparency
 portions shipped in `IMP-AGT-02`; `TC-AGT-006` shipped in `IMP-AGT-03`; `TC-AGT-007` shipped in
 `IMP-AGT-04`; `TC-AGT-008` shipped in `IMP-AGT-06` (unit routes and service checks). `TC-AGT-009`
-(production signing, `IMP-AGT-05`) is deferred by ADR-051 and `TC-AGT-010` lands with `IMP-AGT-07`.
+(production signing, `IMP-AGT-05`) is deferred by ADR-051. `TC-AGT-010` shipped with `IMP-AGT-07`
+for docs/copy/D-9 manifest-check tests; external legal-counsel review remains pending in
+`docs/RELEASE_READINESS_REVIEW.md`.
 
 ### 5.9 TS-09..TS-10 (deferred suites)
 

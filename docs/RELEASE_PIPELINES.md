@@ -129,6 +129,24 @@ It is not wired into CI yet: a hosted Android emulator plus Maestro adds roughly
 new runner image, which is not worth it before the first store build. Run it as the release gate
 and rerun it at `P2-T21`.
 
+## 8. Desktop signing and integrity (ADR-049, ADR-051)
+
+- **Production code signing is deferred** by owner decision ADR-051 (2026-12-20): Windows
+  Authenticode and macOS Developer ID/notarisation are not configured yet; development/unsigned
+  artifacts are for testing only, not official signed releases. `IMP-AGT-05` and `IMP-AGT-05b`
+  remain open until the owner approves certificate budget/credentials.
+- **Update signing** stays Ed25519 (minisign) via `TAURI_SIGNING_PRIVATE_KEY`/`..._PASSWORD`;
+  unsigned releases must not be presented as official.
+- **Signed resource manifest**: `services/neatsprint-desktop/src-tauri/build.rs` hashes files in
+  `src-tauri/resources/` into `manifest.json` and signs it with `INTEGRITY_SIGNING_KEY` (base64
+  32-byte Ed25519 seed) when that CI secret is present. The matching public key is embedded; the
+  agent verifies the signature and resource hashes at startup and every five minutes in an
+  in-process best-effort watchdog, exposing `integrity_status` to signed-in diagnostics. Without
+  the secret a build reports `UNSIGNED_DEV`.
+- **Limits**: this check and watchdog are defense-in-depth only. A local administrator can patch
+  the binary/resources or remove the watchdog; they are not tamper-proof controls. No private
+  signing key is stored in the agent or repository.
+
 ## 8. Rollback
 
 - **Store**: halt the staged rollout; the previous version stays available. No OTA channel exists,

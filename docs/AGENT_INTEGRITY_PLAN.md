@@ -1,6 +1,6 @@
 # Desktop Agent Tamper-Evidence & Integrity Plan (ADR-049)
 
-> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01..04` shipped 2026-12-17, `IMP-AGT-06` shipped 2026-12-20, `IMP-AGT-05`/`05b` deferred by owner (ADR-051), `IMP-AGT-07` in progress
+> **Status**: Approved by Laksiri (2026-12-17) - D-1..D-10 accepted as recommended; `IMP-AGT-01..04` shipped 2026-12-17, `IMP-AGT-06`/`07` shipped 2026-12-20 (07 code/docs/tests; external legal review pending), `IMP-AGT-05`/`05b` deferred by owner (ADR-051)
 > **Author**: OpenCade (AI) - **Owner / approver**: Laksiri Fernando
 > **Related**: ADR-005 (KMS screenshot encryption), ADR-010 (device key binding), ADR-017
 > (monotonic time + server clamp), ADR-020 (desktop toolchain), ADR-049; `SECURITY.md` §2/§3/§9;
@@ -243,7 +243,7 @@ an ADR-049 amendment.
 | **IMP-AGT-04 (Done 2026-12-17)** | Tenant/platform `min_agent_version` policy, kernel policy checks on session/heartbeat/sync, admin device view (version/last seen/policy state/gaps), rollout flag | Below-floor agent is blocked with documented error, admin sees devices state, rollout can start in log-only then enforce; current agents remain compatible when off | IMP-AGT-01/03 |
 | **IMP-AGT-05 (Deferred 2026-12-20, ADR-051)** | Production Authenticode + Developer ID/notarisation pipeline, signed release manifest with SHA-256/SBOM, reproducible-build docs/CI check | Release artifacts verify with OS tools; updater rejects wrong/missing signatures; verification instructions reproduce hashes; owner-provided certs documented | Owner certificates / budget |
 | **IMP-AGT-06 (Done 2026-12-20)** | `device.trust_level`, admin approval/MDM one-time enrollment token, tenant `require_managed_devices`, UI; reserved `ATTESTED` hook | Admin can mark/enroll a device as MANAGED and require it; non-managed sessions blocked when setting on; no vendor assumed; audit events written | IMP-AGT-04 + ADR-050 (Core `6e8c616`, Monitoring `49e1dbb`, Worklog `c9da564`, Contracts `a928558`, Desktop `d22c7e1`, Web `6291e4d`) |
-| **IMP-AGT-07** | Trust-model docs/legal/customer/admin copy, `SECURITY.md` reconciliation, optional signed-manifest startup check + best-effort watchdog if D-9 approved, test plan `TC-AGT-*` | No "tamper-proof" claim remains; docs list real implemented controls and limitations; watchdog/check either implemented with tests or removed from claims; legal copy reviewed | All above / legal review |
+| **IMP-AGT-07 (Done 2026-12-20, code/docs/tests; legal review pending)** | Trust-model docs/legal/customer/admin copy, `SECURITY.md` reconciliation, signed-manifest startup check + best-effort watchdog (D-9), test plan `TC-AGT-*` | No "tamper-proof" claim remains; docs list real implemented controls and limitations; watchdog/check implemented with tests and documented as bypassable; legal copy uses tamper-evident wording (external counsel review remains a separate launch blocker) | Desktop `c8366b7`, Web `d4d9e09`; platform docs |
 
 Implementation notes for `IMP-AGT-01` (monitoring `d337fa0`, desktop `22c25f1`, contracts `90796b9`):
 

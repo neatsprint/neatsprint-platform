@@ -645,10 +645,10 @@ JWT signing keys rotate every 90 days with overlapping JWKS; secrets every 180 d
 
 | Control | Implementation |
 | :--- | :--- |
-| Code signing | Authenticode (Windows), Developer ID + notarisation (macOS) are required for official releases; dev signing exists in the desktop repo and production certificates are owner-supplied (`IMP-AGT-05`). Ed25519 signed updates are implemented |
+| Code signing | **Production code signing is deferred** by owner decision ADR-051 (2026-12-20) because certificate services are costly: Windows Authenticode and macOS Developer ID/notarisation are not configured yet, and development/unsigned artifacts are for testing only, not official signed releases. Development signing exists in the desktop repo (`IMP-AGT-05`/`05b` remain open). Ed25519 signed updates are implemented |
 | Update integrity | Signature verified before install; monotonic version prevents downgrade |
 | Local encryption | SQLCipher; key wrapped in OS keychain; never written to disk unwrapped |
-| Tamper detection | Device proofs, audit, session heartbeat and clock-skew checks are implemented. **Implemented (`IMP-AGT-01..04`, `IMP-AGT-06`)**: server-issued capture leases with deterministic slots, Ed25519-signed capture receipts and per-lease chains, `VERIFIED`/`LEGACY_UNVERIFIED` capture labels, signed deletion intents/tombstones, expectation-gap reconciliation with metrics/alerts, `VERIFIED`/`UNVERIFIED` time states with reason codes (totals unchanged), tenant/platform `min_agent_version` policy with log-only rollout, `426 agent_upgrade_required` enforcement, IAM audit/outbox events and the admin device inventory, and the `STANDARD`/`MANAGED` device trust tier with audited admin approval/revocation and optional tenant `require_managed_devices` enforcement (`403 managed_device_required`). Legacy uploads/entries remain unverified and old agents stay compatible while policy is off. `MANAGED` is administrative approval of a registered device key, not hardware attestation; `ATTESTED` is a reserved hook. A watchdog/startup integrity check is **not implemented today** and is tracked in `IMP-AGT-07` (implement or remove the claim) |
+| Tamper detection | Device proofs, audit, session heartbeat and clock-skew checks are implemented. **Implemented (`IMP-AGT-01..04`, `IMP-AGT-06`)**: server-issued capture leases with deterministic slots, Ed25519-signed capture receipts and per-lease chains, `VERIFIED`/`LEGACY_UNVERIFIED` capture labels, signed deletion intents/tombstones, expectation-gap reconciliation with metrics/alerts, `VERIFIED`/`UNVERIFIED` time states with reason codes (totals unchanged), tenant/platform `min_agent_version` policy with log-only rollout, `426 agent_upgrade_required` enforcement, IAM audit/outbox events and the admin device inventory, and the `STANDARD`/`MANAGED` device trust tier with audited admin approval/revocation and optional tenant `require_managed_devices` enforcement (`403 managed_device_required`). Legacy uploads/entries remain unverified and old agents stay compatible while policy is off. `MANAGED` is administrative approval of a registered device key, not hardware attestation; `ATTESTED` is a reserved hook. **Implemented (`IMP-AGT-07`, D-9)**: a lightweight signed resource manifest check verifies SHA-256 hashes of bundled resources at startup and every five minutes in an in-process best-effort watchdog (`INTEGRITY_SIGNING_KEY` at build time; unsigned development builds report `UNSIGNED_DEV`; signed-in diagnostics can read `integrity_status`). This is defense-in-depth only: a local administrator can patch the binary/resources or remove the watchdog and bypass both; it is not a tamper-proof control |
 | Secure time | Monotonic clock for durations; server clamp on sync; per-entry `VERIFIED`/`UNVERIFIED` state and reason codes are implemented (`IMP-AGT-03`) and exposed in API, timesheet, reports and CSV |
 | Remote controls | Suspend, revoke, wipe - delivered as signed commands, acknowledged |
 | Least privilege | No admin rights required to run; no kernel drivers in MVP |
@@ -656,12 +656,22 @@ JWT signing keys rotate every 90 days with overlapping JWKS; secrets every 180 d
 | Uninstall | Removes local DB and temp captures; documented residual files |
 | Crash reports | Opt-in, PII-scrubbed, no screenshots attached |
 
-> **Trust model (ADR-049, proposed 2026-12-17)**: on employee-administered devices the agent is
+> **Trust model (ADR-049, accepted 2026-12-17)**: on employee-administered devices the agent is
 > **tamper-evident, not tamper-proof**. An administrator can patch or block any local client;
 > NeatSprint instead makes skipped captures, silent deletions and unleased/forged time visible on
-> the server and marks unverified records. Customers requiring non-bypassable monitoring should use
+> the server and marks unverified records. Official clients are intended to be code-signed, but
+> production Authenticode/Developer ID signing is deferred (ADR-051) and development/unsigned
+> builds are for testing only. Customers requiring non-bypassable monitoring should use
 > employer-managed devices or a controlled VDI environment. Full design:
 > `docs/AGENT_INTEGRITY_PLAN.md`.
+>
+> **Trust statement (customer/admin/contract copy; legal review tracked in
+> `docs/RELEASE_READINESS_REVIEW.md`)**: On employee-administered devices, NeatSprint is
+> tamper-evident: server-issued capture leases and signed receipts make skipped captures and
+> silent deletions visible, and time entries without server-backed provenance are marked
+> unverified. NeatSprint cannot prevent a local administrator from modifying or blocking the
+> agent on a machine they control. For non-bypassable monitoring, deploy the agent on an
+> employer-managed device or in a controlled remote environment.
 
 ---
 
