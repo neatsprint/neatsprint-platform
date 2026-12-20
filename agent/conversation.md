@@ -4885,3 +4885,22 @@ Completed `IMP-SEC-04` (BFF CSRF origin validation and `__Host-` session cookies
 
 ## Next
 - `IMP-SBM-*` (base image digest pinning, CycloneDX SBOMs, base-OS advisories), `IMP-TST-*`, observability, API contract gaps, Dependabot cleanup, release-notes prep, then AWS EC2/S3 website/blog.
+
+
+# AI Message: 20261220154200
+
+Completed the SBOM and container supply-chain items (`IMP-SBM-01..03`).
+
+## What was done
+- **IMP-SBM-01**: Pinned multi-arch base digests in all 10 service Dockerfiles (`python:3.12-slim@sha256:d348...` for 9 Python services, `node:22-alpine@sha256:83d9...` for web) and added monthly `docker` Dependabot checks. Merged PRs: AI `5442f80`, Chat `4a92ee9`, Core `7b10cee`, IAM `6356194`, Monitoring `4a6f857`, Reports `6d05c8c`, Task `9163c2c`, Team `f0b82cb`, Worklog `8377e93`, Web `c5e6d35`.
+- **IMP-SBM-02**: Added `scripts/security/export_sboms.py` (pinned Trivy 0.69.3 container, CycloneDX JSON per image). Generated and validated all 10 SBOMs locally; refreshed committed representatives `docs/sbom/core.cdx.json` and `docs/sbom/web.cdx.json`.
+- **IMP-SBM-03**: Added `scripts/security/review_unfixed_advisories.py` and committed `docs/SBOM_UNFIXED.md`; current review found 71 HIGH / 0 CRITICAL unfixed advisory rows per Debian 13.8 Python image (0 on web), to be refreshed with base digests at each release.
+- **Docs**: `docs/SBOM.md` updated (pins, reproduce commands, all three boxes ticked); `docs/CHANGELOG.md` updated; platform submodule pins refreshed.
+
+## Verification
+- All 10 pin PRs passed service CI/CodeQL and were merged.
+- Local SBOM generation succeeded for all 10 images and outputs validate as CycloneDX; unfixed advisory review completed with report written.
+
+## Notes / follow-ups
+- The 71 unfixed Debian 13.8 HIGH rows on the Python base are tracked in `docs/SBOM_UNFIXED.md`; rebuild images with refreshed digests at release time and rerun the review.
+- Other Dependabot dependency PRs remain open across repos and are being triaged next (`IMP-TST-*`, observability, API contract gaps, then release-notes prep and AWS tasks).
