@@ -531,7 +531,15 @@ never resolves (see `RETROSPECTIVE.md`), which leaves every page on "Loading…"
 ### S-24 Tenant settings (admin)
 
 - Sections: General (name, timezone, week start), Monitoring policy (interval min/max, privacy
-  window, retention, displays), Modules (toggles with plan lock), Danger zone (close tenant).
+  window, retention, displays, idle threshold, allow-time-without-sprint, minimum agent version
+  and enforcement, require-managed-devices), Modules (toggles with plan lock), Danger zone
+  (close tenant).
+- **Managed-device copy**: the **Require managed devices** toggle explains that only devices an
+  administrator has approved as Managed on the Devices page can start timers, capture leases or
+  send heartbeats; other devices receive `403 managed_device_required`, and Managed is
+  administrative approval of the registered device key, not hardware attestation. The Devices
+  page shows the requirement summary and **Approve as managed** / **Revoke managed trust**
+  controls with audit feedback.
 - **Copy guard**: changing the privacy window shows "This applies to new captures. Existing
   screenshots keep their original window."
 

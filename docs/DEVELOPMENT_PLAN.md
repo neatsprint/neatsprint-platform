@@ -31,7 +31,7 @@ and verifiable in one working block. Checkboxes are the source of truth for prog
 | M5 Hardening & Launch | 28 | 28 | 28 done · complete |
 | P2 Collaboration | 23 | 20 | In progress (P2-T23, P2-T07, P2-T08, P2-T09, P2-T10, P2-T11, P2-T12, P2-T13, P2-T14, P2-T01-T06, P2-T15, P2-T16, P2-T17, P2-T18, P2-T19) |
 | P3 Intelligence | 16 | 11 | In progress (T01-T11) |
-| Agent integrity (IMP-AGT) | 7 | 4 | In progress - IMP-AGT-01..04 done 2026-12-17 (`caf539f`, `40cf7cf`, `d406fa1`, `a20bb68`); next IMP-AGT-06 |
+| Agent integrity (IMP-AGT) | 7 | 5 | In progress - IMP-AGT-01..04 done 2026-12-17, IMP-AGT-06 done 2026-12-20; IMP-AGT-05/05b deferred by owner (ADR-051); IMP-AGT-07 in progress |
 | Cross-cutting (X-01…07) | 7 | 0 | Continuous |
 
 ---
@@ -959,19 +959,29 @@ authoritative; they do not claim an admin-controlled endpoint can be made unmodi
   version/heartbeat/`LOG_ONLY`, IAM audit recorded `agent.policy_logged`; enforcement returned
   `426 agent_upgrade_required` for old-agent start, sync, monitoring start and heartbeat,
   inventory showed `UPGRADE_REQUIRED`, and `agent.policy_blocked` was audited; settings restored.
-- [ ] **IMP-AGT-05 (Production release integrity)**: Add production Authenticode signing for Windows
-  and Developer ID + notarisation for macOS to the release pipeline (owner-provided certificates),
-  publish a signed release manifest with SHA-256 and SBOM, document and CI-check reproducible-build
-  hash instructions. *AC*: released installers/executables verify with OS tools; signed updater
-  rejects missing/wrong signatures; release verification docs reproduce the hashes; no secrets in
-  the agent or repository.
-- [ ] **IMP-AGT-06 (Managed-device trust tier)**: Add `device.trust_level` (`STANDARD` default /
+- **Owner decision (2026-12-20, ADR-051)**: `IMP-AGT-05` (Windows Authenticode production signing
+  and signed release manifest) and `IMP-AGT-05b` (macOS Developer ID/notarisation) are deferred
+  because code-signing services are costly; the v1.0.9/v1.1.0 tag is deferred until after AWS EC2
+  testing, the S3 website and the S3 blog. Docs must not claim signed production installers
+  meanwhile.
+- [x] **IMP-AGT-06 (Managed-device trust tier)**: Add `device.trust_level` (`STANDARD` default /
   `MANAGED`) with an admin approval or one-time MDM enrollment-token flow, tenant
   `require_managed_devices` (off by default) and audit events for approval/revocation. Reserve an
   `ATTESTED` hook/interface for a future ADR; no hardware-attestation vendor is assumed. *AC*:
   admin can enroll/approve a device as MANAGED and require managed devices; a required-managed
   tenant rejects non-managed sessions; approved device works; workflow and errors are covered by
   tests and docs.
+  Done 2026-12-20 (ADR-050): Core `coretrust0001` adds `require_managed_devices` to tenant settings
+  and the agent-policy decision; Monitoring adds `POST /monitor/admin/devices/{id}/trust` with
+  `device.trust_approved`/`device.trust_revoked` audit and `device.trust_changed` event, exposes
+  `trust_level` internally and enforces managed devices on capture leases, session starts and
+  heartbeats; Worklog enforces the same on timer start and offline sync with
+  `403 managed_device_required`; desktop rolls back a local timer start on that error; Web adds
+  the tenant toggle, requirement summary and approve/revoke controls on `/admin/devices`; contracts
+  document the endpoints/schemas and event; `ATTESTED` is a reserved hook only. Core `6e8c616`,
+  Monitoring `49e1dbb`, Worklog `c9da564`, Contracts `a928558`, Desktop `d22c7e1`, Web `6291e4d`.
+  Unit/route tests and live checks cover approval, revocation, tenant requirement, enforcement
+  errors and the desktop timer rollback.
 - [ ] **IMP-AGT-07 (Trust-model docs, legal copy and integrity-check reconciliation)**: Update
   `SECURITY.md` threat model and §9 to match reality, customer/admin/contract wording and employee
   transparency copy to "tamper-evident" (legal review required), and `TEST_PLAN.md` with

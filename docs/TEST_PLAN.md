@@ -315,14 +315,15 @@ Format: ID · scenario · expected result. Full automation maps to these IDs in 
 | TC-AGT-003 | Delete a local capture and drop/never deliver the intent | Expected slot ends as a visible `capture_gap`, not a quiet deletion; desktop keeps the signed intent queued until accepted or permanently rejected |
 | TC-AGT-006 | Time verification matrix | Server timer -> `VERIFIED`; manual -> `UNVERIFIED/MANUAL`; legacy backfill -> `UNVERIFIED/LEGACY`; offline no-lease -> `UNVERIFIED/OFFLINE_NO_LEASE`; excessive skew -> `UNVERIFIED/CLOCK_SKEW`; totals unchanged; API/timesheet/reports/CSV expose state |
 | TC-AGT-007 | Agent version policy rollout and admin device view | Policy off keeps existing agents compatible; log-only allows a below-minimum agent with `X-Agent-Policy: LOG_ONLY` and writes IAM audit/outbox; enforced tenant minimum or platform floor returns `426 agent_upgrade_required` on monitoring session start/heartbeat, lease renewal, work start and sync; `/monitor/admin/devices` shows version, last heartbeat, policy state, trust tier and recent gaps/deletions; explicit `null` clears the tenant minimum |
+| TC-AGT-008 | Managed-device requirement | With `require_managed_devices` off, STANDARD devices work; with it on, non-managed devices are rejected on monitoring session start/heartbeat/capture lease and worklog timer start/sync with `403 managed_device_required`; an admin approves the registered device key as MANAGED from `/admin/devices` (audited `device.trust_approved` + `device.trust_changed`), after which it works; revoking trust returns it to STANDARD (audited `device.trust_revoked`); revoked devices cannot be approved (`409 device_revoked`); web/no-device monitoring starts are rejected while the requirement is on; `ATTESTED` is reserved only and never issued |
 | TC-AGT-004 | Replay/duplicate/out-of-order/wrong-device capture receipt | Rejected with stable codes (`capture_receipt_duplicate`, `capture_receipt_out_of_order`, `capture_receipt_invalid`, `capture_lease_not_found`); chain head unchanged; identical retry returns original capture |
 | TC-AGT-005 | Offline valid-lease capture | Queued with receipt metadata, uploaded on reconnect and verified/chained; claimed time or slot beyond lease expiry is rejected/unverified |
 | TC-AGT-011 | Machine sleep/hibernate/power-off/lock with timer running | No expected slots for the off/sleep period; timer reconciles to paused; desktop advances its slot cursor so no late capture; slot inside the accepted pre-sleep active interval still needs a receipt or deletion intent |
 
 `TC-AGT-004/005/011` core checks shipped in `IMP-AGT-01`; `TC-AGT-001..003` and the transparency
 portions shipped in `IMP-AGT-02`; `TC-AGT-006` shipped in `IMP-AGT-03`; `TC-AGT-007` shipped in
-`IMP-AGT-04` (unit, migration, contract and `acme-labs` live checks). `TC-AGT-008..010` land with
-their slices.
+`IMP-AGT-04`; `TC-AGT-008` shipped in `IMP-AGT-06` (unit routes and service checks). `TC-AGT-009`
+(production signing, `IMP-AGT-05`) is deferred by ADR-051 and `TC-AGT-010` lands with `IMP-AGT-07`.
 
 ### 5.9 TS-09..TS-10 (deferred suites)
 

@@ -4815,3 +4815,31 @@ Collapsed the Security tab password change behind an explicit Change password op
 - Rebuild/reload the web app and open `/me/security`: confirm only Change password is shown until
   selected, and that Cancel/success collapse the fields again. Then continue `IMP-AGT-06`
   managed-device enrollment.
+
+
+# AI Message: 20261220151215
+
+Recorded the owner's decision to defer production code signing and the next release tag, and shipped `IMP-AGT-06` managed-device trust.
+
+## Decisions
+- **ADR-051**: `IMP-AGT-05` (Windows Authenticode + signed manifest) and `IMP-AGT-05b` (macOS Developer ID/notarisation) are deferred until the owner approves certificate budget/credentials. The `v1.0.9`/`v1.1.0` tag is deferred until after the AWS EC2 test, S3 website and S3 blog. Docs/release notes must not claim signed production installers meanwhile.
+- **ADR-050**: Phase 1 managed-device enrollment is administrator approval of an already registered device key from `/admin/devices`; no MDM/one-time-token vendor; `ATTESTED` stays a reserved hook.
+
+## What was done (`IMP-AGT-06`, `TC-AGT-008`)
+- **Core** (`6e8c616`, PR #12): tenant setting `require_managed_devices` (migration `coretrust0001`, default false), API payloads and agent-policy decision field; tests.
+- **Monitoring** (`49e1dbb`, PR #16): `POST /monitor/admin/devices/{id}/trust` approves/revokes `MANAGED` trust with IAM audit (`device.trust_approved`/`device.trust_revoked`) and `device.trust_changed` outbox event; enforces `require_managed_devices` on capture leases, session starts and heartbeats (`403 managed_device_required`), including no-device web monitoring starts; exposes `trust_level` in internal device lookup; `ATTESTED` hook reserved. 44 tests pass.
+- **Worklog** (`c9da564`, PR #18): carries `require_managed_devices`; enforces on timer start and offline sync using the Monitoring device lookup. 64 tests pass.
+- **Desktop** (`d22c7e1`, PR #33): treats `managed_device_required` as a terminal start error so the local timer rolls back and the server message is shown.
+- **Contracts** (`a928558`, PR #9): tenant setting, agent-policy flag, admin trust endpoint, `Device`/`DeviceTrustUpdate` schemas and `device.trust_changed` AsyncAPI message; spectral lint passes.
+- **Web** (`6291e4d`, PR #42): `Require managed devices` tenant setting, Devices page requirement summary and approve/revoke controls with BFF route; tests pass, lint/typecheck/build pass.
+- **Docs**: ADR-050/051, `AGENT_INTEGRITY_PLAN.md` (IMP-AGT-06 ticked, IMP-AGT-05 deferred), `DEVELOPMENT_PLAN.md`, `API_SPEC.md`, `DATA_MODEL.md`, `SECURITY.md`, `UI_UX_DESIGN.md`, `TEST_PLAN.md` (`TC-AGT-008`), `CHANGELOG.md`, `RELEASE_NOTES.md` updated.
+
+## Verification
+- Service unit/route tests, ruff, mypy, web tests/typecheck/lint/build, spectral lint, desktop targeted cargo test and all service PR CI/CodeQL checks passed.
+- Live check and stack rebuild will be done with the final hardening batch.
+
+## Blocked
+- `IMP-AGT-05`/`05b` deferred by owner (ADR-051); release tag deferred pending AWS milestones.
+
+## Next
+- `IMP-AGT-07` (trust-model docs/copy, D-9 manifest/watchdog, `TC-AGT-009/010`), then `IMP-SEC-04`, `IMP-SBM-*`, `IMP-TST-*`, observability, API contract gaps and Dependabot cleanup; then AWS EC2 test, S3 website/blog.

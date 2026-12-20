@@ -365,15 +365,20 @@ counts as a failure. Destinations that resolve to private/loopback addresses are
 | GET | `/core/usage` | Seats/projects usage | `core:tenant:read` |
 | POST | `/core/tenants` | Provision tenant (operator) | `platform:tenant:create` |
 
-**Agent version policy (`IMP-AGT-04`, ADR-049):** `GET/PATCH /core/tenants/current/settings`
-include nullable `min_agent_version` (semver `x.y.z`; explicit `null` clears it) and
-`enforce_agent_version` (default `false` = log-only). The deployment
-`PLATFORM_MIN_AGENT_VERSION` floor can raise but never lower the effective minimum and is
-always enforced. Core's internal `GET /internal/tenants/{id}/agent-policy?agent_version=`
-returns `tenant_min_version`, `platform_min_version`, `effective_min_version`,
-`enforce_tenant_version`, `status` (`NOT_CONFIGURED`, `COMPLIANT`, `LOG_ONLY`,
-`UPGRADE_REQUIRED`), `enforced` and `allowed`. Unknown or missing versions count as below a
-configured policy.
+**Agent version policy and device trust (`IMP-AGT-04` / `IMP-AGT-06`, ADR-049):**
+`GET/PATCH /core/tenants/current/settings` include nullable `min_agent_version` (semver `x.y.z`;
+explicit `null` clears it), `enforce_agent_version` (default `false` = log-only) and
+`require_managed_devices` (default `false`). The deployment `PLATFORM_MIN_AGENT_VERSION` floor can
+raise but never lower the effective minimum and is always enforced. Core's internal
+`GET /internal/tenants/{id}/agent-policy?agent_version=` returns `tenant_min_version`,
+`platform_min_version`, `effective_min_version`, `enforce_tenant_version`, `status`
+(`NOT_CONFIGURED`, `COMPLIANT`, `LOG_ONLY`, `UPGRADE_REQUIRED`), `enforced`, `allowed` and
+`require_managed_devices`. Unknown or missing versions count as below a configured policy.
+
+When `require_managed_devices` is true, Monitoring session start/heartbeat/capture-leases and
+Worklog `/work/start` / `/work/sync` reject a device whose `trust_level` is not `MANAGED` (or a
+future `ATTESTED` tier) with `403 managed_device_required`. Monitoring sessions without a device
+are also rejected while the tenant requires managed devices.
 
 ### 2.4 Task — `/api/v1/tasks`
 
@@ -566,6 +571,7 @@ See §3.7 for payload examples.
 | POST | `/monitor/capture-deletions` | Signed deletion intent/tombstone for a lease slot | `work:timer:start` (device-bound owner) |
 | GET | `/monitor/capture-gaps` | Manager list of reconciled capture gaps | `monitor:data:view_team` |
 | GET | `/monitor/admin/devices` | Admin device inventory: version, heartbeat, policy state, trust tier, recent gaps/deletions | `monitor:device:manage` |
+| POST | `/monitor/admin/devices/{id}/trust` | Approve (`MANAGED`) or revoke (`STANDARD`) managed-device trust; audited | `monitor:device:manage` |
 | GET | `/monitor/devices/{id}/commands` | Pending device commands | self or `monitor:device:manage` |
 | POST | `/monitor/devices/{id}/commands/{commandId}/ack` | Acknowledge command | self or `monitor:device:manage` |
 | POST | `/monitor/sessions/start` | Start monitoring session | `work:timer:start` |
@@ -632,8 +638,19 @@ stored version. Blocked agents get `426 agent_upgrade_required`; log-only respon
 add `agent_version`, `last_heartbeat_at`, `policy_state`, `policy_checked_at` and
 `trust_level` (`STANDARD`/`MANAGED`). `GET /monitor/admin/devices?user_id=&status=`
 (`monitor:device:manage`) returns `{policy, devices}`, where `policy` carries the tenant
-minimum, enforcement mode, platform floor and effective minimum, and each device includes
-recent capture gaps/deletions and counts.
+minimum, enforcement mode, platform floor, effective minimum and `require_managed_devices`, and
+each device includes recent capture gaps/deletions and counts.
+
+**Managed-device trust (`IMP-AGT-06`, ADR-049/ADR-050):** `POST /monitor/admin/devices/{id}/trust`
+accepts `{trust_level: "MANAGED" | "STANDARD", reason?}` for `monitor:device:manage`. Approval
+sets the administrative trust tier on the registered device key, appends an IAM audit entry
+(`device.trust_approved` / `device.trust_revoked`) and enqueues `device.trust_changed` (with
+`previous_trust_level`, `trust_level`, fingerprint hash and optional reason). Repeating the same
+tier is an idempotent `200`; a revoked device returns `409 device_revoked`. `MANAGED` is not
+hardware attestation and `ATTESTED` is a reserved future tier/hook, not accepted by this route.
+When `require_managed_devices` is true, capture leases, monitoring session start/heartbeat and
+Worklog timer start/offline sync reject non-managed devices with `403 managed_device_required`.
+The internal device lookup exposes `trust_level` for Worklog.
 
 **Deletion intents and gaps (`IMP-AGT-02`, ADR-049):**
 

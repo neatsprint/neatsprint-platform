@@ -1386,3 +1386,74 @@ items).
 - [ ] **IMP-ADR-02 (Record PDF rendering decision from M4)**: Add a brief note or ADR recording the
   selection of **ReportLab** over headless Chromium/WeasyPrint for M4 PDF exports (`ARCHITECTURE.md`
   §17, `RELEASE_NOTES.md`).
+
+
+## ADR-050 - Managed-device enrollment is administrator approval of a registered device key
+
+**Status**: Accepted (2026-12-20) - owner asked to proceed with the unblocked IMP-AGT-06 slice
+**Deciders**: Laksiri (owner), OpenCade (author)
+**Related**: ADR-049, `docs/AGENT_INTEGRITY_PLAN.md` 4.5 / 5
+
+**Context**: ADR-049 approved a `MANAGED` device trust tier with an admin approval or one-time
+MDM enrollment-token flow and a tenant `require_managed_devices` setting, while reserving
+`ATTESTED` for a future hardware-attestation ADR. No MDM vendor or paid identity service is in
+scope for Phase 1, and the owner wants cost-free unblocked delivery now.
+
+**Decision**:
+
+1. The Phase 1 enrollment UX is **administrator approval of an already registered desktop device
+   key** from `/admin/devices`: `POST /monitor/admin/devices/{device_id}/trust` accepts
+   `{trust_level: "MANAGED" | "STANDARD", reason?}` for callers with `monitor:device:manage`.
+   Approving records the device fingerprint in IAM audit (`device.trust_approved`) and enqueues
+   `device.trust_changed`; revoking writes `device.trust_revoked`. Repeating the current tier is
+   an idempotent `200`; a revoked device returns `409 device_revoked`.
+2. No one-time enrollment-token or MDM integration ships in Phase 1. If a customer needs
+   zero-touch enrollment, that is a later ADR that may add a token flow on top of the same
+   `trust_level` field.
+3. Tenant `require_managed_devices` is off by default and exposed through Core tenant settings
+   and the internal agent-policy decision. Monitoring (monitoring session start, heartbeat and
+   capture lease) and Worklog (timer start and offline sync) reject non-managed devices with
+   `403 managed_device_required`. Web-started monitoring sessions without a device are rejected
+   when the tenant requires managed devices.
+4. `MANAGED` is **administrative trust**, not hardware attestation. `ATTESTED` remains a reserved
+   enum/protocol hook (`evaluate_attestation`) and is never issued in Phase 1.
+5. The admin Devices page shows the requirement and approve/revoke controls; tenant settings
+   shows the `Require managed devices` toggle.
+
+**Consequences**: Admins can approve a known device key and require managed devices without a
+new vendor or cost. A stolen/presented device key can still be approved by an admin and
+`MANAGED` does not prove endpoint integrity or prevent a local administrator from acting; it
+complements signed releases and behavioral gap detection rather than replacing them. Desktop
+clients need no new enrollment UI; they receive `managed_device_required` and roll back a
+local timer start when the tenant requires an approved device.
+
+## ADR-051 - Defer production code signing and the v1.0.9/v1.1.0 tag
+
+**Status**: Accepted (2026-12-20) - owner decision
+**Deciders**: Laksiri (owner), OpenCade (author)
+**Related**: ADR-049 D-8, `IMP-AGT-05`, `IMP-AGT-05b`, `docs/RELEASE_NOTES.md`
+
+**Context**: Production code-signing services (Windows Authenticode and Apple Developer
+ID/notarisation) are expensive for the current stage. The owner also wants to test the system on
+an AWS EC2 instance, publish a simple S3-based NeatSprint website and an S3-based blog before
+posting about NeatSprint on LinkedIn.
+
+**Decision**:
+
+1. Defer `IMP-AGT-05` (Windows Authenticode production signing, signed manifest/SBOM/reproducible
+   build verification) and `IMP-AGT-05b` (macOS Developer ID + notarisation) until the owner
+   approves the certificate budget and provides credentials. They remain open backlog items.
+2. Do not cut, tag or announce `v1.0.9`/`v1.1.0` yet. Keep collecting verified changes in the
+   [Unreleased] CHANGELOG/RELEASE_NOTES on `main`; cut the release after the owner's AWS EC2
+   testing, S3 website and blog milestones (and revisit signing timing then).
+3. Until production signing lands, docs and release notes must not claim signed production
+   installers or notarised macOS builds. Existing Ed25519 update signing and development signing
+   stay as documented; development/unsigned desktop artifacts are for testing only.
+4. The unblocked hardening slices (`IMP-AGT-06`, `IMP-AGT-07` excluding legal review, `IMP-SEC-04`,
+   `IMP-SBM-*`, `IMP-TST-*`, observability, API contract gaps and Dependabot cleanup) proceed now,
+   followed by the AWS EC2/S3 website/blog tasks.
+
+**Consequences**: The desktop release lacks OS-level code-signing assurance for now; this is a
+recorded owner cost/risk acceptance and must be stated in the trust-model and release
+documentation. The release tag and LinkedIn announcement wait for the AWS test and web
+milestones. `IMP-AGT-05`/`05b` can resume without rework once certificates are approved.

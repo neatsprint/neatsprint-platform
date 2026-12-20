@@ -1,8 +1,10 @@
 # Release Notes
 
-## Unreleased — post-v1.0.8 hardening
+## Unreleased - post-v1.0.8 hardening
 
-> Status: merged on `main`, not yet tagged. Suggested next tag: `v1.0.9` (or `v1.1.0`).
+> Status: merged on `main`; release tag and production code signing deferred by owner (ADR-051,
+> 2026-12-20) pending AWS EC2 testing, S3 website and S3 blog. No signed production installer or
+> notarised macOS build is claimed. Suggested next tag once released: `v1.0.9` (or `v1.1.0`).
 
 ### Added
 
