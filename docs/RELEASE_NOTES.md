@@ -8,6 +8,37 @@
 
 ### Added
 
+- Agent integrity and tamper-evidence (ADR-049; `IMP-AGT-01..04`, `06`, `07`): server-issued
+  capture leases with deterministic slots and signed receipts/chains, audited deletion
+  intents/tombstones and expected-slot gap reconciliation with Prometheus alerts, `VERIFIED` /
+  `UNVERIFIED` time entries with reason codes across API/timesheet/reports/CSV, tenant/platform
+  agent-version policy (log-only then `426 agent_upgrade_required` enforcement) with the admin
+  Devices inventory, administrator-approved `MANAGED` device trust with optional
+  `require_managed_devices` enforcement (`403 managed_device_required`), and a best-effort signed
+  resource manifest check + watchdog in the desktop agent. Production Authenticode/Developer ID
+  signing is deferred by owner decision (ADR-051); docs/copy state **tamper-evident, not
+  tamper-proof**.
+- Security and supply-chain hardening: BFF same-origin `Origin`/`Referer` validation for
+  `/api/session/**` mutations (`403 csrf_failed`) and `__Host-` session cookies behind HTTPS
+  (`IMP-SEC-04`); base images pinned to multi-arch digests with monthly Dependabot docker checks
+  (`IMP-SBM-01`); `scripts/security/export_sboms.py` for CycloneDX SBOMs of all 10 local images
+  (`IMP-SBM-02`); `scripts/security/review_unfixed_advisories.py` + `docs/SBOM_UNFIXED.md` for
+  unfixed base-OS advisories (`IMP-SBM-03`); Loki/Promtail/OTel collector added to the
+  `observability` Compose profile (`IMP-OPS-05`).
+- Testing and contracts: Playwright journeys for team member add/remove, manual timesheet
+  add/delete, pending screenshot deletion and report viewing; `audit_log` immutability check;
+  Lighthouse CI LCP <= 2.5 s assertion on `/login` (`IMP-TST-03/04`); closed the remaining API
+  contract gaps with `GET /tasks/sync?since=` and `GET /reports/exports/{id}`.
+- Desktop agent fixes: MFA password sign-in, sync stall recovery, sprint-required start gate,
+  signed-out startup/account isolation and About support-tool gating, and local timer rollback on
+  `managed_device_required`.
+- Web account and monitoring fixes: team leads see only their own and team members' captures
+  (tenant owners excluded), server-rendered timestamps and date ranges use the tenant timezone
+  (`Asia/Colombo` labelled on-page), and `/me/security` shows **Change password** before revealing
+  the password fields.
+
+### Added (earlier in this cycle)
+
 - Profile pictures on `/me`: upload a PNG/JPEG/WebP up to 5 MB, or take a photo when a camera is
   available; the picture replaces the user's initials in the profile card and topbar avatar menu.
   `GET /auth/me` now includes `avatar_url`.
@@ -31,6 +62,10 @@
 
 ### Changed
 
+- **Code signing and release tag deferred (ADR-051, 2026-12-20)**: production Windows
+  Authenticode and macOS Developer ID/notarisation are not configured yet; unsigned/development
+  desktop artifacts are for testing only and not official signed releases. The `v1.0.9`/`v1.1.0`
+  tag waits for AWS EC2 testing, the S3 website and the S3 blog.
 - The timesheet **Log time** drawer now defaults a new entry's date to today (local date) instead
   of the start of the viewed week; editing an existing entry keeps its date.
 - Reports, Users, Roles & permissions, Tenant settings, Audit log and Profile page headers drop

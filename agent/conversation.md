@@ -4938,3 +4938,23 @@ Completed the observability Compose profile (`IMP-OPS-05`) and closed the two re
 ## Not done / remaining
 - `IMP-ARC-04` (dead-letter stream routing and `outbox_pending`/`stream_consumer_lag` gauges) remains open; it needs coordinated changes in `neatsprint-lib` (outbox relay metrics) and the IAM/Reports/Task stream consumers plus a library release.
 - Dependabot PR triage/merge, release-notes prep, and the AWS EC2/S3 website/blog tasks are still pending.
+
+
+# AI Message: 20261220164500
+
+Completed Dependabot triage/cleanup and prepared the release notes for the deferred next release.
+
+## What was done
+- **Merged green Dependabot updates**: platform actions group (#3); Python dependency groups for AI, Chat, Core, IAM, Monitoring, Reports, Task, Team, Worklog and Lib; desktop actions checkout/setup-node and cross-spawn; web minimatch; mobile React 19.3.1, actions/checkout and actions/setup-node/Expo action updates. Submodule pins refreshed on `main`.
+- **Triaged/closed stale or failing PRs with comments**: web npm group (failed major upgrade), web Node 25 (project uses Node 22 LTS), old Vitest PRs, stale desktop minimatch, superseded IAM/Task PRs, and mobile major/tooling/conflicting PRs that need individual migration/device verification.
+- **Release notes prepared**: `docs/RELEASE_NOTES.md` Unreleased section now summarises agent integrity (ADR-049 `IMP-AGT-01..04,06,07`), security/supply-chain hardening (`IMP-SEC-04`, `IMP-SBM-01..03`, `IMP-OPS-05`), test/API gap work (`IMP-TST-03/04`, `/tasks/sync`, `/reports/exports/{id}`), recent desktop/web fixes, and the ADR-051 deferral of production code signing and the `v1.0.9`/`v1.1.0` tag. `docs/CHANGELOG.md` hash corrected.
+
+## Verification
+- Every merged Dependabot PR passed its repo CI before merge; closed PRs had failing/superseded/conflicting state.
+- `docker compose --profile observability config --quiet` passed for the OPS-05 profile.
+- No tag was created; no signed production installer is claimed.
+
+## Remaining before public launch / next steps
+- `IMP-ARC-04` (dead-letter stream + `outbox_pending`/`stream_consumer_lag` gauges) still open (needs lib + IAM/Reports/Task consumer changes and lib release).
+- External legal-counsel review of `legal/` remains a public-launch blocker.
+- AWS tasks next: EC2 test deployment, S3 website, S3 blog — need owner's AWS account/region/credentials and domain/content preferences.
