@@ -60,6 +60,9 @@ jobs:
       - name: Seed demo data
         run: python3 scripts/seed.py
 
+      - name: Verify audit_log immutability
+        run: bash scripts/security/verify_audit_immutability.sh
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -79,6 +82,12 @@ jobs:
           E2E_BASE_URL: http://localhost:3000
           CI: "true"
         run: npm run test:e2e
+
+      - name: Lighthouse LCP check
+        run: |
+          npx --yes @lhci/cli@0.15.1 autorun --config=./lighthouserc.json
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.ref_name }}
 
       - name: Upload Playwright artifacts
         if: failure()

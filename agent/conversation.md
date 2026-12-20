@@ -4904,3 +4904,22 @@ Completed the SBOM and container supply-chain items (`IMP-SBM-01..03`).
 ## Notes / follow-ups
 - The 71 unfixed Debian 13.8 HIGH rows on the Python base are tracked in `docs/SBOM_UNFIXED.md`; rebuild images with refreshed digests at release time and rerun the review.
 - Other Dependabot dependency PRs remain open across repos and are being triaged next (`IMP-TST-*`, observability, API contract gaps, then release-notes prep and AWS tasks).
+
+
+# AI Message: 20261220160500
+
+Completed the test/quality improvements (`IMP-TST-03` and `IMP-TST-04`).
+
+## What was done
+- **IMP-TST-03**: Web `50ac758` (PR #47) adds Playwright journeys for team create/add/remove member, manual timesheet entry add/delete, pending screenshot deletion inside the privacy window (API fixture) and report hub/time/monitoring viewing. These run in the platform `e2e` workflow against the docker compose stack.
+- **IMP-TST-04**: Added `scripts/security/verify_audit_immutability.sh` (inserts a probe row, asserts `trg_audit_no_update` rejects UPDATE and DELETE with `audit_log is append-only`, then removes the probe using the sanctioned purge bypass). Verified locally: `audit_log immutability verified`. Added `lighthouserc.json` asserting desktop LCP <= 2500 ms on `/login`; `.github/workflows/e2e.yml` runs the audit check after seeding and `@lhci/cli autorun` after Playwright. Locally Lighthouse healthcheck passed and all assertions passed.
+- **Docs**: `TEST_PLAN.md` ticks IMP-TST-03/04 with evidence; `CHANGELOG.md` updated; platform submodule pin updated to Web `50ac758`.
+
+## Verification
+- Web PR #47 typecheck, tests and build passed; PR CI/CodeQL passed.
+- Audit immutability script ran against local Postgres and passed.
+- Local Lighthouse run completed successfully with no assertion failures.
+
+## Follow-ups
+- Full Playwright E2E suite will run in GitHub Actions `e2e` on main push (new journeys added; not all were executed locally in this batch).
+- Remaining: observability (Loki/OTel, dead-letter/consumer lag), API contract gaps, Dependabot triage/merge, release-notes prep, then AWS EC2/S3 website/blog.

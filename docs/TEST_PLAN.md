@@ -624,12 +624,22 @@ gates and recorded with screenshots.
   export download, session heartbeat/stop, capture content/delete and device suspend. A sprint with
   no report snapshot returns an empty (zero-point) burndown rather than `404`; that is asserted
   explicitly so the check stays deterministic.
-- [ ] **IMP-TST-03 (Playwright browser E2E suite in CI — §2)**: Add automated Playwright browser
+- [x] **IMP-TST-03 (Playwright browser E2E suite in CI — §2)**: Add automated Playwright browser
   tests covering login, project/backlog item creation (`v1.0.1`), team member add/remove (`v1.0.2`),
   board transition, timesheet entry, screenshot deletion and report viewing, and wire `make e2e`
   into `web-ci.yml` (`IMP-T08`). Partially done 2026-11-29: the suite covers login, users, project
   backlog item creation, board navigation and sign-out, and runs in `.github/workflows/e2e.yml`;
   team membership, timesheet, screenshot deletion and report journeys remain.
-- [ ] **IMP-TST-04 (Audit log immutability & Lighthouse LCP checks)**: Add an automated test
+  Done 2026-12-20: `services/neatsprint-web/e2e/critical-journeys.spec.ts` adds team create/add/remove
+  member, manual timesheet entry add/delete, pending screenshot deletion inside the privacy window
+  (API fixture) and report hub/time/monitoring viewing; all run in the platform `e2e` workflow
+  (`.github/workflows/e2e.yml`) against the compose stack. Web `50ac758`.
+- [x] **IMP-TST-04 (Audit log immutability & Lighthouse LCP checks)**: Add an automated test
   verifying the `trg_audit_no_update` PostgreSQL trigger rejects `UPDATE`/`DELETE` on `audit_log`,
   and add a Lighthouse CI check for `NFR-PERF-04` (LCP < 2.5 s, `TC-PERF-005`).
+  Done 2026-12-20: `scripts/security/verify_audit_immutability.sh` inserts a probe row, asserts
+  `UPDATE` and `DELETE` raise `audit_log is append-only`, then removes the probe using the sanctioned
+  purge bypass; the `e2e` workflow runs it after seeding (verified locally: `audit_log immutability
+  verified`). `lighthouserc.json` asserts desktop `largest-contentful-paint <= 2500` on `/login`
+  and the `e2e` workflow runs `@lhci/cli autorun` after Playwright (verified locally: healthcheck
+  passed, all assertions passed).
