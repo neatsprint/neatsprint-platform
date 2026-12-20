@@ -4866,3 +4866,22 @@ Completed `IMP-AGT-07` (code, docs and tests; external legal-counsel review rema
 
 ## Next
 - `IMP-SEC-04` BFF CSRF Origin check + `__Host-` cookie prefix in production HTTPS, then `IMP-SBM-*`, `IMP-TST-*`, observability, API contract gaps, Dependabot cleanup and release-notes prep, followed by AWS EC2/S3 website/blog.
+
+
+# AI Message: 20261220152439
+
+Completed `IMP-SEC-04` (BFF CSRF origin validation and `__Host-` session cookies).
+
+## What was done
+- **Web** (`9b5c822`, PR #44):
+  - Middleware rejects state-changing `/api/session/**` requests whose `Origin`/`Referer` is missing, opaque (`null`) or cross-site with `403 csrf_failed`, honouring `x-forwarded-host`/`x-forwarded-proto` for TLS-terminating proxies.
+  - Session cookies use `__Host-ns_access`/`__Host-ns_refresh` when the request is HTTPS (direct or forwarded) in production; local HTTP keeps plain names. Server reads/clears both forms; password, MFA and Google login routes share the cookie helper.
+  - Added `csrf.test.ts`, `cookie-names.test.ts` and middleware tests for same-origin, missing-source, forwarded HTTPS and prefixed refresh; full suite 156 passed, typecheck and lint passed, CI green.
+- **Docs**: `SECURITY.md` §10 and `IMP-SEC-04` ticked with evidence; `CHANGELOG.md` updated.
+
+## Verification
+- Web tests 156 passed; typecheck/lint/build and PR CI/CodeQL passed.
+- Platform pin updated to Web `9b5c822`.
+
+## Next
+- `IMP-SBM-*` (base image digest pinning, CycloneDX SBOMs, base-OS advisories), `IMP-TST-*`, observability, API contract gaps, Dependabot cleanup, release-notes prep, then AWS EC2/S3 website/blog.

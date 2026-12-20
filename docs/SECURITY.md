@@ -681,8 +681,11 @@ JWT signing keys rotate every 90 days with overlapping JWKS; secrets every 180 d
 - `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`,
   `Permissions-Policy` disabling microphone/geolocation and allowing `camera=(self)` only for the
 profile-picture capture dialog on the web origin.
-- Cookies: `HttpOnly`, `Secure`, `SameSite=Lax`, `__Host-` prefix.
-- CSRF: double-submit token for cookie-authenticated mutations + Origin check.
+- Cookies: `HttpOnly`, `SameSite=Lax`, `Secure` in production, and a `__Host-` prefix when the
+  request is HTTPS (directly or via a TLS-terminating proxy); local HTTP development keeps the
+  unprefixed names. Server code reads and clears both forms.
+- CSRF: same-origin `Origin`/`Referer` validation on every state-changing `/api/session/**` BFF
+  route (missing, opaque or cross-site sources return `403 csrf_failed`); no double-submit token.
 - Output encoding by framework; no `dangerouslySetInnerHTML` without sanitisation (DOMPurify).
 - File uploads: allow-list of types, size caps, content sniffing, re-encode images.
 - SSRF: no user-supplied URLs fetched server-side in MVP.
@@ -819,9 +822,9 @@ built so certification work is an audit exercise, not a rebuild.
   to allow Google GIS when enabled, derive API/S3 origins from environment configuration, and
   migrate toward per-request CSP nonces (§10, `IMP-T04`). **Done 2026-12-07**: delivered by
   `IMP-T04`.
-- [ ] **IMP-SEC-04 (BFF CSRF Origin check & cookie prefix)**: Add explicit `Origin`/`Referer`
+- [x] **IMP-SEC-04 (BFF CSRF Origin check & cookie prefix)**: Add explicit `Origin`/`Referer`
   validation on state-changing BFF routes (`/api/session/**`) and use `__Host-` cookie prefixes
-  when running behind HTTPS in production (§10).
+  when running behind HTTPS in production (done 2026-12-20: middleware rejects state-changing `/api/session/**` requests without a same-origin `Origin`/`Referer` with `403 csrf_failed`, honouring forwarded host/proto; session cookies use `__Host-ns_access`/`__Host-ns_refresh` when HTTPS is detected and fall back to plain names on local HTTP, with both forms read/cleared; password, MFA and Google login routes share the helper; Web `9b5c822`; tests added) (§10).
 - [x] **IMP-SEC-05 (Close remaining §16 release checklist items)**:
   1. Add an automated route-registration test asserting 100% of FastAPI routes declare a permission
      dependency or an explicit public allow-list entry (`IMP-T08`). Done 2026-11-29: every service
