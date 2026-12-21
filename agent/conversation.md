@@ -4958,3 +4958,26 @@ Completed Dependabot triage/cleanup and prepared the release notes for the defer
 - `IMP-ARC-04` (dead-letter stream + `outbox_pending`/`stream_consumer_lag` gauges) still open (needs lib + IAM/Reports/Task consumer changes and lib release).
 - External legal-counsel review of `legal/` remains a public-launch blocker.
 - AWS tasks next: EC2 test deployment, S3 website, S3 blog — need owner's AWS account/region/credentials and domain/content preferences.
+
+
+# AI Message: 20261221174000
+
+Checked the Dependabot comments and open security alerts and attended to the actionable ones.
+
+## What the comments meant
+- **neatsprint-task#5 (`cryptography`)**: Dependabot confirmed cryptography is up-to-date after the merged grouped Python update; no action needed (already closed as superseded).
+- **neatsprint-web#3 (`vitest`)**: stale, superseded by the current Vitest 5.1.x line; closed, no action needed.
+- **neatsprint-web#22 (grouped npm major upgrades)**: closing does not ignore future major updates. Fixed the grouping configuration instead: Web `4e979bd` limits the npm group to `semver-minor` and `semver-patch`, so major packages (Next/ESLint/TypeScript/Vite/lucide etc.) arrive as individual PRs that can be migrated and verified separately.
+
+## Open security alerts attended to
+- **pytest < 9.0.3 (medium, all 10 Python repos)**: raised `pytest` to `>=9.0.3,<10.0` and locked **9.2.0** in AI, Chat, Core, IAM, Lib, Monitoring, Reports, Task, Team and Worklog. All ten PRs passed ruff/mypy/pytest CI and merged (hashes in CHANGELOG). Local Core pytest 9 run passed (23 tests).
+- **Desktop minimatch 11.0.9 (low)**: refreshed the lockfile with `npm audit fix --package-lock-only`; nested minimatch resolved to **11.0.20**, `npm audit` reports 0 vulnerabilities; PR #35 passed desktop build and merged.
+- **Mobile minimatch (medium)**: updated the lock to `expo` 58.1.4 and added an npm override for `@expo/fingerprint`'s minimatch to `^11.0.12` (resolved 11.0.20); `npm audit` reports 0 vulnerabilities, unit tests 84 passed, PR #15 CI (lint/types/tests/bundle) passed and merged.
+
+## Verification
+- All security PRs passed their repo CI before merge; platform submodule pins refreshed.
+- Remaining open Dependabot alerts are expected to clear on GitHub's next alert scan; the code/lock changes address the reported ranges.
+- Major upgrade PRs intentionally remain unmerged; they now come individually and need migration passes.
+
+## Note
+- The EC2 deployment instructions were provided separately; AWS website/blog tasks remain next after EC2 testing.
