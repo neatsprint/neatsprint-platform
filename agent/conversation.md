@@ -4981,3 +4981,10 @@ Checked the Dependabot comments and open security alerts and attended to the act
 
 ## Note
 - The EC2 deployment instructions were provided separately; AWS website/blog tasks remain next after EC2 testing.
+
+
+## Dependabot follow-up (2026-12-21)
+
+- The last open alert, `glob` 7.2.3 in `neatsprint-contracts` (transitive via Spectral's `@rollup/plugin-commonjs`), was cleared by overriding the plugin to `29.1.2` (Contracts `2a32158`, PR #10). `npm audit` reports 0 vulnerabilities and OpenAPI lint passes.
+- All 16 repositories were rechecked via the Dependabot alerts API after the fixes; open alert count is 0 across the platform.
+- Platform `main` pinned to `0fc9e7d` (plus Contracts `2a32158`).
