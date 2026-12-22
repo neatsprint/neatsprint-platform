@@ -5009,3 +5009,10 @@ Next: owner can run `./scripts/aws/up.ps1` to restart the existing stopped test 
 - `up.ps1` failed on the EC2 host because the previous manual `chmod +x` left mode changes on `scripts/bootstrap.sh`, `scripts/staging.sh` and `scripts/security/verify_audit_immutability.sh`, so `git checkout -B main origin/main` refused to overwrite them.
 - `scripts/aws/remote-setup.sh` now treats the test host checkout as disposable (`git reset --hard` + `git clean -fd`) before fetching, then uses `checkout -f` and `submodule update --init --recursive --force`. Ignored files such as `.env`, `infra/keys` and `backups` are preserved (no `-x`).
 - Owner instruction: changes in the EC2 test server git repo can be discarded; manual commits/pushes are done by the owner.
+
+
+## Public roadmap draft (2026-12-22)
+
+- Added `docs/ROADMAP.md` for the future S3 website: available-now features, Dec 2026-Jan 2027 launch, Q1-Q3 2027 milestones and later/exploring items. Owner will review and edit before the website is started.
+- Confirmed read-only AWS state: existing ACM certificate covers `neatsprint.com` and `*.neatsprint.com`; Route53 zone has no apex/www/tasks records yet; existing CloudFront distribution serves `mycar.neatsprint.com`.
+- Removed the untracked `reference/icon-candidates/` folder at owner request.
