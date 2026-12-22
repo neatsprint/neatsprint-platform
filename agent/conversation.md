@@ -5016,3 +5016,10 @@ Next: owner can run `./scripts/aws/up.ps1` to restart the existing stopped test 
 - Added `docs/ROADMAP.md` for the future S3 website: available-now features, Dec 2026-Jan 2027 launch, Q1-Q3 2027 milestones and later/exploring items. Owner will review and edit before the website is started.
 - Confirmed read-only AWS state: existing ACM certificate covers `neatsprint.com` and `*.neatsprint.com`; Route53 zone has no apex/www/tasks records yet; existing CloudFront distribution serves `mycar.neatsprint.com`.
 - Removed the untracked `reference/icon-candidates/` folder at owner request.
+
+
+## Roadmap feasibility pass (2026-12-22)
+
+- Reviewed owner-edited `docs/ROADMAP.md`; fixed ordering/duplication: merged duplicate macOS signed-release item into the signed desktop installers bullet, ordered mobile store beta before mobile GA, and moved the production self-hosting guide to Q3 alongside Kubernetes/Helm.
+- Renamed milestone headings/descriptions to match the features in each quarter (website launch; mobile foundations and team workflows; signed releases and mobile store launch; voice, compliance and self-hosting at scale).
+- Feasibility risks noted: Q1 push/Google sign-in need Firebase/Google Cloud/Apple account setup; Gmail integration may hit Google OAuth verification; Q2 signing needs Windows certificate budget + Apple Developer ID; mobile store beta/GA needs store accounts and published legal/support URLs.

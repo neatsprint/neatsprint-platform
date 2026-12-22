@@ -32,46 +32,39 @@ tracking in one place. We ship in the open and update this roadmap as milestones
 - **Mobile preview (beta, Android):** sign-in with biometrics, assigned work, manual time
   with an encrypted offline queue, team chat, notifications and remote desktop timer stop.
 
-## December 2026 - January 2027 - Launch
+## December 2026 - January 2027 - Website launch
 
-*Bring the open-source project to a public home.*
+*Give NeatSprint a public home on the web.*
 
-- Launch the NeatSprint website at `neatsprint.com`, `www.neatsprint.com` and
-  `tasks.neatsprint.com`.
-- Launch `blog.neatsprint.com` with the first product and engineering posts.
-- Publish the first NeatSprint announcement on LinkedIn.
-- Cut the next tagged release (`v1.0.9` / `v1.1.0`).
-- Begin external legal review of the Terms of Service, Privacy Policy and Data Processing
-  Agreement.
+- Launch the NeatSprint website at `neatsprint.com`.
 
-## Q1 2027 (January - March) - Launch readiness
+## Q1 2027 (January - March) - Mobile foundations and team workflows
 
-*Make the open-source release ready for everyday use.*
+*Make mobile access production-ready and give teams finer control over roles and email.*
 
-- Publish counsel-reviewed Terms of Service, Privacy Policy, Data Processing Agreement and
-  subprocessor list.
-- Ship signed desktop installers: Windows Authenticode and macOS Developer ID/notarisation.
-- Release the mobile beta through Google Play and the App Store.
-- Turn on real push notifications (FCM/APNs) and Google sign-in on mobile.
-- Refresh the production self-hosting guide (Docker Compose on a server, backups, restore
-  and upgrades).
-
-## Q2 2027 (April - June) - Mobile GA and team administration
-
-*Complete the mobile experience and give teams finer administrative control.*
-
-- Mobile apps generally available on Android and iOS.
-- macOS desktop agent signed release (if signing lands in Q1).
-- Custom roles and permissions builder UI.
+- Enable push notifications (Android first, then iOS) and Google sign-in on mobile.
+- Add a custom roles and permissions builder UI.
 - Gmail integration: turn emails into tasks and receive a daily digest.
 
-## Q3 2027 (July - September) - Voice, compliance and scale
+## Q2 2027 (April - June) - Signed releases and mobile store launch
 
-*Expand how teams capture work and run NeatSprint at larger scale.*
+*Ship signed desktop applications and take the mobile apps from store beta to general
+availability.*
+
+- Ship signed desktop installers: Windows Authenticode and macOS Developer ID/notarisation.
+- Release the mobile beta through Google Play and the App Store.
+- Make the mobile apps generally available on Android and iOS.
+
+## Q3 2027 (July - September) - Voice, compliance and self-hosting at scale
+
+*Expand how teams capture work and comply with policy, and make production self-hosting
+easier.*
 
 - Voice push-to-talk on mobile (on-device speech-to-text first, cloud fallback).
 - Advanced audit and compliance controls for self-hosted teams: legal hold and SIEM
   export.
+- Refresh the production self-hosting guide (Docker Compose on a server, backups, restore
+  and upgrades).
 - Kubernetes/Helm production deployment path for self-hosted installations.
 
 ## Later - Exploring
