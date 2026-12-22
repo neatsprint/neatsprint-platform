@@ -46,16 +46,7 @@ tracking in one place. We ship in the open and update this roadmap as milestones
 - Add a custom roles and permissions builder UI.
 - Gmail integration: turn emails into tasks and receive a daily digest.
 
-## Q2 2027 (April - June) - Signed releases and mobile store launch
-
-*Ship signed desktop applications and take the mobile apps from store beta to general
-availability.*
-
-- Ship signed desktop installers: Windows Authenticode and macOS Developer ID/notarisation.
-- Release the mobile beta through Google Play and the App Store.
-- Make the mobile apps generally available on Android and iOS.
-
-## Q3 2027 (July - September) - Voice, compliance and self-hosting at scale
+## Q2 2027 (April - June) - Voice, compliance and self-hosting at scale
 
 *Expand how teams capture work and comply with policy, and make production self-hosting
 easier.*
@@ -66,6 +57,15 @@ easier.*
 - Refresh the production self-hosting guide (Docker Compose on a server, backups, restore
   and upgrades).
 - Kubernetes/Helm production deployment path for self-hosted installations.
+
+## Q3 2027 (July - September) - Signed releases and mobile store launch
+
+*Ship signed desktop applications and take the mobile apps from store beta to general
+availability.*
+
+- Ship signed desktop installers: Windows Authenticode and macOS Developer ID/notarisation.
+- Release the mobile beta through Google Play and the App Store.
+- Make the mobile apps generally available on Android and iOS.
 
 ## Later - Exploring
 
