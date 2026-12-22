@@ -5030,3 +5030,9 @@ Next: owner can run `./scripts/aws/up.ps1` to restart the existing stopped test 
 - Owner asked to advance Voice/compliance/self-hosting to Q2 2027 and move signed desktop releases + mobile store launch (beta to GA) to Q3 2027.
 - `docs/ROADMAP.md` updated: Q2 is now "Voice, compliance and self-hosting at scale"; Q3 is "Signed releases and mobile store launch".
 - Feasibility: Q2 voice can be built against the existing mobile preview (Q1 push notifications + Google sign-in are the foundation); Q3 gives signing/notarisation and store accounts/legal URLs more runway. Main risk is voice STT quality/permissions/battery and the Q3 beta-then-GA window still requiring store readiness.
+
+
+## Roadmap money-aware ordering pass (2026-12-22)
+
+- Reviewed roadmap for feasibility and cash runway. Moved iOS push notifications and Google sign-in into Q3 2027 alongside the Apple signing/store release, so Q1-Q2 require no Apple Developer Program spend; Android push (FCM) and Google sign-in remain in Q1. Marked voice cloud fallback as optional (on-device STT first) to control running cost.
+- Cost runway: Q1-Q2 are engineering-only (plus free-tier Firebase/Google OAuth); Apple Developer Program ($99/yr), Google Play ($25 one-time) and Windows Authenticode certificate (owner budget) are all deferred to Q3 2027 (Jul-Sep), ~6-9 months away. Legal counsel review remains an off-roadmap prerequisite for app store submission/public launch and should be budgeted in Q1-Q2.

@@ -42,7 +42,7 @@ tracking in one place. We ship in the open and update this roadmap as milestones
 
 *Make mobile access production-ready and give teams finer control over roles and email.*
 
-- Enable push notifications (Android first, then iOS) and Google sign-in on mobile.
+- Enable push notifications on Android and add Google sign-in on mobile (iOS follows in Q3).
 - Add a custom roles and permissions builder UI.
 - Gmail integration: turn emails into tasks and receive a daily digest.
 
@@ -51,7 +51,7 @@ tracking in one place. We ship in the open and update this roadmap as milestones
 *Expand how teams capture work and comply with policy, and make production self-hosting
 easier.*
 
-- Voice push-to-talk on mobile (on-device speech-to-text first, cloud fallback).
+- Voice push-to-talk on mobile (on-device speech-to-text first, optional cloud fallback).
 - Advanced audit and compliance controls for self-hosted teams: legal hold and SIEM
   export.
 - Refresh the production self-hosting guide (Docker Compose on a server, backups, restore
@@ -64,6 +64,7 @@ easier.*
 availability.*
 
 - Ship signed desktop installers: Windows Authenticode and macOS Developer ID/notarisation.
+- Complete iOS push notifications and Google sign-in.
 - Release the mobile beta through Google Play and the App Store.
 - Make the mobile apps generally available on Android and iOS.
 
