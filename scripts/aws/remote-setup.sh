@@ -53,20 +53,24 @@ sudo usermod -aG docker "$TARGET_USER"
 
 step "Checking out $REF into $REPO_DIR"
 if [ -d "$REPO_DIR/.git" ]; then
+  # The EC2 test host is disposable: discard local edits/mode changes (e.g. a manual chmod)
+  # so checkout never fails. Ignored files (.env, infra/keys, backups) are preserved.
+  git -C "$REPO_DIR" reset --hard
+  git -C "$REPO_DIR" clean -fd
   git -C "$REPO_DIR" fetch --prune origin
 else
   git clone "$REPO_URL" "$REPO_DIR"
   git -C "$REPO_DIR" fetch --prune origin
 fi
 if git -C "$REPO_DIR" show-ref --verify --quiet "refs/remotes/origin/$REF"; then
-  git -C "$REPO_DIR" checkout -B "$REF" "origin/$REF"
+  git -C "$REPO_DIR" checkout -f -B "$REF" "origin/$REF"
 elif git -C "$REPO_DIR" show-ref --verify --quiet "refs/tags/$REF"; then
-  git -C "$REPO_DIR" checkout --detach "$REF"
+  git -C "$REPO_DIR" checkout -f --detach "$REF"
 else
   # Allow a commit SHA (or any ref already present in the clone).
-  git -C "$REPO_DIR" checkout --detach "$REF"
+  git -C "$REPO_DIR" checkout -f --detach "$REF"
 fi
-git -C "$REPO_DIR" submodule update --init --recursive
+git -C "$REPO_DIR" submodule update --init --recursive --force
 git -C "$REPO_DIR" log -1 --oneline
 
 cd "$REPO_DIR"

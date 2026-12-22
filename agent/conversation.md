@@ -5002,3 +5002,10 @@ Created the ephemeral EC2 test-host automation in `scripts/aws/`:
 Verification: `bash -n` passes for all three `.sh` files; PowerShell parser and `-Help` pass for both `.ps1` files; `down.sh` was run in read-only list/abort mode and correctly showed `i-073e6d27aa29c83cc stopped`. No live create/start/terminate was executed.
 
 Next: owner can run `./scripts/aws/up.ps1` to restart the existing stopped test host and provision the stack, and `./scripts/aws/down.ps1` to terminate and verify cleanup.
+
+
+## EC2 up.ps1 checkout fix (2026-12-22)
+
+- `up.ps1` failed on the EC2 host because the previous manual `chmod +x` left mode changes on `scripts/bootstrap.sh`, `scripts/staging.sh` and `scripts/security/verify_audit_immutability.sh`, so `git checkout -B main origin/main` refused to overwrite them.
+- `scripts/aws/remote-setup.sh` now treats the test host checkout as disposable (`git reset --hard` + `git clean -fd`) before fetching, then uses `checkout -f` and `submodule update --init --recursive --force`. Ignored files such as `.env`, `infra/keys` and `backups` are preserved (no `-x`).
+- Owner instruction: changes in the EC2 test server git repo can be discarded; manual commits/pushes are done by the owner.
