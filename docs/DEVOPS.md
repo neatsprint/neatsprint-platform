@@ -45,7 +45,19 @@ Rules:
 - Volumes are named and resettable with `make clean`.
 - No service mounts source code in production-like profiles; dev uses bind mounts for hot reload.
 
-### 1.2 Configuration
+### 1.2 Ephemeral AWS EC2 test host
+
+Pre-launch test runs can use a disposable Ubuntu 24.04 ARM64 `t4g.small` EC2 instance behind
+SSH port forwarding (port 22 only, restricted to the caller's IP). `scripts/aws/up.ps1` /
+`up.sh` create or start the host (reusing an existing `neatsprint-test` instance), refresh the
+SSH ingress rule for the current IP, and stream `scripts/aws/remote-setup.sh` over SSH to
+install Docker + 2 GB swap, create fresh test secrets and run the bootstrap.
+`scripts/aws/down.ps1` / `down.sh` terminate the host, verify attached EBS volumes are deleted,
+and optionally remove the security group and key pair. The stack is reproducible from the repo;
+export test data to S3 only if it must survive termination. `EC2 Deployment Instructions.md`
+holds the manual fallback and cost notes.
+
+### 1.3 Configuration
 
 - 12-factor: all configuration via environment variables, validated at boot by
   `pydantic-settings`. The app fails fast with a readable error listing missing keys.

@@ -4988,3 +4988,17 @@ Checked the Dependabot comments and open security alerts and attended to the act
 - The last open alert, `glob` 7.2.3 in `neatsprint-contracts` (transitive via Spectral's `@rollup/plugin-commonjs`), was cleared by overriding the plugin to `29.1.2` (Contracts `2a32158`, PR #10). `npm audit` reports 0 vulnerabilities and OpenAPI lint passes.
 - All 16 repositories were rechecked via the Dependabot alerts API after the fixes; open alert count is 0 across the platform.
 - Platform `main` pinned to `0fc9e7d` (plus Contracts `2a32158`).
+
+
+# AI Message: 20261222100902
+
+Created the ephemeral EC2 test-host automation in `scripts/aws/`:
+
+- **`up.ps1` / `up.sh`**: reuse an existing non-terminated `neatsprint-test` instance (start if stopped), refresh the SSH ingress rule for the caller's current public IP, or provision a new host (default VPC/subnet, latest Ubuntu 24.04 ARM64 AMI, key pair reuse/import/create, SSH-only security group, 30 GB gp3 `t4g.small` with IMDSv2 required). Then wait for SSH and stream `remote-setup.sh` (base64) to install base packages, add 2 GB swap, install Docker + Compose, check out the requested ref, generate JWT keys, create `.env` with fresh secrets, and run `COMPOSE_PARALLEL_LIMIT=1 ./scripts/bootstrap.sh`; prints SSH/tunnel summary.
+- **`down.ps1` / `down.sh`**: terminate tagged instance(s), wait for `terminated`, verify attached EBS volumes were deleted, and optionally delete the security group and AWS key pair (`-DeleteSecurityGroup`/`-DeleteKeyPair`, `--delete-security-group`/`--delete-key-pair`). Confirms unless `-Force`/`--yes`; local `.pem` is kept. No AWS resources were changed during this session.
+- **`remote-setup.sh`**: shared idempotent remote provisioner used by both up scripts.
+- Docs updated: `docs/DEVOPS.md` §1.2, `docs/CHANGELOG.md`, and the local `EC2 Deployment Instructions.md` §1.1 (untracked reference file). Also noted earlier `da0370f` marking shell scripts executable in git.
+
+Verification: `bash -n` passes for all three `.sh` files; PowerShell parser and `-Help` pass for both `.ps1` files; `down.sh` was run in read-only list/abort mode and correctly showed `i-073e6d27aa29c83cc stopped`. No live create/start/terminate was executed.
+
+Next: owner can run `./scripts/aws/up.ps1` to restart the existing stopped test host and provision the stack, and `./scripts/aws/down.ps1` to terminate and verify cleanup.
