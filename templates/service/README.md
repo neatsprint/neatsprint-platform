@@ -13,8 +13,9 @@ NeatSprint **__TITLE__**.
 
 ## Responsibilities
 
-See `../../docs/ARCHITECTURE.md` §3.3 for the authoritative boundary. This service owns its
-logical database and must never read another service's tables.
+See `../../services/neatsprint-docs/ARCHITECTURE.md` §3.3 for the authoritative boundary
+(contributors only). This service owns its logical database and must never read another service's
+tables.
 
 ## Run locally
 
@@ -35,7 +36,7 @@ Or from the orchestrator: `docker compose up -d __SERVICE__`.
 | GET | `/metrics` | Prometheus metrics |
 | GET | `/api/v1/ping` | Skeleton echo |
 
-Domain endpoints are added per `docs/DEVELOPMENT_PLAN.md`.
+Domain endpoints are added per `services/neatsprint-docs/DEVELOPMENT_PLAN.md`.
 
 ## Test
 
@@ -47,7 +48,7 @@ uv run mypy src
 
 ## Standards
 
-- Tenant scoping: every tenant-owned query filters `tenant_id` (docs/SECURITY.md).
+- Tenant scoping: every tenant-owned query filters `tenant_id` (`services/neatsprint-docs/SECURITY.md`).
 - Errors: raise `neatsprint_lib.errors.ApiError`; never hand-build error JSON.
 - Logs: JSON via `neatsprint_lib.logging`; no PII, tokens or screenshot content.
 - Contracts: publish OpenAPI to `neatsprint-contracts` when an endpoint changes.

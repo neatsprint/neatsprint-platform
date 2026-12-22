@@ -81,50 +81,44 @@ graph LR
 | Web | `3000` | Browser application |
 
 Each service owns its own logical database. Services communicate over HTTP and events; no service
-reads another's database. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+reads another's database. The full architecture and design documents are maintained in the private
+`neatsprint-docs` repository, available to contributors (see [docs/README.md](docs/README.md)).
 
 ---
 
 ## Documentation
 
-The authoritative set lives in [`docs/`](docs/README.md). The original architecture input is kept
-in [`documents/`](documents) for reference.
+Public user, operator and contributor documentation lives in [`docs/`](docs/README.md). The
+original architecture input is kept in [`documents/`](documents) for reference.
 
 | Document | Read it for |
 | :--- | :--- |
-| [SCOPE](docs/SCOPE.md) | Requirements, boundaries, acceptance criteria |
-| [MASTER PLAN](docs/MASTER_PLAN.md) | Phases, gates, risks, progress |
-| [DEVELOPMENT PLAN](docs/DEVELOPMENT_PLAN.md) | The executable task backlog |
-| [TEST PLAN](docs/TEST_PLAN.md) | Test strategy, suites and cases |
-| [ARCHITECTURE](docs/ARCHITECTURE.md) | Services, flows, decisions in context |
-| [DATA MODEL](docs/DATA_MODEL.md) | Schemas, indexes, retention |
-| [API SPEC](docs/API_SPEC.md) | Conventions and endpoint catalogue |
-| [SECURITY](docs/SECURITY.md) | Threat model, RBAC matrix, privacy model |
-| [UI/UX](docs/UI_UX_DESIGN.md) | Design system, screens, flows, copy |
-| [DEVOPS](docs/DEVOPS.md) | Environments, CI/CD, observability, DR |
-| [REPOSITORIES](docs/REPOSITORIES.md) | Repo topology and submodule workflow |
-| [DECISIONS](docs/DECISIONS.md) | ADRs |
-| [GLOSSARY](docs/GLOSSARY.md) | Shared vocabulary |
-| [CONTRIBUTING](docs/CONTRIBUTING.md) | How to work in this codebase |
 | [SETUP GUIDE](docs/SETUP_GUIDE.md) | Operator checklist: local setup, Google, GitHub |
-| [AGENTS.md](AGENTS.md) | Process guide for AI agents |
+| [RUNBOOKS](docs/RUNBOOKS.md) | Environment lifecycle, operations and recovery |
+| [API REFERENCE](docs/API_REFERENCE.md) | Merged OpenAPI reference and Redoc viewer |
+| [CHAT GUIDE](docs/CHAT_GUIDE.md) | Team chat, daily scrum and moderation |
+| [INTEGRATIONS GUIDE](docs/INTEGRATIONS_GUIDE.md) | GitHub linking, API keys and webhooks |
+| [DESKTOP AGENT SETUP](docs/DESKTOP_AGENT_SETUP.md) | Building and running the desktop agent |
+| [CONTRIBUTING](docs/CONTRIBUTING.md) | How to work in this codebase |
+| [CHANGELOG](docs/CHANGELOG.md) | Delivered changes |
+| [RELEASE NOTES](docs/RELEASE_NOTES.md) | Release history |
+| [SBOM](docs/SBOM.md) | Container scan results and CycloneDX SBOMs |
+| [AGENTS.md](AGENTS.md) | Process guide for AI agents and contributors |
+
+**Project scope and design documents** - `SCOPE`, architecture, data model, API specification,
+security and privacy model, UI/UX design, architecture decisions (ADRs), delivery plans and test
+plan - are kept in the private `neatsprint/neatsprint-docs` repository.
+**Access to project scope and design documents is provided to contributors**; see
+[docs/README.md](docs/README.md) for the index and how to request access.
 
 ---
 
 ## Roadmap
 
-| Phase | Theme | State |
-| :--- | :--- | :--- |
-| **M0** | Foundations: repos, Compose, contracts, CI | Done — 21/24 tasks; outbox + seed moved to M1 |
-| **M1** | Identity, tenancy, RBAC | Complete — 34/34 |
-| **M2** | Projects, backlog, sprints, teams | Complete - 33/33 |
-| **M3** | Time tracking, monitoring, desktop agent | 25/40 - backend + privacy screens live; desktop deferred (ADR-019) |
-| **M4** | Reports, dashboards, console polish | Complete - 26/26 |
-| **M5** | Hardening, legal, launch (`v1.0.0`) | In progress |
-| **P2** | Chat, notifications, mobile, GitHub | Deferred |
-| **P3** | AI assistant, enterprise compliance, billing | Deferred |
-
-Milestone detail and checkboxes: [`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md).
+The approved product roadmap is maintained in the private `neatsprint/neatsprint-website`
+repository (`ROADMAP.md`) and will be published on [neatsprint.com](https://neatsprint.com).
+Contributors can read it locally after initializing the private submodule at
+`services/neatsprint-website/ROADMAP.md`.
 
 ---
 
@@ -135,21 +129,25 @@ git submodules.
 
 ```text
 neatsprint-platform/
-├── AGENTS.md              # AI/agent operating guide
-├── docs/                  # authoritative documentation
+├── AGENTS.md              # AI/agent and contributor operating guide
+├── docs/                  # public user/operator documentation
 ├── documents/             # original reference architecture (read-only)
-├── agent/                 # conversation log
+├── agent/                 # compact working context (conversation log is in neatsprint-docs)
 ├── infra/                 # gateway config, observability, compose overrides
 ├── scripts/               # bootstrap, migrate, seed, release
-├── services/              # git submodules (see docs/REPOSITORIES.md)
+├── services/              # git submodules (see docs/README.md)
 ├── docker-compose.yml     # local full stack (created in M0)
 └── legal/                 # ToS, privacy, DPA (created in M5)
 ```
 
-Submodule repositories: `neatsprint-contracts`, `neatsprint-lib`, `neatsprint-apigw`,
+Public submodule repositories: `neatsprint-contracts`, `neatsprint-lib`, `neatsprint-apigw`,
 `neatsprint-iam`, `neatsprint-core`, `neatsprint-task`, `neatsprint-team`, `neatsprint-worklog`,
 `neatsprint-monitoring`, `neatsprint-chat`, `neatsprint-reports`, `neatsprint-ai`,
 `neatsprint-web`, `neatsprint-desktop`, `neatsprint-mobile`.
+
+Private submodule repositories (contributors only, skipped by default for public clones):
+`neatsprint-docs` (design documents and conversation log) and `neatsprint-website` (website source
+and roadmap).
 
 ---
 
@@ -159,6 +157,15 @@ Submodule repositories: `neatsprint-contracts`, `neatsprint-lib`, `neatsprint-ap
 git clone --recurse-submodules https://github.com/neatsprint/neatsprint-platform.git
 cd neatsprint-platform
 ./scripts/bootstrap.ps1     # Windows PowerShell (or ./scripts/bootstrap.sh)
+```
+
+Public clones initialize only the public service submodules; the private `neatsprint-docs` and
+`neatsprint-website` submodules are skipped automatically. Contributors with access can opt in:
+
+```bash
+git -c submodule.services/neatsprint-docs.update=checkout \
+    -c submodule.services/neatsprint-website.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website
 ```
 
 `bootstrap` creates `.env` from `.env.example`, builds and starts the stack, waits for every
@@ -210,7 +217,7 @@ Full dev/staging start-stop-rebuild lifecycle and profile behaviour:
 - Python 3.12 and uv (services)
 - Rust stable + Tauri prerequisites (desktop agent only)
 
-A clean-machine walkthrough is recorded in [`docs/ONBOARDING_DRY_RUN.md`](docs/ONBOARDING_DRY_RUN.md).
+A clean-machine walkthrough is recorded in `services/neatsprint-docs/ONBOARDING_DRY_RUN.md` (private design docs, contributors only).
 
 ---
 
@@ -220,9 +227,8 @@ A clean-machine walkthrough is recorded in [`docs/ONBOARDING_DRY_RUN.md`](docs/O
   isolation suite.
 - Screenshots are encrypted at rest, reviewed by the employee first, and permanently deleted on
   request; blobs are excluded from backups so deletion cannot be undone by a restore.
-- Report a vulnerability privately — see [`SECURITY.md`](docs/SECURITY.md) §13, not a public issue.
-
-The full threat model and privacy design are in [`docs/SECURITY.md`](docs/SECURITY.md).
+- Report a vulnerability privately to the maintainers - do not open a public issue. The full threat
+  model and privacy design are in `services/neatsprint-docs/SECURITY.md` (contributors only).
 
 ---
 
@@ -231,7 +237,8 @@ The full threat model and privacy design are in [`docs/SECURITY.md`](docs/SECURI
 Read [`AGENTS.md`](AGENTS.md) for the working process and [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
 for standards. In short:
 
-1. Pick the next unchecked task in `docs/DEVELOPMENT_PLAN.md`.
+1. Pick the next unchecked task in `services/neatsprint-docs/DEVELOPMENT_PLAN.md` (contributors
+   only; see [docs/README.md](docs/README.md#access-to-design-documents)).
 2. Branch, implement, test, update docs.
 3. Open a PR with the checklist; squash-merge to `main`.
 4. Bump the submodule pin from the orchestrator.

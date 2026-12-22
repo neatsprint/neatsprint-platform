@@ -43,3 +43,13 @@
 [submodule "services/neatsprint-mobile"]
 	path = services/neatsprint-mobile
 	url = https://github.com/neatsprint/neatsprint-mobile.git
+[submodule "services/neatsprint-docs"]
+	path = services/neatsprint-docs
+	url = https://github.com/neatsprint/neatsprint-docs.git
+	branch = main
+	update = none
+[submodule "services/neatsprint-website"]
+	path = services/neatsprint-website
+	url = https://github.com/neatsprint/neatsprint-website.git
+	branch = main
+	update = none

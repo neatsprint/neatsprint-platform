@@ -7,11 +7,15 @@
 
 ## 1. Before You Start
 
-1. Read `AGENTS.md` (process) and `docs/SCOPE.md` (what matters).
-2. Find the next unchecked task in `docs/DEVELOPMENT_PLAN.md`.
-3. Check `docs/DECISIONS.md` for settled choices — do not reopen them silently.
+1. Read `AGENTS.md` (process) and `services/neatsprint-docs/SCOPE.md` (what matters).
+2. Find the next unchecked task in `services/neatsprint-docs/DEVELOPMENT_PLAN.md`.
+3. Check `services/neatsprint-docs/DECISIONS.md` for settled choices — do not reopen them silently.
 4. For anything security-, privacy- or contract-related, read the relevant section of
-   `docs/SECURITY.md` or `docs/API_SPEC.md` first.
+   `services/neatsprint-docs/SECURITY.md` or `services/neatsprint-docs/API_SPEC.md` first.
+
+Project scope and design documents are contributors-only in the private `neatsprint-docs`
+repository. Public user docs remain in `docs/`. If you do not yet have access, contact the
+maintainers; the public contribution rules in this file still apply.
 
 ---
 
@@ -22,6 +26,15 @@ git clone --recurse-submodules https://github.com/neatsprint/neatsprint-platform
 cd neatsprint-platform
 ./scripts/bootstrap.ps1          # Windows (or ./scripts/bootstrap.sh)
 docker compose up -d --build
+```
+
+Contributors with access to the private repos can initialize the design-docs and website
+submodules (skipped by default for public clones):
+
+```bash
+git -c submodule.services/neatsprint-docs.update=checkout \
+    -c submodule.services/neatsprint-website.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website
 ```
 
 - Web: <http://localhost:3000>
@@ -156,11 +169,14 @@ Run `make test` before pushing. CI is the authority; a red pipeline blocks merge
 
 ## 7. Documentation Rules
 
-- Behaviour change ⇒ update the matching document in `docs/` in the **same PR**.
-- New decision ⇒ ADR in `docs/DECISIONS.md` (context, decision, consequences, alternatives).
-- New term ⇒ `docs/GLOSSARY.md`.
-- New screen or component ⇒ `docs/UI_UX_DESIGN.md`.
-- New endpoint ⇒ `docs/API_SPEC.md` (catalogue) and the contract repo.
+- Behaviour change ⇒ update the matching public document in `docs/` or private design document in
+  `services/neatsprint-docs/` in the **same PR** (private docs changes are committed to the
+  `neatsprint-docs` repo and pinned here).
+- New decision ⇒ ADR in `services/neatsprint-docs/DECISIONS.md` (context, decision, consequences,
+  alternatives).
+- New term ⇒ `services/neatsprint-docs/GLOSSARY.md`.
+- New screen or component ⇒ `services/neatsprint-docs/UI_UX_DESIGN.md`.
+- New endpoint ⇒ `services/neatsprint-docs/API_SPEC.md` (catalogue) and the contract repo.
 - Tick checkboxes only when the Definition of Done is met.
 - Keep `docs/CHANGELOG.md` current for user-visible changes.
 
@@ -169,8 +185,13 @@ Run `make test` before pushing. CI is the authority; a red pipeline blocks merge
 ## 8. Submodule Workflow
 
 ```bash
-# after cloning
+# after cloning (initializes public service submodules; private docs/website are skipped)
 git submodule update --init --recursive
+
+# contributors with access: opt in to the private docs and website submodules too
+git -c submodule.services/neatsprint-docs.update=checkout \
+    -c submodule.services/neatsprint-website.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website
 
 # work
 cd services/neatsprint-task
@@ -224,9 +245,10 @@ Rules:
 
 ## 11. Reporting a Security Issue
 
-Do not open a public issue. Email the maintainer listed in `SECURITY.md` (repository file) or use
-GitHub private vulnerability reporting. Expect acknowledgement within 48 hours. Do not test against
-production tenants without written permission.
+Do not open a public issue. Contact the maintainers privately, or use GitHub private vulnerability
+reporting. Expect acknowledgement within 48 hours. Do not test against production tenants without
+written permission. The detailed security policy is in the contributor design docs
+(`services/neatsprint-docs/SECURITY.md`).
 
 ---
 

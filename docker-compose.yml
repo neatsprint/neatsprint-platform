@@ -200,7 +200,7 @@ services:
       S3_ACCESS_KEY: ${MINIO_ROOT_USER:-neatsprint}
       S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-neatsprint-dev-secret}
       S3_REGION: us-east-1
-      # Tenant lifecycle archives (docs/TENANT_LIFECYCLE.md): encrypted, never in git.
+      # Tenant lifecycle archives (services/neatsprint-docs/TENANT_LIFECYCLE.md): encrypted, never in git.
       BACKUP_DIR: /var/lib/neatsprint/backups
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
       # Empty keeps archives local; staging/production point this at a private bucket.

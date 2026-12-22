@@ -1,6 +1,7 @@
 # NeatSprint — Compact Working Context
 
-> Handoff snapshot, 2026-12-15. The authoritative detail lives in `docs/`; this file is the short
+> Handoff snapshot, 2026-12-15. The authoritative detail lives in the private
+> `services/neatsprint-docs/` submodule (`neatsprint-docs` repo); this file is the short
 > state for a fresh session. Update it when a milestone slice lands.
 
 ## Where we are
@@ -12,7 +13,7 @@
   webhooks, `P2-T01…T06` chat + daily scrum, `P2-T15` fan-out load test, `P2-T16` moderation,
   `P2-T17` notification preferences, `P2-T18` guides, `P2-T19` security review, `P2-T10` mobile
   chat/push/deep links, `P2-T11` remote timer stop, `P2-T13` release pipelines (**20/23**).
-- Public cloud launch is **blocked on legal** (`docs/RELEASE_READINESS_REVIEW.md`): counsel review,
+- Public cloud launch is **blocked on legal** (`services/neatsprint-docs/RELEASE_READINESS_REVIEW.md`): counsel review,
   EULA, entity/region/subprocessor placeholders. Engineering/UAT is green.
 - Tenant lifecycle is verified end to end (`IMP-BKP-02`): `scripts/lifecycle_verify.py` plus
   `.github/workflows/lifecycle-verify.yml` provision a disposable tenant, populate every
@@ -80,9 +81,12 @@
 
 ## Conventions
 
-- Docs are authoritative (`docs/DEVELOPMENT_PLAN.md` backlog; `docs/DECISIONS.md` ADRs).
+- Docs are authoritative (`services/neatsprint-docs/DEVELOPMENT_PLAN.md` backlog;
+  `services/neatsprint-docs/DECISIONS.md` ADRs).
 - One task per slice; update docs/CHANGELOG, tick the task, append an AI message to
-  `agent/conversation.md`, commit and push the service(s), then bump the platform submodule pin.
+  `services/neatsprint-docs/agent/conversation.md` (inside the private `neatsprint-docs` repo:
+  `agent/conversation.md`), commit and push the service(s) and docs repo as needed, then bump the
+  platform submodule pin(s).
 - Ask before scope/cost/vendor changes (new repos, paid services, credentials).
 
 ## Next: continue Phase 2 (20/23 delivered)

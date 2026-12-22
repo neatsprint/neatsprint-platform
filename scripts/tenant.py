@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tenant lifecycle CLI: provision, back up, restore, suspend and purge one tenant.
 
-Wraps the operator-only Core endpoints described in docs/TENANT_LIFECYCLE.md. Archives are written
+Wraps the operator-only Core endpoints described in services/neatsprint-docs/TENANT_LIFECYCLE.md. Archives are written
 to ./backups, which is mounted into the Core container, and are encrypted with BACKUP_PASSPHRASE.
 
 Usage:

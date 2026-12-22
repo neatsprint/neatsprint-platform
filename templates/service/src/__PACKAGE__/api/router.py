@@ -1,7 +1,7 @@
 """HTTP routes for __TITLE__.
 
 Domain routes are added per milestone. Every protected route must declare a required
-permission and a tenant scope (see docs/SECURITY.md).
+permission and a tenant scope (see services/neatsprint-docs/SECURITY.md).
 """
 
 from __future__ import annotations

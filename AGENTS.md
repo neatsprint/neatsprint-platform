@@ -1,10 +1,30 @@
 # AGENTS.md — NeatSprint Engineering Guide for AI Agents
 
-> **Status**: Active · **Owner**: Laksiri (Project Owner) / OpenCade (AI) · **Last updated**: 2026-11-21
+> **Status**: Active · **Owner**: Laksiri (Project Owner) / OpenCade (AI) · **Last updated**: 2026-12-22
 
 This file is the operating manual for any AI agent (OpenCode, Claude Code, or other) working in
 this repository. Read it **before** reading any other document. If this file conflicts with a
-document in `docs/`, `docs/` wins for product detail and this file wins for process.
+design document in `services/neatsprint-docs/` (private, contributors only), the design document
+wins for product detail and this file wins for process. Public user documentation lives in `docs/`.
+
+### Private documentation submodules
+
+Design documents, the conversation log and the website roadmap live in private repositories,
+included as optional submodules:
+
+- `services/neatsprint-docs` → `neatsprint/neatsprint-docs` (design docs; conversation log at
+  `agent/conversation.md` inside that repo)
+- `services/neatsprint-website` → `neatsprint/neatsprint-website` (website source; approved
+  roadmap at `ROADMAP.md`)
+
+They are marked `update = none` in `.gitmodules` so public clones skip them. Contributors with
+access initialize them from the platform repository root:
+
+```bash
+git -c submodule.services/neatsprint-docs.update=checkout \
+    -c submodule.services/neatsprint-website.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website
+```
 
 ---
 
@@ -26,19 +46,24 @@ It is delivered as **microservices** behind a single **API gateway**, orchestrat
 
 ## 2. Source of Truth — Read In This Order
 
-1. `agent/conversation.md` — latest instruction from Laksiri (always the last `# Human Message`)
-2. `docs/SCOPE.md` — what is in and out of scope, requirement IDs (`FR-*`, `NFR-*`)
-3. `docs/MASTER_PLAN.md` — phases, workstreams, gates, risk register, progress board
-4. `docs/DEVELOPMENT_PLAN.md` — the task-level backlog you execute (`M*-T*` IDs)
-5. `docs/TEST_PLAN.md` — how each task must be verified (`TC-*` IDs)
-6. `docs/ARCHITECTURE.md` + `docs/DATA_MODEL.md` + `docs/API_SPEC.md` — how it is built
-7. `docs/SECURITY.md` — non-negotiable security and privacy rules
-8. `docs/UI_UX_DESIGN.md` — screens, tokens, copy, interaction rules
-9. `docs/DEVOPS.md` + `docs/REPOSITORIES.md` — build, release, repo topology
-10. `docs/DECISIONS.md` — accepted architecture decisions (do not silently reverse them)
+All design documents below live in the private `services/neatsprint-docs/` submodule (inside the
+`neatsprint-docs` repository they are at the repository root):
 
-`documents/` holds the **original** input architecture set. It is frozen reference material.
-Never edit it; refined/authoritative versions live in `docs/`.
+1. `services/neatsprint-docs/agent/conversation.md` — latest instruction from Laksiri (always the
+   last `# Human Message`; inside the docs repo: `agent/conversation.md`)
+2. `services/neatsprint-docs/SCOPE.md` — what is in and out of scope, requirement IDs (`FR-*`, `NFR-*`)
+3. `services/neatsprint-docs/MASTER_PLAN.md` — phases, workstreams, gates, risk register, progress board
+4. `services/neatsprint-docs/DEVELOPMENT_PLAN.md` — the task-level backlog you execute (`M*-T*` IDs)
+5. `services/neatsprint-docs/TEST_PLAN.md` — how each task must be verified (`TC-*` IDs)
+6. `services/neatsprint-docs/ARCHITECTURE.md` + `DATA_MODEL.md` + `API_SPEC.md` — how it is built
+7. `services/neatsprint-docs/SECURITY.md` — non-negotiable security and privacy rules
+8. `services/neatsprint-docs/UI_UX_DESIGN.md` — screens, tokens, copy, interaction rules
+9. `services/neatsprint-docs/DEVOPS.md` + `REPOSITORIES.md` — build, release, repo topology
+10. `services/neatsprint-docs/DECISIONS.md` — accepted architecture decisions (do not silently reverse them)
+
+Public user/operator documentation lives in `docs/` (see `docs/README.md`). `documents/` holds the
+**original** input architecture set. It is frozen reference material. Never edit it; refined
+authoritative design docs live in the private `neatsprint-docs` repository.
 
 ---
 
@@ -57,22 +82,25 @@ These are never optional.
 5. **No cross-service database access** — services talk over HTTP/events only.
 6. **Secrets never in git** — `.env` is ignored; `.env.example` documents variables.
 7. **No feature is "done"** until: code + tests + docs + checklist tick + changelog entry.
-8. **Every UI string is intentional** — use the copy in `docs/UI_UX_DESIGN.md`; no lorem ipsum.
+8. **Every UI string is intentional** — use the copy in `services/neatsprint-docs/UI_UX_DESIGN.md`; no lorem ipsum.
 
 ---
 
 ## 4. Working Agreement With Laksiri
 
 - New work arrives as a `# Human Message: <yyyyMMddhhmmss>` block appended to
-  `agent/conversation.md`, triggered by the word `attend`.
+  `services/neatsprint-docs/agent/conversation.md` (inside the private `neatsprint-docs` repo:
+  `agent/conversation.md`), triggered by the word `attend`.
 - Respond with `# AI Message: <yyyyMMddhhmmss>` **appended below** the human message, and
-  **appended at the bottom** of `agent/conversation.md`. Never rewrite earlier turns.
+  **appended at the bottom** of `services/neatsprint-docs/agent/conversation.md`. Never rewrite
+  earlier turns.
 - The response must state: what was done, what was decided, what is blocked, and what is next.
 - **Ask before blocking decisions** that change scope, cost, licensing, or vendor choice.
-  Record the answer in `docs/DECISIONS.md`.
+  Record the answer in `services/neatsprint-docs/DECISIONS.md`.
 - Work **step by step**. Finish and verify one milestone/task before starting the next.
 - **Before starting a new task, commit and push the previous task's work** (rule 11 of the
-  project brief). Use a meaningful Conventional Commit message.
+  project brief). Use a meaningful Conventional Commit message. Design-doc changes are committed
+  and pushed in the `neatsprint-docs` repository, then the submodule pin is updated in this repo.
 - Tick checkboxes (`[ ]` → `[x]`) as work completes. Never pre-tick planned work.
 
 ---
@@ -86,11 +114,11 @@ neatsprint-platform/          # this repository — orchestrator, not a service
 ├── docker-compose.yml        # local full-stack orchestration (created in M0)
 ├── infra/                    # gateway config, compose overrides, observability stack
 ├── scripts/                  # bootstrap, migrate, seed, release helpers
-├── docs/                     # authoritative project documentation
+├── docs/                     # public user/operator documentation
 ├── documents/                # original reference architecture (read-only)
 ├── legal/                    # ToS, privacy policy, DPA, EULA (created in M5)
-├── agent/                    # conversation log
-└── services/                 # git submodules (created per docs/REPOSITORIES.md)
+├── agent/                    # compact working context (conversation log lives in neatsprint-docs)
+└── services/                 # git submodules
     ├── neatsprint-contracts/ # OpenAPI + event schemas (source of truth)
     ├── neatsprint-lib/       # shared Python libraries
     ├── neatsprint-apigw/     # Traefik configuration
@@ -105,11 +133,14 @@ neatsprint-platform/          # this repository — orchestrator, not a service
     ├── neatsprint-ai/        # Phase 3
     ├── neatsprint-web/
     ├── neatsprint-desktop/
-    └── neatsprint-mobile/    # Phase 2
+    ├── neatsprint-mobile/    # Phase 2
+    ├── neatsprint-docs/      # PRIVATE: design docs, plans and agent/conversation.md
+    └── neatsprint-website/   # PRIVATE: website source and ROADMAP.md
 ```
 
 Every service repository is independent: its own CI, Dockerfile, migrations, tests and README.
-The orchestrator only pins submodule commits and wires them together.
+The orchestrator only pins submodule commits and wires them together. `neatsprint-docs` and
+`neatsprint-website` are private, contributors-only submodules.
 
 ---
 
@@ -128,7 +159,7 @@ The orchestrator only pins submodule commits and wires them together.
 | Observability | OpenTelemetry, Prometheus, Grafana, Loki | |
 | CI/CD | GitHub Actions; images to GHCR; Argo CD + Helm for k8s (Phase 2+) | |
 
-Deviations require an ADR in `docs/DECISIONS.md`.
+Deviations require an ADR in `services/neatsprint-docs/DECISIONS.md`.
 
 **Runtime boundaries (ADR-018)**: domain services are Python/FastAPI; Next.js is only the web UI +
 thin BFF; Rust is reserved for CPU-bound, memory-constrained or endpoint-resident components (the
@@ -158,32 +189,37 @@ aggregation and worker parallelism before introducing Rust. Never rewrite a CRUD
 
 A task is done only when all of the following are true:
 
-- [ ] Acceptance criteria in `docs/DEVELOPMENT_PLAN.md` are met
+- [ ] Acceptance criteria in `services/neatsprint-docs/DEVELOPMENT_PLAN.md` are met
 - [ ] Unit and integration tests pass locally and in CI
 - [ ] Lint, type-check and secret scan pass
 - [ ] OpenAPI/event contract updated if the interface changed
 - [ ] Migration added and reversible-by-forward-fix if schema changed
 - [ ] Security review for authz-relevant code (tenant scope + permission check present)
-- [ ] Docs updated (`docs/`), checkbox ticked, changelog/`docs/CHANGELOG.md` updated
+- [ ] Docs updated (`docs/` public docs and/or `services/neatsprint-docs/` design docs), checkbox
+      ticked, `docs/CHANGELOG.md` updated
+- [ ] Private docs repo changes pushed and the platform submodule pin bumped if design docs changed
 - [ ] Commit pushed with Conventional Commit message referencing the task ID
 
 ---
 
 ## 9. Agent Operating Loop
 
-1. **Orient** — read the last human message, then the plan checkboxes to find the next unchecked
-   task in the active milestone.
+1. **Orient** — read the last human message in `services/neatsprint-docs/agent/conversation.md`, then
+   the plan checkboxes to find the next unchecked task in the active milestone.
 2. **Confirm** — if a decision is ambiguous or costly, ask; otherwise proceed with the documented
    default and note the assumption.
 3. **Plan** — list files to create/change and tests to add (short, in the response).
 4. **Execute** — small, coherent commits. Prefer working vertical slices over broad stubs.
 5. **Verify** — run linters/tests; if the environment cannot run them, say so explicitly.
-6. **Record** — tick checkboxes, update `docs/DECISIONS.md` for choices, write the AI message.
-7. **Ship** — commit and push before moving to the next task.
+6. **Record** — tick checkboxes, update `services/neatsprint-docs/DECISIONS.md` for choices, write
+   the AI message in `services/neatsprint-docs/agent/conversation.md`.
+7. **Ship** — commit and push before moving to the next task (docs repo + submodule pin when
+   design docs change).
 
 ### Things an agent must never do
 
-- Delete or rewrite `documents/` (reference) or earlier conversation turns.
+- Delete or rewrite `documents/` (reference) or earlier conversation turns in
+  `services/neatsprint-docs/agent/conversation.md`.
 - Commit secrets, credentials, customer data, or generated binaries.
 - Change submodule remotes, licenses, or the AGPLv3 terms without instruction.
 - Mark a task complete without evidence (test run, screenshot, or explicit note).
@@ -211,7 +247,8 @@ make down                             # stop stack, keep volumes
 
 | Area | State |
 | :--- | :--- |
-| Documentation | Refined set published in `docs/` — **awaiting Laksiri's review** |
-| Repositories | Proposed in `docs/REPOSITORIES.md` — **awaiting creation by Laksiri** |
-| Code | Not started; begins at milestone **M0** |
-| Scope | Draft v1 in `docs/SCOPE.md` — open questions listed in §12 of that file |
+| Documentation | Public user/operator docs in `docs/`; design docs, plans, ADRs and conversation log in private `neatsprint-docs` (`services/neatsprint-docs`) |
+| Website | Private `neatsprint-website` (`services/neatsprint-website`); roadmap approved in `ROADMAP.md`, website build not started |
+| Code | M0–M5 complete; Phase 2 mostly delivered (owner-gated store submissions and mobile Google sign-in remain); Phase 3 `P3-T01..T11` delivered; remaining backlog in `services/neatsprint-docs/DEVELOPMENT_PLAN.md` |
+| Scope | `services/neatsprint-docs/SCOPE.md` (contributors only) |
+| Repositories | Public service repos under `services/`; private `neatsprint-docs` and `neatsprint-website` submodules skipped by default |

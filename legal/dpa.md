@@ -20,7 +20,7 @@ user roles.
 ## 3. Processor obligations
 
 - Confidentiality, least privilege and personnel training.
-- Technical and organisational measures described in `docs/SECURITY.md`.
+- Technical and organisational measures described in `services/neatsprint-docs/SECURITY.md`.
 - Assistance with data-subject requests, impact assessments and consultations.
 - Breach notification without undue delay and within 24 hours of confirmation.
 - Deletion or return of data at termination, subject to legal retention.

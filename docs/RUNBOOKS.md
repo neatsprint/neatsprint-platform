@@ -1,7 +1,7 @@
 # NeatSprint Runbooks
 
 Operational procedures for the local/staging stack. Production commands assume Kubernetes and
-the release image tags from `docs/DEVOPS.md`. Every alert in
+the release image tags from `services/neatsprint-docs/DEVOPS.md`. Every alert in
 `infra/observability/alerts.yml` links to a section here.
 
 ---
@@ -187,7 +187,7 @@ Then rerun `docker compose up -d`. Do not stop host services you do not own.
 ## Database backup and restore
 
 Full-database `pg_dump`/restore is the disaster-recovery rehearsal below. Nightly encrypted dumps
-for staging/production are still planned (`IMP-BKP-01` in `docs/BACKUP_REHEARSAL.md`); tenant-scoped
+for staging/production are still planned (`IMP-BKP-01` in `services/neatsprint-docs/BACKUP_REHEARSAL.md`); tenant-scoped
 archives (ADR-047) are the supported per-customer backup today.
 
 ```bash
@@ -209,7 +209,7 @@ Screenshot blobs are deliberately excluded from backups.
 ### Tenant-scoped maintenance (provision, backup, restore, suspend, purge)
 
 Full-database dumps cannot restore one tenant. Use the operator CLI (`scripts/tenant.py`), which
-drives Core's internal endpoints (ADR-047, `docs/TENANT_LIFECYCLE.md`). See also
+drives Core's internal endpoints (ADR-047, `services/neatsprint-docs/TENANT_LIFECYCLE.md`). See also
 `docs/RUNBOOKS.md` for the incident side of suspension and purge.
 
 **Prerequisites**: stack healthy; `BACKUP_PASSPHRASE` set in `.env` (never committed); `./backups`
@@ -414,7 +414,7 @@ SMOKE_EMAIL=smoke@example.com SMOKE_PASSWORD=... \
 python scripts/smoke/staging_smoke.py
 ```
 
-5. Run the Playwright critical journeys and record the result in `docs/UAT.md`.
+5. Run the Playwright critical journeys and record the result in `services/neatsprint-docs/UAT.md`.
 6. Roll back by redeploying the previous image tag; migrations are expand/contract.
 
 ## Certificate expiry

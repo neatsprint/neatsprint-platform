@@ -48,7 +48,8 @@ Tenant maintenance beyond the demo seed uses `scripts/tenant.py`
 (`create`, `list`, `backup`, `restore`, `suspend`, `resume`, `purge`). It drives Core's internal
 operator API and writes encrypted archives to `./backups`; set `BACKUP_PASSPHRASE` in `.env` first.
 The procedure and failure codes are in [`RUNBOOKS.md`](RUNBOOKS.md#tenant-scoped-maintenance-provision-backup-restore-suspend-purge)
-and the design in [`TENANT_LIFECYCLE.md`](TENANT_LIFECYCLE.md).
+and the design in [`../services/neatsprint-docs/TENANT_LIFECYCLE.md`](../services/neatsprint-docs/TENANT_LIFECYCLE.md)
+(private design docs, contributors only).
 
 ### 1.3 Open
 
@@ -226,7 +227,7 @@ gh auth status         # confirm the active account
 Without step 1–5, the current setup is correct and complete: your account is the pusher, and the
 commit author is `OpenCade`. Do **not** look for an AI account in People — it does not exist unless
 you create it.
-6. **Projects**: create a board from the milestones in `docs/MASTER_PLAN.md` (optional, Q10).
+6. **Projects**: create a board from the milestones in `services/neatsprint-docs/MASTER_PLAN.md` (optional, Q10).
 
 The reusable workflows live in `neatsprint-platform/.github/workflows/`; component repositories call
 them. No per-repo secrets are needed yet.
@@ -290,8 +291,8 @@ Logs are JSON from services; use `docker compose logs <service> | Select-String 
 5. Enable HTTPS at the ingress; keep HSTS and security headers.
 6. Configure Google OAuth production origin and publish the consent screen.
 7. Decide on CAPTCHA and wire the web widget.
-8. Run `docs/SECURITY.md` §16 verification before opening sign-ups.
-9. Review `docs/DEVOPS.md` for backups, alerts and runbooks.
+8. Run `services/neatsprint-docs/SECURITY.md` §16 verification before opening sign-ups.
+9. Review `services/neatsprint-docs/DEVOPS.md` for backups, alerts and runbooks.
 
 ---
 
