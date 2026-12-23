@@ -116,9 +116,12 @@ plan - are kept in the private `neatsprint/neatsprint-docs` repository.
 ## Roadmap
 
 The approved product roadmap is maintained in the private `neatsprint/neatsprint-website`
-repository (`ROADMAP.md`) and will be published on [neatsprint.com](https://neatsprint.com).
+repository (`ROADMAP.md`) and published at [neatsprint.com](https://neatsprint.com).
 Contributors can read it locally after initializing the private submodule at
 `services/neatsprint-website/ROADMAP.md`.
+
+The NeatSprint blog is live at [blog.neatsprint.com](https://blog.neatsprint.com). Its source is
+maintained in the private `neatsprint/neatsprint-blogs` repository.
 
 ---
 
@@ -146,8 +149,8 @@ Public submodule repositories: `neatsprint-contracts`, `neatsprint-lib`, `neatsp
 `neatsprint-web`, `neatsprint-desktop`, `neatsprint-mobile`.
 
 Private submodule repositories (contributors only, skipped by default for public clones):
-`neatsprint-docs` (design documents and conversation log) and `neatsprint-website` (website source
-and roadmap).
+`neatsprint-docs` (design documents and conversation log), `neatsprint-website` (website source
+and roadmap) and `neatsprint-blogs` (blog source).
 
 ---
 
@@ -159,13 +162,15 @@ cd neatsprint-platform
 ./scripts/bootstrap.ps1     # Windows PowerShell (or ./scripts/bootstrap.sh)
 ```
 
-Public clones initialize only the public service submodules; the private `neatsprint-docs` and
-`neatsprint-website` submodules are skipped automatically. Contributors with access can opt in:
+Public clones initialize only the public service submodules; the private `neatsprint-docs`,
+`neatsprint-website` and `neatsprint-blogs` submodules are skipped automatically. Contributors
+with access can opt in:
 
 ```bash
 git -c submodule.services/neatsprint-docs.update=checkout \
     -c submodule.services/neatsprint-website.update=checkout \
-    submodule update --init services/neatsprint-docs services/neatsprint-website
+    -c submodule.services/neatsprint-blogs.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website services/neatsprint-blogs
 ```
 
 `bootstrap` creates `.env` from `.env.example`, builds and starts the stack, waits for every

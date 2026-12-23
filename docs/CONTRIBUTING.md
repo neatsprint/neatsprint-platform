@@ -28,13 +28,14 @@ cd neatsprint-platform
 docker compose up -d --build
 ```
 
-Contributors with access to the private repos can initialize the design-docs and website
+Contributors with access to the private repos can initialize the design-docs, website and blog
 submodules (skipped by default for public clones):
 
 ```bash
 git -c submodule.services/neatsprint-docs.update=checkout \
     -c submodule.services/neatsprint-website.update=checkout \
-    submodule update --init services/neatsprint-docs services/neatsprint-website
+    -c submodule.services/neatsprint-blogs.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website services/neatsprint-blogs
 ```
 
 - Web: <http://localhost:3000>
@@ -185,13 +186,14 @@ Run `make test` before pushing. CI is the authority; a red pipeline blocks merge
 ## 8. Submodule Workflow
 
 ```bash
-# after cloning (initializes public service submodules; private docs/website are skipped)
+# after cloning (initializes public service submodules; private docs/website/blog are skipped)
 git submodule update --init --recursive
 
-# contributors with access: opt in to the private docs and website submodules too
+# contributors with access: opt in to the private docs, website and blog submodules too
 git -c submodule.services/neatsprint-docs.update=checkout \
     -c submodule.services/neatsprint-website.update=checkout \
-    submodule update --init services/neatsprint-docs services/neatsprint-website
+    -c submodule.services/neatsprint-blogs.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website services/neatsprint-blogs
 
 # work
 cd services/neatsprint-task

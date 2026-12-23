@@ -1,6 +1,6 @@
 # AGENTS.md — NeatSprint Engineering Guide for AI Agents
 
-> **Status**: Active · **Owner**: Laksiri (Project Owner) / OpenCade (AI) · **Last updated**: 2026-12-22
+> **Status**: Active · **Owner**: Laksiri (Project Owner) / OpenCade (AI) · **Last updated**: 2026-12-23
 
 This file is the operating manual for any AI agent (OpenCode, Claude Code, or other) working in
 this repository. Read it **before** reading any other document. If this file conflicts with a
@@ -9,13 +9,15 @@ wins for product detail and this file wins for process. Public user documentatio
 
 ### Private documentation submodules
 
-Design documents, the conversation log and the website roadmap live in private repositories,
-included as optional submodules:
+Design documents, the conversation log, the website source and the blog source live in private
+repositories, included as optional submodules:
 
 - `services/neatsprint-docs` → `neatsprint/neatsprint-docs` (design docs; conversation log at
   `agent/conversation.md` inside that repo)
 - `services/neatsprint-website` → `neatsprint/neatsprint-website` (website source; approved
   roadmap at `ROADMAP.md`)
+- `services/neatsprint-blogs` → `neatsprint/neatsprint-blogs` (blog source for
+  `blog.neatsprint.com`)
 
 They are marked `update = none` in `.gitmodules` so public clones skip them. Contributors with
 access initialize them from the platform repository root:
@@ -23,7 +25,8 @@ access initialize them from the platform repository root:
 ```bash
 git -c submodule.services/neatsprint-docs.update=checkout \
     -c submodule.services/neatsprint-website.update=checkout \
-    submodule update --init services/neatsprint-docs services/neatsprint-website
+    -c submodule.services/neatsprint-blogs.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website services/neatsprint-blogs
 ```
 
 ---
@@ -135,12 +138,13 @@ neatsprint-platform/          # this repository — orchestrator, not a service
     ├── neatsprint-desktop/
     ├── neatsprint-mobile/    # Phase 2
     ├── neatsprint-docs/      # PRIVATE: design docs, plans and agent/conversation.md
-    └── neatsprint-website/   # PRIVATE: website source and ROADMAP.md
+    ├── neatsprint-website/   # PRIVATE: website source and ROADMAP.md
+    └── neatsprint-blogs/     # PRIVATE: blog source (blog.neatsprint.com)
 ```
 
 Every service repository is independent: its own CI, Dockerfile, migrations, tests and README.
-The orchestrator only pins submodule commits and wires them together. `neatsprint-docs` and
-`neatsprint-website` are private, contributors-only submodules.
+The orchestrator only pins submodule commits and wires them together. `neatsprint-docs`,
+`neatsprint-website` and `neatsprint-blogs` are private, contributors-only submodules.
 
 ---
 
@@ -248,7 +252,8 @@ make down                             # stop stack, keep volumes
 | Area | State |
 | :--- | :--- |
 | Documentation | Public user/operator docs in `docs/`; design docs, plans, ADRs and conversation log in private `neatsprint-docs` (`services/neatsprint-docs`) |
-| Website | Private `neatsprint-website` (`services/neatsprint-website`); roadmap approved in `ROADMAP.md`, website build not started |
+| Website | Live at `neatsprint.com`, `www.neatsprint.com` and `tasks.neatsprint.com`; private `neatsprint-website` source, roadmap published |
+| Blog | Live at `blog.neatsprint.com`; private `neatsprint-blogs` source; first post ("AI-powered software product design and development") in progress |
 | Code | M0–M5 complete; Phase 2 mostly delivered (owner-gated store submissions and mobile Google sign-in remain); Phase 3 `P3-T01..T11` delivered; remaining backlog in `services/neatsprint-docs/DEVELOPMENT_PLAN.md` |
 | Scope | `services/neatsprint-docs/SCOPE.md` (contributors only) |
-| Repositories | Public service repos under `services/`; private `neatsprint-docs` and `neatsprint-website` submodules skipped by default |
+| Repositories | Public service repos under `services/`; private `neatsprint-docs`, `neatsprint-website` and `neatsprint-blogs` submodules skipped by default |

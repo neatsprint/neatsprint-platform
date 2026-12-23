@@ -9,8 +9,10 @@ This directory contains the public documentation for users, operators and contri
 > [Access to design documents](#access-to-design-documents) below.
 
 The original input architecture set lives in [`../documents/`](../documents) and is kept as
-read-only reference. The public product roadmap is maintained in the private
-`neatsprint-website` repository and will be published at [neatsprint.com](https://neatsprint.com).
+read-only reference. The public product roadmap and website source are maintained in the private
+`neatsprint-website` repository and published at [neatsprint.com](https://neatsprint.com). The
+blog source is maintained in the private `neatsprint-blogs` repository and published at
+[blog.neatsprint.com](https://blog.neatsprint.com).
 
 ---
 
@@ -56,7 +58,8 @@ Contributors with access can initialize the private submodules from the platform
 ```bash
 git -c submodule.services/neatsprint-docs.update=checkout \
     -c submodule.services/neatsprint-website.update=checkout \
-    submodule update --init services/neatsprint-docs services/neatsprint-website
+    -c submodule.services/neatsprint-blogs.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website services/neatsprint-blogs
 ```
 
 To request contributor access, contact the NeatSprint maintainers.
