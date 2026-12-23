@@ -53,3 +53,8 @@
 	url = https://github.com/neatsprint/neatsprint-website.git
 	branch = main
 	update = none
+[submodule "services/neatsprint-blogs"]
+	path = services/neatsprint-blogs
+	url = https://github.com/neatsprint/neatsprint-blogs.git
+	branch = main
+	update = none
