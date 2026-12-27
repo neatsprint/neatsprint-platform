@@ -89,30 +89,38 @@ chore(submodules): bump task to v0.4.2
 
 ## 4. Pull Request Checklist
 
-Copy into the PR description:
+`.github/PULL_REQUEST_TEMPLATE.md` is the default PR template. Complete its evidence section:
 
 ```markdown
 ## What
-- …
+-
 
 ## Why
-- Requirement: FR-…
-- Task: M…
+- Requirement: FR-.
+- Task:
 
 ## How
-- …
+-
 
-## Verification
-- [ ] Unit tests
-- [ ] Integration tests
-- [ ] Contract tests (if API changed)
-- [ ] Manual check: …
+## Evidence
+- Commit: `<sha>`
+- Required CI run: <link to green required workflow run>
+- Independent check / live check: <command, URL, screenshot path or output>
+- Changed tests or CI config: no / yes (explain why; owner review required)
+- Security review: n/a, or tenant scope + permission check notes
 
 ## Risk
 - Tenant isolation: scoped? yes/no
 - Permission: required permission + test
 - Migration: none / name
 - Breaking change: no / yes (ADR)
+
+## Checklist
+- [ ] Unit tests for the change
+- [ ] Integration / contract tests (if API or event changed)
+- [ ] Docs updated and `docs/CHANGELOG.md` entry
+- [ ] Required CI checks green; no red or skipped required check
+- [ ] Agent-authored changes include the commit SHA and green CI run link as evidence
 ```
 
 Reviewer focuses on: correctness, tenant scoping, permission enforcement, error codes, migration
