@@ -85,7 +85,8 @@ These are never optional.
 5. **No cross-service database access** — services talk over HTTP/events only.
 6. **Secrets never in git** — `.env` is ignored; `.env.example` documents variables.
 7. **No feature is "done"** until: code + tests + docs + checklist tick + changelog entry.
-8. **Every UI string is intentional** — use the copy in `services/neatsprint-docs/UI_UX_DESIGN.md`; no lorem ipsum.
+8. **Every UI string is intentional** - use the copy in `services/neatsprint-docs/UI_UX_DESIGN.md`; no lorem ipsum.
+9. **Protected public repos** - `main` on every public repository requires a PR with green required CI and has `enforce_admins`; never bypass, disable or weaken a required check (ADR-052). Private `neatsprint-docs`, `neatsprint-website` and `neatsprint-blogs` repos have no branch protection on GitHub Free - keep owner-only access and PR discipline, never commit secrets.
 
 ---
 
@@ -102,8 +103,10 @@ These are never optional.
   Record the answer in `services/neatsprint-docs/DECISIONS.md`.
 - Work **step by step**. Finish and verify one milestone/task before starting the next.
 - **Before starting a new task, commit and push the previous task's work** (rule 11 of the
-  project brief). Use a meaningful Conventional Commit message. Design-doc changes are committed
-  and pushed in the `neatsprint-docs` repository, then the submodule pin is updated in this repo.
+  project brief). Use a meaningful Conventional Commit message. Public repositories require a
+  branch, a PR and green required CI before merge (ADR-052); never push directly to protected
+  `main`. Design-doc changes are committed and pushed in the `neatsprint-docs` repository, then the
+  submodule pin is updated in this repo.
 - Tick checkboxes (`[ ]` → `[x]`) as work completes. Never pre-tick planned work.
 
 ---
@@ -217,8 +220,9 @@ A task is done only when all of the following are true:
 5. **Verify** — run linters/tests; if the environment cannot run them, say so explicitly.
 6. **Record** — tick checkboxes, update `services/neatsprint-docs/DECISIONS.md` for choices, write
    the AI message in `services/neatsprint-docs/agent/conversation.md`.
-7. **Ship** — commit and push before moving to the next task (docs repo + submodule pin when
-   design docs change).
+7. **Ship** - commit and push a branch, open a PR and wait for required CI to pass before merging
+   (direct pushes to `main` are blocked on public repos, ADR-052); the docs repo + submodule pin
+   land when design docs change. Record commit SHAs and CI run links as evidence.
 
 ### Things an agent must never do
 
