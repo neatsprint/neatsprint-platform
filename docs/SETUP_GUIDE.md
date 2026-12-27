@@ -47,9 +47,8 @@ start, `-NoSeed` to skip seeding).
 Tenant maintenance beyond the demo seed uses `scripts/tenant.py`
 (`create`, `list`, `backup`, `restore`, `suspend`, `resume`, `purge`). It drives Core's internal
 operator API and writes encrypted archives to `./backups`; set `BACKUP_PASSPHRASE` in `.env` first.
-The procedure and failure codes are in [`RUNBOOKS.md`](RUNBOOKS.md#tenant-scoped-maintenance-provision-backup-restore-suspend-purge)
-and the design in [`../services/neatsprint-docs/TENANT_LIFECYCLE.md`](../services/neatsprint-docs/TENANT_LIFECYCLE.md)
-(private design docs, contributors only).
+The procedure and failure codes are in [`RUNBOOKS.md`](RUNBOOKS.md#tenant-scoped-maintenance-provision-backup-restore-suspend-purge);
+the design is in the contributor-only `TENANT_LIFECYCLE.md` (private design docs).
 
 ### 1.3 Open
 

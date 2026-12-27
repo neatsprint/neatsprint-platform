@@ -213,8 +213,8 @@ All notable changes to NeatSprint are recorded here. Format follows
 - 2026-12-09 - **Unreleased**: Phase 2 guides (`P2-T18`). [`CHAT_GUIDE.md`](CHAT_GUIDE.md) covers
   channel permissions, presence, the daily scrum setup/template, reporting/moderation and
   troubleshooting; [`INTEGRATIONS_GUIDE.md`](INTEGRATIONS_GUIDE.md) covers GitHub repository
-  linking, API-key exchange and outbound webhook signing/retries; [`MOBILE_GUIDE.md`](MOBILE_GUIDE.md)
-  fixes the mobile client contract (secure storage, biometric gate, API surface, offline queue, push,
+  linking, API-key exchange and outbound webhook signing/retries; the contributor-only
+  `MOBILE_GUIDE.md` fixes the mobile client contract (secure storage, biometric gate, API surface,
   deep links) ahead of `P2-T08…T11`. Linked from the docs index and the UI design sections.
 - 2026-12-08 - **Unreleased**: release-readiness review (`docs/RELEASE_READINESS_REVIEW.md`). UAT is
   confirmed 10/10 PASS (the desktop waiver is resolved and the 72-hour window closed); the
@@ -259,8 +259,8 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Security
 
-- 2026-12-09 - **Unreleased**: Phase 2 security review (`P2-T19`,
-  [`SECURITY_REVIEW_P2.md`](SECURITY_REVIEW_P2.md)). Chat sockets now have a **30-minute maximum
+- 2026-12-09 - **Unreleased**: Phase 2 security review (`P2-T19`, contributor-only
+  `SECURITY_REVIEW_P2.md`). Chat sockets now have a **30-minute maximum
   lifetime** (`CHAT_WS_MAX_MINUTES`) and close with `4401` + `reconnect`, so a revoked session or
   role change is bounded; a **per-user cap of 8 concurrent sockets**
   (`CHAT_MAX_CONNECTIONS_PER_USER`) closes the 9th with `4429`; a 30-second heartbeat keeps presence

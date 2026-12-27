@@ -1,8 +1,9 @@
 # Integrations Guide
 
 Audience: workspace admins and project managers configuring GitHub linking, API keys and outbound
-webhooks. The authoritative contract is [`API_SPEC.md`](API_SPEC.md) §2.2 and §2.4; the ADRs are
-ADR-028 (GitHub), ADR-029 (API keys/webhooks) and ADR-027 (notifications).
+webhooks. The public contract is [`API_REFERENCE.md`](API_REFERENCE.md); the contributor-only
+design detail is in `API_SPEC.md` §2.2 and §2.4. The ADRs are ADR-028 (GitHub),
+ADR-029 (API keys/webhooks) and ADR-027 (notifications).
 
 Everything below is managed in the web app at **Admin → Integrations** (tenant keys and webhooks)
 or **Project → Settings → GitHub** (repository linking).

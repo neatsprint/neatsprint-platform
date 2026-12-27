@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   compose:
     name: compose configuration
@@ -30,7 +33,50 @@ jobs:
         run: |
           git submodule sync --recursive
           git submodule update --init --recursive
-          test -z "$(git submodule status --recursive | grep '^-')"
+          python3 - <<'PY'
+          import configparser
+          import subprocess
+          import sys
+
+          config = configparser.ConfigParser()
+          config.read(".gitmodules", encoding="utf-8")
+          optional = set()
+          for section in config.sections():
+              if not section.startswith("submodule "):
+                  continue
+              if config.get(section, "update", fallback="").strip() == "none":
+                  optional.add(config.get(section, "path").strip())
+
+          status = subprocess.check_output(
+              ["git", "submodule", "status", "--recursive"], text=True
+          )
+          problems = []
+          seen = set()
+          for line in status.splitlines():
+              state, rest = line[0], line[1:]
+              fields = rest.split()
+              if len(fields) < 2:
+                  continue
+              path = fields[1]
+              seen.add(path)
+              if state == "-":
+                  if path not in optional:
+                      problems.append(f"required submodule is not initialized: {path}")
+              elif state == "+":
+                  problems.append(f"submodule is not at its pinned commit: {path}")
+              elif state != " ":
+                  problems.append(f"unexpected submodule state '{state}': {path}")
+
+          for path in sorted(optional - seen):
+              problems.append(f"optional submodule missing from status: {path}")
+
+          if problems:
+              print("\n".join(problems))
+              sys.exit(1)
+          print(
+              f"all required submodules at pinned commits; {len(optional)} optional skipped"
+          )
+          PY
 
   contracts:
     name: contracts match generated OpenAPI

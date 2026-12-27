@@ -1,7 +1,8 @@
 # Chat Guide
 
 Audience: everyone who uses `/chat`, plus workspace admins who configure channels. The wire contract
-is in [`API_SPEC.md`](API_SPEC.md) §2.9; the design is ADR-030 (chat) and ADR-033 (daily scrum).
+is in [`API_REFERENCE.md`](API_REFERENCE.md); the design detail is in the contributor-only
+`API_SPEC.md` §2.9, and the design is ADR-030 (chat) and ADR-033 (daily scrum).
 
 ## 1. Who can see what
 
