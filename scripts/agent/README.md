@@ -162,9 +162,13 @@ In the agent shell verify:
 ```powershell
 aws sts get-caller-identity                         # should be neatsprint-deploy
 aws s3 ls s3://blog.neatsprint.com                  # should list objects
+aws s3 ls s3://tasks.neatsprint.com                 # should list objects
 aws iam list-users                                  # expected: AccessDenied
 aws ec2 describe-instances --region ap-south-1      # expected: AccessDenied
 ```
+
+Plain `aws s3 ls` with no bucket (ListBuckets) is **denied by design**; list the two allowed
+buckets explicitly. `aws s3api list-buckets` is also expected to return `AccessDenied`.
 
 When deploying the blog use `.\scripts\deploy.ps1 -Profile neatsprint-deploy`; website deploy
 commands use `--profile neatsprint-deploy` (or `aws configure` profile resolution from
