@@ -12,6 +12,10 @@ visible window on your setup.
 The current OpenCode session lives in the owner's profile. After setup, open a new session from
 the agent account; the repo state, plan, instructions and conversation log are on disk/GitHub.
 
+For removing and re-creating the local development environment (scripts kept in `C:\my\dev\ns`,
+encrypted env/key backup, Docker cleanup and restore), see
+[`CLEANUP_RESTORE.md`](CLEANUP_RESTORE.md).
+
 ## Files
 
 | File | Purpose |
