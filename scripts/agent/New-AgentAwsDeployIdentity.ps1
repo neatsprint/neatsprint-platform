@@ -52,7 +52,8 @@ function Invoke-Aws {
         $ErrorActionPreference = $previousErrorAction
     }
     if ($exitCode -ne 0) {
-        $text = (@($output) | ForEach-Object { "$_" }) -join "`n"
+        $text = (@($output) | ForEach-Object { "$_" } |
+            Where-Object { $_ -and $_.Trim() -ne "System.Management.Automation.RemoteException" }) -join "`n"
         throw ("aws {0} failed (exit {1}): {2}" -f (
             $Arguments -join " "
         ), $exitCode, $text.Trim())
@@ -114,7 +115,8 @@ function Test-ScopedAwsProfile {
             } finally {
                 $ErrorActionPreference = $previousErrorAction
             }
-            $text = (@($output) | ForEach-Object { "$_" }) -join "`n"
+            $text = (@($output) | ForEach-Object { "$_" } |
+                Where-Object { $_ -and $_.Trim() -ne "System.Management.Automation.RemoteException" }) -join "`n"
             if ($exitCode -eq 0) {
                 try {
                     $identity = ($text.Trim()) | ConvertFrom-Json
@@ -334,6 +336,7 @@ Write-Host ""
 Write-Host "Scoped AWS profile '$ProfileName' written to $credPath (secret not displayed)."
 Write-Host "In the agent shell verify:"
 Write-Host "  aws sts get-caller-identity"
-Write-Host "  aws s3 ls"
+Write-Host "  aws s3 ls s3://blog.neatsprint.com"
+Write-Host "  aws s3 ls s3://tasks.neatsprint.com"
 Write-Host "  aws iam list-users      # expected: AccessDenied"
 Write-Host "  aws ec2 describe-instances --region $Region   # expected: AccessDenied"
