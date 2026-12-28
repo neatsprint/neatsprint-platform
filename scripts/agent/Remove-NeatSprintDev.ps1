@@ -113,8 +113,8 @@ if (-not $Force) {
 if ($secretEntries.Count -gt 0 -and -not $SkipBackup) {
     if (-not (Test-Path -LiteralPath $BackupDir)) {
         New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
-        Set-OwnerOnlyAcl -Path $BackupDir -Container $true
     }
+    Set-OwnerOnlyAcl -Path $BackupDir -Container $true
     $password = Read-NewBackupPassword
     try {
         $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
