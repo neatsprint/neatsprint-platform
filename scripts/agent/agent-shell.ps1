@@ -9,7 +9,7 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
-$agentAccount = "neatsprint-agent"
+$agentAccount = "aiagent"
 $toolsDir = "C:\agent\tools"
 $workspace = "C:\agent\neatsprint-platform"
 

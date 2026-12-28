@@ -1,10 +1,10 @@
 # Isolated Agent Account Setup (Windows)
 
 Owner runbook for `IMP-AIO-03`: run the NeatSprint AI agent under a separate local Windows
-standard user (`neatsprint-agent`) so it cannot read the owner's profile, `~/.aws`, admin AWS
+standard user (`aiagent`) so it cannot read the owner's profile, `~/.aws`, admin AWS
 profile or existing checkout, while it gets only the workspace and a scoped AWS deploy profile.
 
-You do **not** need to use `neatsprint-agent` as your daily Windows login. You stay in your normal
+You do **not** need to use `aiagent` as your daily Windows login. You stay in your normal
 account; the scripts start the agent process under the agent account with `runas` and its password.
 The only time you might log in as the agent account is as a fallback if `runas` cannot open a
 visible window on your setup.
@@ -16,7 +16,7 @@ the agent account; the repo state, plan, instructions and conversation log are o
 
 | File | Purpose |
 | :--- | :--- |
-| `New-AgentAccount.ps1` | Elevated setup: creates `neatsprint-agent`, tools, workspace and ACLs; denies the agent access to owner paths and backs up those ACLs. |
+| `New-AgentAccount.ps1` | Elevated setup: creates `aiagent`, tools, workspace and ACLs; denies the agent access to owner paths and backs up those ACLs. |
 | `Start-AgentSession.ps1` | Owner launcher: prompts for the agent password via `runas` and opens the isolated PowerShell/agent shell. |
 | `agent-shell.ps1` | Copied to `C:\agent\tools\agent-shell.ps1`; sets PATH/profile/workspace for the agent shell. |
 | `New-AgentAwsDeployIdentity.ps1` | Elevated: uses your admin AWS profile to create/update `neatsprint-deploy` IAM user/policy and write its scoped credentials into the agent profile (secret never printed). |
@@ -31,7 +31,7 @@ Open **PowerShell as Administrator** in the platform repo root and run:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\agent\New-AgentAccount.ps1
 ```
 
-- It prompts for a password for `neatsprint-agent` (via `Get-Credential`). Use a strong password
+- It prompts for a password for `aiagent` (via `Get-Credential`). Use a strong password
   from your password manager; the script does not store it.
 - Preview only: add `-DryRun` to print the planned actions without changes.
 - Default deny paths: `C:\my\dev` and your user profile `C:\Users\<you>`. Pass `-DenyPaths` to add
@@ -48,13 +48,13 @@ From your normal account in the repo root:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\agent\Start-AgentSession.ps1
 ```
 
-Enter the `neatsprint-agent` password at the `runas` prompt. A new PowerShell window opens in
-`C:\agent\neatsprint-platform` as `neatsprint-agent`. Add `-OpenCode` to that command
+Enter the `aiagent` password at the `runas` prompt. A new PowerShell window opens in
+`C:\agent\neatsprint-platform` as `aiagent`. Add `-OpenCode` to that command
 (`.\scripts\agent\Start-AgentSession.ps1 -OpenCode`) to also launch the OpenCode desktop app
 copied for the agent account once the first-time setup below is done.
 
 If a window does not open or shows the wrong profile, sign out and sign in once as
-`neatsprint-agent` (this creates its profile and confirms everything), then use the account
+`aiagent` (this creates its profile and confirms everything), then use the account
 normally for the agent session. You can still keep using your normal account for everything else.
 
 ## 3. First-time setup inside the agent shell
@@ -108,8 +108,8 @@ What it does:
   `neatsprint-deploy` exists and attaches the deploy-only inline policy from
   `aws-deploy-policy.json`.
 - Creates one access key and writes a single `neatsprint-deploy` profile into
-  `C:\Users\neatsprint-agent\.aws\credentials` and `config`; the secret is not printed.
-- Restricts `.aws` ACLs so only `neatsprint-agent`, Administrators and SYSTEM can read them.
+  `C:\Users\aiagent\.aws\credentials` and `config`; the secret is not printed.
+- Restricts `.aws` ACLs so only `aiagent`, Administrators and SYSTEM can read them.
 - Verifies the scoped credentials with `sts get-caller-identity` and (with `-Rotate`) deletes old
   keys only after verification. If the IAM user already has two keys, delete one manually first.
 
@@ -143,6 +143,6 @@ commands use `--profile neatsprint-deploy` (or `aws configure` profile resolutio
   other production/admin secret that may have been readable by the previous session. Never paste
   secrets into chat or commit them.
 - To undo the ACL restrictions: run `Undo-AgentIsolation.ps1` from an elevated owner PowerShell.
-  Remove the `neatsprint-agent` local user and `C:\agent` manually if you want a full rollback.
+  Remove the `aiagent` local user and `C:\agent` manually if you want a full rollback.
 - `IMP-AIO-03` is complete only after the checks in step 3 and step 4 pass and the owner's admin
   profile is confirmed unreadable from the agent account.
