@@ -93,6 +93,26 @@ Test-Path C:\Users\admin\.aws\credentials         # expected False (access denie
 Test-Path C:\agent\neatsprint-platform           # expected True
 ```
 
+### Troubleshooting git ownership
+
+If git in the agent shell reports `detected dubious ownership in repository at 'C:/agent/neatsprint-platform'`
+(setups run before the ownership handover fix), either run this inside the agent shell:
+
+```powershell
+git config --global --add safe.directory C:/agent/neatsprint-platform
+git config user.name  "AI Agent"
+git config user.email "<agent identity email>"
+```
+
+or from an elevated owner PowerShell set the workspace owner and reopen the agent shell:
+
+```powershell
+icacls "C:\agent\neatsprint-platform" /setowner "$env:COMPUTERNAME\aiagent"
+```
+
+`New-AgentAccount.ps1` now sets the workspace owner to `aiagent` on new setups, and
+`agent-shell.ps1` adds the safe.directory fallback automatically if the owner still differs.
+
 ## 4. Create the scoped AWS deploy profile (elevated, owner account)
 
 Stop using your `personal` admin AWS profile from the agent account. In an elevated owner

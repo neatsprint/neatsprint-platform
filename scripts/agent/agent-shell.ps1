@@ -51,6 +51,16 @@ Write-Host "  AWS:       $(if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { '(n
 Write-Host ""
 
 Set-Location -LiteralPath $workspace
+if (Test-Path -LiteralPath (Join-Path $workspace ".git")) {
+    $workspaceOwner = (Get-Acl -LiteralPath $workspace).Owner
+    if ($workspaceOwner -notlike "*\$agentAccount") {
+        $gitWorkspace = $workspace -replace "\\", "/"
+        & git config --global --add safe.directory $gitWorkspace 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "Workspace owner is $workspaceOwner; added $gitWorkspace to this account's git safe.directory."
+        }
+    }
+}
 if (-not (Test-Path -LiteralPath (Join-Path $workspace ".git"))) {
     Write-Host "Workspace is empty. First-time setup:"
     Write-Host "  git clone https://github.com/neatsprint/neatsprint-platform.git ."
