@@ -42,7 +42,7 @@ function Start-AgentOpenCode {
 }
 
 Write-Host ""
-Write-Host "NeatSprint isolated agent shell"
+Write-Host "Isolated AI agent shell"
 Write-Host "  User:      $env:USERNAME"
 Write-Host "  Profile:   $env:USERPROFILE"
 Write-Host "  Workspace: $workspace"

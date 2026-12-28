@@ -1,6 +1,6 @@
 # Isolated Agent Account Setup (Windows)
 
-Owner runbook for `IMP-AIO-03`: run the NeatSprint AI agent under a separate local Windows
+Owner runbook for `IMP-AIO-03`: run the AI agent under a separate local Windows
 standard user (`aiagent`) so it cannot read the owner's profile, `~/.aws`, admin AWS
 profile or existing checkout, while it gets only the workspace and a scoped AWS deploy profile.
 
@@ -65,7 +65,7 @@ In the new agent PowerShell window:
 whoami
 git clone https://github.com/neatsprint/neatsprint-platform.git .
 Copy-Item .env.example .env          # dev-only values; never put admin/prod secrets here
-git config user.name  "NeatSprint Agent"
+git config user.name  "AI Agent"
 git config user.email "<agent identity email>"
 & 'C:\agent\tools\ai.opencode.desktop\OpenCode.exe'
 ```

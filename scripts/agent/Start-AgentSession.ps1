@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Starts a PowerShell session as the isolated NeatSprint agent account.
+Starts a PowerShell session as the isolated agent account.
 
 .DESCRIPTION
 Prompts for the agent account password via Windows runas, then opens PowerShell in
