@@ -5,7 +5,7 @@ Creates the isolated local standard account and workspace for the NeatSprint AI 
 
 .DESCRIPTION
 Run from an elevated PowerShell window in the owner's Windows account. Creates the
-`neatsprint-agent` standard user (prompting for a password), copies the needed local tools
+`aiagent` standard user (prompting for a password), copies the needed local tools
 (OpenCode Desktop, AWS CLI, uv) to C:\agent\tools, prepares an isolated workspace at
 C:\agent\neatsprint-platform and denies the agent account access to the owner's workspace and
 profile. Existing ACLs on denied paths are backed up under C:\agent\acl-backups.
@@ -17,7 +17,7 @@ Print the planned actions without making changes.
 #>
 [CmdletBinding()]
 param(
-    [string]$AgentAccount = "neatsprint-agent",
+    [string]$AgentAccount = "aiagent",
     [string]$AgentRoot = "C:\agent",
     [string]$Workspace = "C:\agent\neatsprint-platform",
     [string[]]$DenyPaths = @("C:\my\dev", "$env:USERPROFILE"),

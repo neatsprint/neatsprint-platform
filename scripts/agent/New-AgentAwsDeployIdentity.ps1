@@ -18,7 +18,7 @@ Create a new access key, write and verify it, then delete the previous key(s).
 #>
 [CmdletBinding()]
 param(
-    [string]$AgentAccount = "neatsprint-agent",
+    [string]$AgentAccount = "aiagent",
     [string]$ProfileName = "neatsprint-deploy",
     [string]$AdminProfile = "personal",
     [string]$Region = "ap-south-1",

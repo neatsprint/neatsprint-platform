@@ -12,7 +12,7 @@ Also start the OpenCode Desktop app copied under C:\agent\tools after the shell 
 #>
 [CmdletBinding()]
 param(
-    [string]$AgentAccount = "neatsprint-agent",
+    [string]$AgentAccount = "aiagent",
     [switch]$OpenCode
 )
 
