@@ -71,6 +71,7 @@ function Set-ProfileFile {
         [Parameter(Mandatory = $true)][string]$ExpectedHeader,
         [Parameter(Mandatory = $true)][string]$Content
     )
+    $backup = $null
     if (Test-Path -LiteralPath $Path) {
         $existing = Get-Content -LiteralPath $Path -Raw
         $headers = [regex]::Matches($existing, "(?m)^\s*\[([^\]]+)\]\s*$") |
@@ -83,6 +84,60 @@ function Set-ProfileFile {
         Copy-Item -LiteralPath $Path -Destination $backup -Force
     }
     Set-Content -LiteralPath $Path -Value $Content -Encoding ASCII -NoNewline
+    return $backup
+}
+
+function Test-ScopedAwsProfile {
+    param(
+        [Parameter(Mandatory = $true)][string]$CredPath,
+        [Parameter(Mandatory = $true)][string]$ConfigPath,
+        [Parameter(Mandatory = $true)][string]$Profile,
+        [Parameter(Mandatory = $true)][string]$ExpectedAccount,
+        [int]$Attempts = 8
+    )
+    $previousShared = $env:AWS_SHARED_CREDENTIALS_FILE
+    $previousConfig = $env:AWS_CONFIG_FILE
+    $previousProfile = $env:AWS_PROFILE
+    $lastError = "no verification attempt ran"
+    try {
+        $env:AWS_SHARED_CREDENTIALS_FILE = $CredPath
+        $env:AWS_CONFIG_FILE = $ConfigPath
+        $env:AWS_PROFILE = $Profile
+        for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+            $previousErrorAction = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
+            $exitCode = 0
+            $output = @()
+            try {
+                $output = & aws sts get-caller-identity --profile $Profile --output json 2>&1
+                $exitCode = $LASTEXITCODE
+            } finally {
+                $ErrorActionPreference = $previousErrorAction
+            }
+            $text = (@($output) | ForEach-Object { "$_" }) -join "`n"
+            if ($exitCode -eq 0) {
+                try {
+                    $identity = ($text.Trim()) | ConvertFrom-Json
+                    if ($identity.Account -eq $ExpectedAccount) {
+                        return @{ Ok = $true; Error = "" }
+                    }
+                    $lastError = "scoped identity resolved to account '$($identity.Account)', expected '$ExpectedAccount'"
+                } catch {
+                    $lastError = "could not parse STS response: $text"
+                }
+            } else {
+                $lastError = "exit $exitCode`: $($text.Trim())"
+            }
+            if ($attempt -lt $Attempts) {
+                Start-Sleep -Seconds 2
+            }
+        }
+    } finally {
+        $env:AWS_SHARED_CREDENTIALS_FILE = $previousShared
+        $env:AWS_CONFIG_FILE = $previousConfig
+        $env:AWS_PROFILE = $previousProfile
+    }
+    return @{ Ok = $false; Error = $lastError }
 }
 
 function Set-AgentAwsAcl {
@@ -181,10 +236,17 @@ Write-Host "Attached/updated inline policy 'NeatsprintWebsiteBlogDeploy' on '$Ia
 $profileFlag = "(?m)^\s*\[" + [regex]::Escape($ProfileName) + "\]\s*$"
 $hasProfile = (Test-Path -LiteralPath $credPath) -and
     ((Get-Content -LiteralPath $credPath -Raw) -match $profileFlag)
+$replacingProfile = $false
 
 if ($hasProfile -and -not $Rotate) {
-    Write-Host "Profile '$ProfileName' already exists at $credPath; policy updated. Use -Rotate to issue a new key."
-    exit 0
+    $existingCheck = Test-ScopedAwsProfile -CredPath $credPath -ConfigPath $configPath `
+        -Profile $ProfileName -ExpectedAccount $adminIdentity.Account -Attempts 2
+    if ($existingCheck.Ok) {
+        Write-Host "Profile '$ProfileName' already exists and verified at $credPath; policy updated."
+        exit 0
+    }
+    Write-Warning "Existing profile '$ProfileName' failed verification ($($existingCheck.Error)); issuing a new key."
+    $replacingProfile = $true
 }
 
 $keyLines = Invoke-Aws -Arguments @(
@@ -211,41 +273,18 @@ if (-not (Test-Path -LiteralPath $awsDir)) {
 $credentialContent = "[{0}]`r`naws_access_key_id = {1}`r`naws_secret_access_key = {2}`r`n" -f `
     $ProfileName, $newKeyId, $newSecret
 $configContent = "[profile {0}]`r`nregion = {1}`r`noutput = json`r`n" -f $ProfileName, $Region
-Set-ProfileFile -Path $credPath -ExpectedHeader $ProfileName -Content $credentialContent
-Set-ProfileFile -Path $configPath -ExpectedHeader "profile $ProfileName" -Content $configContent
+$credBackup = Set-ProfileFile -Path $credPath -ExpectedHeader $ProfileName -Content $credentialContent
+$configBackup = Set-ProfileFile -Path $configPath -ExpectedHeader "profile $ProfileName" -Content $configContent
 Set-AgentAwsAcl -Path $awsDir -Container $true
 Get-ChildItem -LiteralPath $awsDir -Force | ForEach-Object {
     Set-AgentAwsAcl -Path $_.FullName -Container $_.PSIsContainer
 }
 
-# Verify the new key before deleting an old key on rotation.
-$previousShared = $env:AWS_SHARED_CREDENTIALS_FILE
-$previousConfig = $env:AWS_CONFIG_FILE
-$previousProfile = $env:AWS_PROFILE
-$verified = $false
-$verifyError = $null
-try {
-    $env:AWS_SHARED_CREDENTIALS_FILE = $credPath
-    $env:AWS_CONFIG_FILE = $configPath
-    $env:AWS_PROFILE = $ProfileName
-    $testOutput = & aws sts get-caller-identity --profile $ProfileName --output json 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        throw (($testOutput | Out-String).Trim())
-    }
-    $testIdentity = (($testOutput | Out-String).Trim()) | ConvertFrom-Json
-    if ($testIdentity.Account -ne $adminIdentity.Account) {
-        throw "Scoped identity resolved to a different AWS account."
-    }
-    $verified = $true
-} catch {
-    $verifyError = $_.Exception.Message
-} finally {
-    $env:AWS_SHARED_CREDENTIALS_FILE = $previousShared
-    $env:AWS_CONFIG_FILE = $previousConfig
-    $env:AWS_PROFILE = $previousProfile
-}
+# Verify the new key; IAM access keys can take a few seconds to become active.
+$verify = Test-ScopedAwsProfile -CredPath $credPath -ConfigPath $configPath `
+    -Profile $ProfileName -ExpectedAccount $adminIdentity.Account
 
-if (-not $verified) {
+if (-not $verify.Ok) {
     try {
         Invoke-Aws -Arguments @(
             "iam", "delete-access-key", "--user-name", $IamUser,
@@ -254,10 +293,32 @@ if (-not $verified) {
     } catch {
         Write-Warning "Could not clean up the new access key $newKeyId after verification failure."
     }
-    throw "Scoped credential verification failed (new key removed): $verifyError"
+    if ($credBackup -and (Test-Path -LiteralPath $credBackup)) {
+        Copy-Item -LiteralPath $credBackup -Destination $credPath -Force
+        Remove-Item -LiteralPath $credBackup -Force
+    } elseif (Test-Path -LiteralPath $credPath) {
+        Remove-Item -LiteralPath $credPath -Force
+    }
+    if ($configBackup -and (Test-Path -LiteralPath $configBackup)) {
+        Copy-Item -LiteralPath $configBackup -Destination $configPath -Force
+        Remove-Item -LiteralPath $configBackup -Force
+    } elseif (Test-Path -LiteralPath $configPath) {
+        Remove-Item -LiteralPath $configPath -Force
+    }
+    Get-ChildItem -LiteralPath $awsDir -Force -ErrorAction SilentlyContinue | ForEach-Object {
+        Set-AgentAwsAcl -Path $_.FullName -Container $_.PSIsContainer
+    }
+    throw "Scoped credential verification failed (new key removed): $($verify.Error)"
 }
 
-if ($Rotate) {
+if ($credBackup -and (Test-Path -LiteralPath $credBackup)) {
+    Remove-Item -LiteralPath $credBackup -Force
+}
+if ($configBackup -and (Test-Path -LiteralPath $configBackup)) {
+    Remove-Item -LiteralPath $configBackup -Force
+}
+
+if ($Rotate -or $replacingProfile) {
     foreach ($oldKey in $existingKeys) {
         if ($oldKey -ne $newKeyId) {
             Invoke-Aws -Arguments @(
