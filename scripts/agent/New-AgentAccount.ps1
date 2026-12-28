@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Creates the isolated local standard account and workspace for the NeatSprint AI agent.
+Creates the isolated local standard account and workspace for the AI agent.
 
 .DESCRIPTION
 Run from an elevated PowerShell window in the owner's Windows account. Creates the
@@ -134,8 +134,8 @@ if ($null -eq $existingUser) {
         throw "Account creation was cancelled."
     }
     New-LocalUser -Name $AgentAccount -Password $credential.Password `
-        -FullName "NeatSprint Agent" `
-        -Description "Isolated NeatSprint AI agent account" `
+        -FullName "AI Agent" `
+        -Description "Isolated AI agent account" `
         -AccountNeverExpires -PasswordNeverExpires | Out-Null
     Write-Host "Created local standard user '$AgentAccount'."
 } else {
