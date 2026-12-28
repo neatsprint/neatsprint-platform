@@ -219,6 +219,16 @@ Set-ManagedFolderAcl -Path $backupDir -Rules @(
     (Get-FileSystemRule -Sid $systemSid -Rights ([Security.AccessControl.FileSystemRights]::FullControl) -Type ([Security.AccessControl.AccessControlType]::Allow))
 )
 
+# Make the agent own the workspace root so git does not reject it as dubious ownership.
+$agentOwner = "$env:COMPUTERNAME\$AgentAccount"
+& "$env:SystemRoot\System32\icacls.exe" $Workspace /setowner $agentOwner | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    $gitWorkspace = $Workspace -replace "\\", "/"
+    Write-Warning "Could not set workspace owner to ${AgentAccount}. In the agent shell run: git config --global --add safe.directory $gitWorkspace"
+} else {
+    Write-Host "Set workspace owner to $AgentAccount for git ownership checks."
+}
+
 # 5. Back up existing ACLs and deny the agent account access to owner paths.
 $backup = @()
 foreach ($path in @($DenyPaths | Select-Object -Unique)) {
