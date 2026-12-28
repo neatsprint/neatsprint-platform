@@ -23,11 +23,16 @@ param(
     [string]$AdminProfile = "personal",
     [string]$Region = "ap-south-1",
     [string]$IamUser = "neatsprint-deploy",
-    [string]$PolicyFile = (Join-Path $PSScriptRoot "aws-deploy-policy.json"),
+    [string]$PolicyFile = "",
     [switch]$Rotate
 )
 
 $ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($PolicyFile)) {
+    $scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+    $PolicyFile = Join-Path $scriptDir "aws-deploy-policy.json"
+}
 
 function Test-Elevated {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
