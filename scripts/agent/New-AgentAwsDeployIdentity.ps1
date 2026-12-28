@@ -42,11 +42,20 @@ function Test-Elevated {
 
 function Invoke-Aws {
     param([Parameter(Mandatory = $true)][string[]]$Arguments)
-    $output = & aws @Arguments 2>&1
-    if ($LASTEXITCODE -ne 0) {
+    $previousErrorAction = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $exitCode = 0
+    try {
+        $output = & aws @Arguments 2>&1
+        $exitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorAction
+    }
+    if ($exitCode -ne 0) {
+        $text = (@($output) | ForEach-Object { "$_" }) -join "`n"
         throw ("aws {0} failed (exit {1}): {2}" -f (
             $Arguments -join " "
-        ), $LASTEXITCODE, (($output | Out-String).Trim()))
+        ), $exitCode, $text.Trim())
     }
     return $output
 }
