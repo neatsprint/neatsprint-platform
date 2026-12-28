@@ -113,6 +113,21 @@ icacls "C:\agent\neatsprint-platform" /setowner "$env:COMPUTERNAME\aiagent"
 `New-AgentAccount.ps1` now sets the workspace owner to `aiagent` on new setups, and
 `agent-shell.ps1` adds the safe.directory fallback automatically if the owner still differs.
 
+### OpenCode says port 28894 is already in use
+
+Your owner account's OpenCode service uses port `28894`; the copied OpenCode Desktop app in the
+agent account normally starts its own managed service on the same port. `agent-shell.ps1` now
+sets the agent profile's OpenCode service port to `28895` at shell startup using the bundled CLI.
+If you launched OpenCode outside the agent shell or still see the error, run this in the agent
+shell, then close and reopen OpenCode:
+
+```powershell
+& 'C:\agent\tools\ai.opencode.desktop\resources\opencode-cli.exe' service set port 28895
+```
+
+If `28895` is also taken, choose another free port (for example `28896`) and use it in the same
+command. `service set port` only updates the agent account's own OpenCode configuration.
+
 ## 4. Create the scoped AWS deploy profile (elevated, owner account)
 
 Stop using your `personal` admin AWS profile from the agent account. In an elevated owner

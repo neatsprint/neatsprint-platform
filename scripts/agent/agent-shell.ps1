@@ -12,6 +12,7 @@ $ErrorActionPreference = "Continue"
 $agentAccount = "aiagent"
 $toolsDir = "C:\agent\tools"
 $workspace = "C:\agent\neatsprint-platform"
+$openCodePort = 28895
 
 if ($env:USERNAME -ne $agentAccount) {
     Write-Warning "This helper is running as '$env:USERNAME', not '$agentAccount'."
@@ -30,6 +31,13 @@ if ($env:USERPROFILE -ine $expectedProfile) {
 $env:Path = "$toolsDir\bin;$toolsDir\AWSCLIV2;$toolsDir\ai.opencode.desktop;" + $env:Path
 if ((Test-Path -LiteralPath (Join-Path $env:USERPROFILE ".aws\credentials")) -and -not $env:AWS_PROFILE) {
     $env:AWS_PROFILE = "neatsprint-deploy"
+}
+
+# Use a separate OpenCode managed-service port for this account; the owner's
+# OpenCode instance already uses the default 28894 on this machine.
+$openCodeCli = Join-Path $toolsDir "ai.opencode.desktop\resources\opencode-cli.exe"
+if (Test-Path -LiteralPath $openCodeCli) {
+    & $openCodeCli service set port $openCodePort 2>$null | Out-Null
 }
 
 function Start-AgentOpenCode {
