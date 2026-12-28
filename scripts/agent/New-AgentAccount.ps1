@@ -135,7 +135,7 @@ if ($null -eq $existingUser) {
     }
     New-LocalUser -Name $AgentAccount -Password $credential.Password `
         -FullName "NeatSprint Agent" `
-        -Description "Isolated standard user for the NeatSprint AI agent" `
+        -Description "Isolated NeatSprint AI agent account" `
         -AccountNeverExpires -PasswordNeverExpires | Out-Null
     Write-Host "Created local standard user '$AgentAccount'."
 } else {
