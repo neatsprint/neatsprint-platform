@@ -7,6 +7,8 @@ Creates the default VPC/subnet if missing, an SSH-only security group locked to 
 public IP, a reusable SSH key pair, and an Ubuntu 24.04 LTS ARM64 instance (default:
 t4g.small, 30 GB gp3) tagged Name=neatsprint-test. If an active instance with that tag
 already exists, it starts it (if stopped), updates the SSH rule and prints connection info.
+Otherwise it tries a one-time Spot instance first and falls back to On-Demand only if Spot
+capacity is unavailable or the Spot request does not start within -SpotWaitSeconds.
 Does not provision the stack; run Configure-NeatSprintEc2.ps1 next.
 
 Uses the `personal` AWS profile and `ap-south-1` region by default. Requires AWS CLI, ssh and
@@ -15,6 +17,7 @@ ssh-keygen on PATH. Runs on Windows PowerShell 5.1 and PowerShell 7.
 .EXAMPLE
   .\Create-NeatSprintEc2.ps1
   .\Create-NeatSprintEc2.ps1 -InstanceType t4g.medium -Name neatsprint-dev
+  .\Create-NeatSprintEc2.ps1 -OnDemand
 #>
 #requires -Version 5.1
 [CmdletBinding()]
@@ -25,6 +28,8 @@ param(
     [string]$KeyName = "neatsprint-test",
     [string]$InstanceType = "t4g.small",
     [int]$VolumeSize = 30,
+    [int]$SpotWaitSeconds = 60,
+    [switch]$OnDemand,
     [switch]$Help
 )
 
@@ -201,6 +206,22 @@ function Get-DefaultVpc {
     return $vpcId
 }
 
+function Wait-InstanceRunning([string]$InstanceId, [int]$TimeoutSeconds = 90) {
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    while ($true) {
+        $instance = Get-Instance -InstanceId $InstanceId
+        $state = $instance.State.Name
+        if ($state -eq "running") { return $instance }
+        if (@("terminated", "shutting-down", "stopping", "stopped") -contains $state) {
+            throw "Instance $InstanceId entered state '$state' while starting."
+        }
+        if ((Get-Date) -ge $deadline) {
+            throw "Timed out after $TimeoutSeconds seconds waiting for instance $InstanceId to run (state '$state')."
+        }
+        Start-Sleep -Seconds 3
+    }
+}
+
 function Get-DefaultSubnet([string]$VpcId) {
     for ($i = 0; $i -lt 15; $i++) {
         $subnetId = Invoke-Aws -AwsArgs @(
@@ -343,10 +364,12 @@ else {
     Ensure-KeyPair -KeyNameValue $KeyName -KeyPath $KeyPath
     $SgId = Ensure-SecurityGroup -VpcId $VpcId
     Update-SshRule -SgId $SgId -MyIp $MyIp
-    Write-Step "Launching $InstanceType ($AmiId) in $Region, SSH from $MyIp/32"
+
     $blockDeviceJson = '[{"DeviceName":"/dev/sda1","Ebs":{"VolumeSize":' + $VolumeSize + ',"VolumeType":"gp3","DeleteOnTermination":true}}]'
     $blockDeviceArg = ConvertTo-NativeJsonArgument $blockDeviceJson
-    $InstanceId = Invoke-Aws -AwsArgs @(
+    $spotMarketJson = '{"MarketType":"spot","SpotOptions":{"SpotInstanceType":"one-time","InstanceInterruptionBehavior":"terminate"}}'
+    $spotMarketArg = ConvertTo-NativeJsonArgument $spotMarketJson
+    $baseArgs = @(
         "ec2", "run-instances",
         "--image-id", $AmiId,
         "--instance-type", $InstanceType,
@@ -358,17 +381,59 @@ else {
         "--block-device-mappings", $blockDeviceArg,
         "--tag-specifications",
         "ResourceType=instance,Tags=[{Key=Name,Value=$Name}]",
-        "ResourceType=volume,Tags=[{Key=Name,Value=$Name}]",
-        "--query", "Instances[0].InstanceId", "--output", "text"
+        "ResourceType=volume,Tags=[{Key=Name,Value=$Name}]"
     )
-    Invoke-Aws -AwsArgs @("ec2", "wait", "instance-running", "--instance-ids", $InstanceId) | Out-Null
+
+    $InstanceId = $null
+    if (-not $OnDemand) {
+        $spotId = $null
+        Write-Step "Requesting a Spot instance ($InstanceType, one-time, terminated on interruption) in $Region"
+        try {
+            $spotId = (Invoke-Aws -AwsArgs ($baseArgs + @(
+                "--instance-market-options", $spotMarketArg,
+                "--query", "Instances[0].InstanceId", "--output", "text"
+            ))).Trim()
+            Write-Step "Spot request returned $spotId; waiting up to $SpotWaitSeconds second(s) for it to run"
+            $null = Wait-InstanceRunning -InstanceId $spotId -TimeoutSeconds $SpotWaitSeconds
+            $InstanceId = $spotId
+            Write-Step "Spot instance $spotId is running"
+        } catch {
+            Write-Warning "Spot instance is not available or did not start: $($_.Exception.Message)"
+            if ($spotId) {
+                Write-Step "Cleaning up unsuccessful Spot instance $spotId before falling back to On-Demand"
+                try {
+                    Invoke-Aws -AwsArgs @("ec2", "terminate-instances", "--instance-ids", $spotId) | Out-Null
+                } catch {
+                    Write-Warning "Could not terminate Spot instance $spotId`: $($_.Exception.Message)"
+                }
+                try {
+                    Invoke-Aws -AwsArgs @("ec2", "wait", "instance-terminated", "--instance-ids", $spotId) | Out-Null
+                } catch { }
+            }
+            $spotId = $null
+        }
+    }
+
+    if (-not $InstanceId) {
+        if ($OnDemand) {
+            Write-Step "Launching On-Demand instance ($InstanceType, $AmiId) in $Region, SSH from $MyIp/32"
+        } else {
+            Write-Step "Spot not available; launching On-Demand instance ($InstanceType, $AmiId) in $Region, SSH from $MyIp/32"
+        }
+        $InstanceId = (Invoke-Aws -AwsArgs ($baseArgs + @(
+            "--query", "Instances[0].InstanceId", "--output", "text"
+        ))).Trim()
+        $null = Wait-InstanceRunning -InstanceId $InstanceId -TimeoutSeconds 180
+    }
     $instance = Get-Instance -InstanceId $InstanceId
     $PublicIp = Get-PublicIp -InstanceId $InstanceId
 }
 
+$marketLabel = if ($instance.InstanceLifecycle -eq "spot") { "spot" } else { "on-demand" }
 Write-Host ""
 Write-Host "NeatSprint EC2 host is ready for configuration." -ForegroundColor Green
 Write-Host "  Instance  : $($instance.InstanceId) ($($instance.State.Name))"
+Write-Host "  Market    : $marketLabel"
 Write-Host "  Public IP : $PublicIp"
 Write-Host "  Key path  : $KeyPath"
 Write-Host "  SSH       : ssh -i `"$KeyPath`" ubuntu@$PublicIp"
