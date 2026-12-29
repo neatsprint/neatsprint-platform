@@ -17,6 +17,10 @@ Copies live in `C:\my\dev\ns`:
 
 - AWS CLI installed and profile `personal` working (`aws sts get-caller-identity --profile personal`).
 - OpenSSH client (`ssh`, `ssh-keygen`, `scp`) on the laptop.
+- GitHub CLI (`gh`) signed in on the laptop (`gh auth status`; the configure script uses the
+  existing token to sync auth and fetch private design docs by default).
+- OpenCode CLI/Desktop signed in on the laptop (the configure script copies `auth.json`/
+  `opencode.jsonc` by default so OpenCode works on EC2 without re-login).
 - Existing `neatsprint-test` key pair and local private key
   `%USERPROFILE%\.ssh\neatsprint-test.pem` (the create script reuses or re-imports it; if the AWS
   key pair is missing it recreates the pair and saves the local key).
@@ -59,6 +63,15 @@ What it does:
 1. Finds the active instance by tag `neatsprint-test` (or pass `-InstanceId i-...`), starts it if
    stopped, and refreshes port 22 ingress to your current public IP.
 2. Waits for SSH, then streams `setup-ec2-dev.sh` (next to the script) to the instance and runs it.
+3. By default syncs your existing laptop GitHub CLI token to EC2 over SSH stdin (never printed),
+   configures `gh` and `git` identity on EC2, and initializes the private design-doc submodules
+   (`neatsprint-docs`, `neatsprint-website`, `neatsprint-blogs`). This puts the conversation log,
+   `DEVELOPMENT_PLAN.md`, `AGENT_OPERATIONS_PLAN.md`, ADRs and `SECURITY.md` into
+   `~/neatsprint-platform/services/neatsprint-docs` so an OpenCode session there knows what is
+   next.
+4. By default copies your laptop OpenCode auth/config
+   (`%USERPROFILE%\.local\share\opencode\auth.json` and
+   `%USERPROFILE%\.config\opencode\opencode.jsonc`) to the EC2 `ubuntu` profile (files mode 600).
 
 Options:
 
@@ -66,10 +79,18 @@ Options:
 .\Configure-NeatSprintEc2.ps1 -InstanceId i-0123456789abcdef0
 .\Configure-NeatSprintEc2.ps1 -Ref main -NoStack     # install tools + clone repo/env, skip stack start
 .\Configure-NeatSprintEc2.ps1 -KeyPath C:\Users\me\.ssh\neatsprint-test.pem
+.\Configure-NeatSprintEc2.ps1 -SkipGitHubAuth        # do not send GitHub token; private docs skipped
+.\Configure-NeatSprintEc2.ps1 -SkipOpenCodeAuth      # do not copy OpenCode auth; sign in on EC2 with /connect
 ```
 
 The laptop script uses `personal` only to describe/start the instance and update its security
 group; the instance work itself runs over SSH with the key pair.
+
+> Security note: with default options the EC2 host stores your GitHub CLI token (in `ubuntu`'s
+> `gh` config) and OpenCode provider auth so the agent there can work without re-login. Treat the
+> instance as owner-equivalent: keep the SSH key private, restrict port 22 to your IP, and
+> terminate the host (`down.ps1`) when not in use. Use `-SkipGitHubAuth` / `-SkipOpenCodeAuth`
+> if you prefer to sign in manually on EC2.
 
 ## 3. The shell script inside EC2
 
@@ -93,14 +114,44 @@ What it installs/configures:
 - apt base packages (`git`, `curl`, `openssl`, Python 3 + venv/pip, build tools, `jq`, `unzip`)
 - 2 GB swap (for small instances)
 - Docker Engine + Compose plugin, adds the login user to the `docker` group
-- Node.js 22 (NodeSource) and `uv`
+- Node.js 22 (NodeSource), `uv`, GitHub CLI (`gh`) and OpenCode CLI (`curl -fsSL https://opencode.ai/v2/install | bash`, symlinked to `/usr/local/bin/opencode`)
 - Clones/refreshes the NeatSprint platform repo at `~/neatsprint-platform`, checks out the chosen
-  `--ref`, initializes public submodules (private `neatsprint-docs`/`-website`/`-blogs` stay
-  optional and require GitHub auth on the EC2 host)
+  `--ref`, initializes public submodules, and initializes the private design-doc submodules when
+  `gh` is authenticated on the host
 - Generates `infra/keys/jwt-*.pem` and `.env` with fresh random secrets if missing (preserves an
   existing `.env` and ignored files)
 - Unless `--no-stack`, runs `COMPOSE_PARALLEL_LIMIT=1 ./scripts/bootstrap.sh` (build + health
   checks + demo seed). First build can take several minutes.
+
+## 3.1 Start OpenCode on EC2 and ask "What is next"
+
+After `Configure-NeatSprintEc2.ps1` completes (default options sync GitHub/OpenCode auth and
+private docs):
+
+```powershell
+ssh -t -i "$HOME\.ssh\neatsprint-test.pem" ubuntu@<EC2_PUBLIC_IP>
+cd ~/neatsprint-platform
+opencode
+```
+
+Ask `What is next?` in the OpenCode session. It reads `AGENTS.md` → the private
+`services/neatsprint-docs/` files (`agent/conversation.md`, `DEVELOPMENT_PLAN.md`,
+`AGENT_OPERATIONS_PLAN.md`, `DECISIONS.md`, `SECURITY.md`) and can continue the backlog there.
+If private docs are missing, either rerun `Configure-NeatSprintEc2.ps1` (without
+`-SkipGitHubAuth`) or on EC2 run `gh auth login`, `gh auth setup-git`, then:
+
+```bash
+cd ~/neatsprint-platform
+git -c submodule.services/neatsprint-docs.update=checkout \
+    -c submodule.services/neatsprint-website.update=checkout \
+    -c submodule.services/neatsprint-blogs.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website services/neatsprint-blogs
+```
+
+If OpenCode asks for login, run `opencode` and use `/connect` (or rerun Configure without
+`-SkipOpenCodeAuth`). The project agent prompts in `.opencode/agents` are in the repo; the
+repo-level permission config (AIO-02) is still pending owner input, so OpenCode on EC2 uses the
+current default permissions until that is added.
 
 ## 4. Access the running stack from the laptop
 
@@ -135,8 +186,12 @@ Optional cleanup of the free resources: `pwsh ... -Force -DeleteSecurityGroup -D
 
 - The instance is disposable: rerunning `Configure-NeatSprintEc2.ps1` resets the repo checkout and
   refreshes tooling while preserving `.env`, `infra/keys` and Docker volumes.
-- EC2 does not receive your laptop `.env`/keys or GitHub/OpenCode/AWS profiles; it creates its own
-  dev `.env` and JWT keys. To pull private design docs, authenticate GitHub on the EC2 host or
-  clone them separately; the public platform repo and stack work without them.
+- EC2 does not receive your laptop `.env`/keys; it creates its own dev `.env` and JWT keys. With
+  default options it receives your existing GitHub CLI token and OpenCode auth (see the security
+  note above) so it can read private docs and start OpenCode without re-login.
 - The create/configure scripts are self-contained in `C:\my\dev\ns` and do not require the local
-  platform checkout to exist.
+  platform checkout to exist; however the laptop needs `gh auth` and OpenCode auth present if you
+  want the default auth/docs sync.
+- Plan and document state for an EC2 agent asking "What is next": `AGENTS.md` (repo root),
+  `services/neatsprint-docs/agent/conversation.md`, `services/neatsprint-docs/DEVELOPMENT_PLAN.md`
+  §8.3 (`IMP-AIO-01..12`), and `services/neatsprint-docs/AGENT_OPERATIONS_PLAN.md` §5/§6.
