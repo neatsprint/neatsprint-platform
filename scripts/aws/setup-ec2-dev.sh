@@ -40,6 +40,7 @@ while [ $# -gt 0 ]; do
 done
 
 TARGET_USER="$(id -un)"
+export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
 step() { printf '\n\033[36m==> %s\033[0m\n' "$1"; }
 
 step "Installing base packages"
@@ -82,6 +83,29 @@ if ! command -v uv >/dev/null 2>&1; then
   curl -LsSf https://astral.sh/uv/install.sh | sudo env UV_INSTALL_DIR=/usr/local/bin sh
 fi
 
+if ! command -v gh >/dev/null 2>&1; then
+  step "Installing GitHub CLI"
+  sudo mkdir -p /etc/apt/keyrings
+  curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+    | sudo dd of=/etc/apt/keyrings/githubcli-archive-keyring.gpg status=none
+  sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+    | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+  sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y gh
+fi
+
+if ! command -v opencode >/dev/null 2>&1; then
+  step "Installing OpenCode CLI"
+  curl -fsSL https://opencode.ai/v2/install | bash
+  export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
+  if command -v opencode >/dev/null 2>&1; then
+    sudo ln -sf "$(command -v opencode)" /usr/local/bin/opencode
+  else
+    echo "WARNING: OpenCode binary not found after install; check $HOME/.opencode/bin" >&2
+  fi
+fi
+
 step "Preparing the NeatSprint repository"
 if [ -d "$REPO_DIR/.git" ]; then
   # The EC2 host is disposable: discard edits/mode changes; ignored files (.env, infra/keys) survive.
@@ -100,6 +124,17 @@ else
   git -C "$REPO_DIR" checkout -f --detach "$REF"
 fi
 git -C "$REPO_DIR" submodule update --init --recursive --force
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  step "Initializing private design-document submodules"
+  git -C "$REPO_DIR" -c submodule.services/neatsprint-docs.update=checkout \
+    -c submodule.services/neatsprint-website.update=checkout \
+    -c submodule.services/neatsprint-blogs.update=checkout \
+    submodule update --init services/neatsprint-docs services/neatsprint-website services/neatsprint-blogs \
+    || echo "WARNING: private submodule update failed; private docs unavailable on EC2." >&2
+else
+  echo "GitHub CLI is not authenticated on this host; private docs submodules are skipped."
+  echo "After Configure-NeatSprintEc2.ps1 syncs auth (or manual gh auth login), rerun this script."
+fi
 git -C "$REPO_DIR" log -1 --oneline
 
 cd "$REPO_DIR"
@@ -141,12 +176,15 @@ printf '  node:   %s\n' "$(node --version)"
 printf '  npm:    %s\n' "$(npm --version)"
 printf '  python: %s\n' "$(python3 --version 2>&1)"
 printf '  uv:     %s\n' "$(uv --version 2>&1)"
+printf '  gh:     %s\n' "$(gh --version 2>/dev/null | head -n 1)"
+printf '  opencode: %s\n' "$(opencode --version 2>/dev/null || echo 'not installed')"
 printf '  docker: %s\n' "$(docker --version)"
 printf '  repo:   %s\n' "$REPO_DIR"
 
 if [ "$NO_STACK" = "1" ]; then
   step "Skipping Docker stack start (--no-stack)"
   echo "Start the stack later from $REPO_DIR with: ./scripts/bootstrap.sh"
+  echo "Start OpenCode from $REPO_DIR with: opencode"
   exit 0
 fi
 
@@ -161,6 +199,7 @@ fi
 step "Stack ready"
 curl -fsS http://localhost:8000/ping >/dev/null
 printf 'Gateway ping OK on %s\n' "$(hostname)"
+printf 'OpenCode: cd %s && opencode\n' "$REPO_DIR"
 printf 'SSH tunnel from your laptop:\n'
 echo '  ssh -i "$HOME/.ssh/neatsprint-test.pem" -N -L 3000:127.0.0.1:3000 -L 8000:127.0.0.1:8000 -L 8025:127.0.0.1:8025 -L 8089:127.0.0.1:8089 -L 9001:127.0.0.1:9001 ubuntu@<EC2_PUBLIC_IP>'
 echo 'Then open http://localhost:3000 and API http://localhost:8000/api/v1'
