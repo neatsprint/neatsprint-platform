@@ -4,7 +4,7 @@ These scripts create and configure an Ubuntu 24.04 ARM64 EC2 development host fo
 They use the `personal` AWS profile and `ap-south-1` region by default and keep SSH port 22
 open only to your current public IP. They do not change S3, CloudFront, Route53, ACM or IAM.
 
-Copies live in `C:\my\dev\ns`:
+Copies live in `D:\my\dev\ns`:
 
 | File | Runs on | Purpose |
 | :--- | :--- | :--- |
@@ -28,10 +28,10 @@ Copies live in `C:\my\dev\ns`:
 
 ## 1. Create the EC2 host (laptop, `personal` profile)
 
-From `C:\my\dev\ns` in PowerShell:
+From `D:\my\dev\ns` in PowerShell:
 
 ```powershell
-cd C:\my\dev\ns
+cd D:\my\dev\ns
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Create-NeatSprintEc2.ps1
 ```
 
@@ -67,7 +67,7 @@ It stops after the instance is running and prints the `Configure` command.
 ## 2. Configure the development environment (laptop → EC2)
 
 ```powershell
-cd C:\my\dev\ns
+cd D:\my\dev\ns
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Configure-NeatSprintEc2.ps1
 ```
 
@@ -188,7 +188,7 @@ Then on the laptop:
 - Terminate and verify the EBS volume is gone (existing helper, needs `pwsh`):
 
 ```powershell
-pwsh -NoProfile -ExecutionPolicy Bypass -File C:\my\dev\ns\down.ps1
+pwsh -NoProfile -ExecutionPolicy Bypass -File D:\my\dev\ns\down.ps1
 ```
 
 Optional cleanup of the free resources: `pwsh ... -Force -DeleteSecurityGroup -DeleteKeyPair`
@@ -201,7 +201,7 @@ Optional cleanup of the free resources: `pwsh ... -Force -DeleteSecurityGroup -D
 - EC2 does not receive your laptop `.env`/keys; it creates its own dev `.env` and JWT keys. With
   default options it receives your existing GitHub CLI token and OpenCode auth (see the security
   note above) so it can read private docs and start OpenCode without re-login.
-- The create/configure scripts are self-contained in `C:\my\dev\ns` and do not require the local
+- The create/configure scripts are self-contained in `D:\my\dev\ns` and do not require the local
   platform checkout to exist; however the laptop needs `gh auth` and OpenCode auth present if you
   want the default auth/docs sync.
 - Plan and document state for an EC2 agent asking "What is next": `AGENTS.md` (repo root),

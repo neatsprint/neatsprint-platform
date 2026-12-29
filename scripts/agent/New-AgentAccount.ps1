@@ -20,7 +20,7 @@ param(
     [string]$AgentAccount = "aiagent",
     [string]$AgentRoot = "C:\agent",
     [string]$Workspace = "C:\agent\neatsprint-platform",
-    [string[]]$DenyPaths = @("C:\my\dev", "$env:USERPROFILE"),
+    [string[]]$DenyPaths = @("D:\my\dev", "C:\my\dev", "$env:USERPROFILE"),
     [switch]$SkipToolCopy,
     [switch]$DryRun
 )
