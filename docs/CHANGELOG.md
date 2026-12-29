@@ -100,6 +100,7 @@ All notable changes to NeatSprint are recorded here. Format follows
 
 ### Changed
 
+- 2026-12-29 - **EC2 host prefers Spot with On-Demand fallback**: `Create-NeatSprintEc2.ps1` now requests a one-time Spot instance first (`MarketType=spot`, `SpotInstanceType=one-time`, `InstanceInterruptionBehavior=terminate`); if Spot capacity is unavailable or the instance does not reach `running` within `-SpotWaitSeconds` (default 60), it terminates any pending Spot instance and launches On-Demand instead. `-OnDemand` skips Spot. Prints `Market` (`spot`/`on-demand`); README notes Spot interruption/termination behavior. Verified parse and `-Help` under Windows PowerShell 5.1/7; no EC2 launch was performed locally.
 - 2026-12-19 - **Security tab password change is opt-in**: `/me/security` now shows a
   **Change password** option on the Password card instead of displaying the password fields
   immediately. Choosing it reveals Current password, New password, Confirm new password,

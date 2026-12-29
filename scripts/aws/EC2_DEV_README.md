@@ -38,7 +38,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Create-NeatSprintEc2.p
 Defaults:
 - Name tag `neatsprint-test` (also used for the security group)
 - Key pair `neatsprint-test` (`%USERPROFILE%\.ssh\neatsprint-test.pem`)
-- `t4g.small`, Ubuntu 24.04 LTS ARM64, 30 GB gp3, IMDSv2 required
+- **Spot first**: requests a one-time Spot instance (`SpotInstanceType=one-time`,
+  `InstanceInterruptionBehavior=terminate`) with the same `t4g.small`, Ubuntu 24.04 LTS ARM64,
+  30 GB gp3, IMDSv2 settings; if Spot capacity is unavailable or the instance does not reach
+  `running` within `-SpotWaitSeconds` (default 60), it terminates any pending Spot instance and
+  launches an On-Demand instance instead. The output prints the `Market` used (`spot` or
+  `on-demand`).
 - SSH ingress restricted to your current public IP (`/32`)
 
 Options:
@@ -46,7 +51,14 @@ Options:
 ```powershell
 .\Create-NeatSprintEc2.ps1 -InstanceType t4g.medium -Name neatsprint-dev
 .\Create-NeatSprintEc2.ps1 -Profile personal -Region ap-south-1
+.\Create-NeatSprintEc2.ps1 -SpotWaitSeconds 90
+.\Create-NeatSprintEc2.ps1 -OnDemand        # skip Spot and launch On-Demand directly
 ```
+
+Spot instances can be reclaimed by AWS at any time (one-time request, interruption terminates
+the instance and its `DeleteOnTermination` volume). This dev host is reproducible with
+`Configure-NeatSprintEc2.ps1`; use `-OnDemand` if you need an instance that will not be
+interrupted. Existing stopped/running instances are reused regardless of market type.
 
 If an active instance with the `Name` tag exists, the script starts it if stopped, updates the
 SSH rule to your current IP and prints its connection details; otherwise it creates a new one.
