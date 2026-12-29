@@ -4,10 +4,10 @@
 Restores the NeatSprint local development environment after Remove-NeatSprintDev.ps1.
 
 .DESCRIPTION
-Run from an elevated PowerShell in C:\my\dev\ns (Run as administrator). It:
+Run from an elevated PowerShell in D:\my\dev\ns (Run as administrator). It:
   1. reads the newest encrypted local env/key backup (prompts for its password);
   2. clones https://github.com/neatsprint/neatsprint-platform.git into the owner workspace
-     C:\my\dev\neatsprint-platform and (unless -SkipAgentWorkspace) the agent workspace
+     D:\my\dev\neatsprint-platform and (unless -SkipAgentWorkspace) the agent workspace
      C:\agent\neatsprint-platform, initializes public and private submodules where credentials allow;
   3. restores the backed-up .env/key files into the workspaces;
   4. sets C:\agent\neatsprint-platform ACL/owner for aiagent and refreshes C:\agent\tools\agent-shell.ps1;
@@ -18,10 +18,10 @@ owner/agent GitHub, OpenCode and AWS profiles. No cloud resources are modified.
 #>
 [CmdletBinding()]
 param(
-    [string]$PersistentDir = "C:\my\dev\ns",
-    [string]$BackupDir = "C:\my\dev\ns\backups",
+    [string]$PersistentDir = "D:\my\dev\ns",
+    [string]$BackupDir = "D:\my\dev\ns\backups",
     [string]$BackupFile = "",
-    [string]$OwnerWorkspace = "C:\my\dev\neatsprint-platform",
+    [string]$OwnerWorkspace = "D:\my\dev\neatsprint-platform",
     [string]$AgentWorkspace = "C:\agent\neatsprint-platform",
     [string]$AgentAccount = "aiagent",
     [string]$RepoUrl = "https://github.com/neatsprint/neatsprint-platform.git",

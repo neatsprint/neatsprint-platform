@@ -12,7 +12,7 @@ visible window on your setup.
 The current OpenCode session lives in the owner's profile. After setup, open a new session from
 the agent account; the repo state, plan, instructions and conversation log are on disk/GitHub.
 
-For removing and re-creating the local development environment (scripts kept in `C:\my\dev\ns`,
+For removing and re-creating the local development environment (scripts kept in `D:\my\dev\ns`,
 encrypted env/key backup, Docker cleanup and restore), see
 [`CLEANUP_RESTORE.md`](CLEANUP_RESTORE.md).
 
@@ -38,8 +38,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\agent\New-Agen
 - It prompts for a password for `aiagent` (via `Get-Credential`). Use a strong password
   from your password manager; the script does not store it.
 - Preview only: add `-DryRun` to print the planned actions without changes.
-- Default deny paths: `C:\my\dev` and your user profile `C:\Users\<you>`. Pass `-DenyPaths` to add
-  other owner locations that hold secrets.
+- Default deny paths: `D:\my\dev`, legacy `C:\my\dev`, and your user profile `C:\Users\<you>`.
+  Pass `-DenyPaths` to add other owner locations that hold secrets.
 - It copies `OpenCode Desktop`, `AWS CLI v2`, `uv.exe` and `agent-shell.ps1` into
   `C:\agent\tools`, creates `C:\agent\neatsprint-platform` (initially empty), and sets explicit
   ACLs. It does **not** copy your `.env`, browser data, GitHub login, OpenCode auth or `.aws`.
@@ -92,7 +92,7 @@ git config user.email "<agent identity email>"
 Verify isolation before configuring AWS:
 
 ```powershell
-Test-Path C:\my\dev\neatsprint-platform\.env      # expected False (access denied)
+Test-Path D:\my\dev\neatsprint-platform\.env      # expected False (access denied)
 Test-Path C:\Users\admin\.aws\credentials         # expected False (access denied; use your owner profile path)
 Test-Path C:\agent\neatsprint-platform           # expected True
 ```

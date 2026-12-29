@@ -10,16 +10,16 @@ the `neatsprint` compose project and images named `neatsprint-*`/`ghcr.io/neatsp
 
 Keeps: the `aiagent` Windows account/profile, C:\agent\tools, C:\agent\acl-backups, installed
 tools, owner/agent GitHub/OpenCode/AWS profiles, the scripts and encrypted backups in
-C:\my\dev\ns, and all GitHub/AWS cloud resources.
+D:\my\dev\ns, and all GitHub/AWS cloud resources.
 
-Run from C:\my\dev\ns (outside the workspaces). Close OpenCode and any terminals inside the
+Run from D:\my\dev\ns (outside the workspaces). Close OpenCode and any terminals inside the
 workspaces first. Use -DryRun to preview.
 #>
 [CmdletBinding()]
 param(
-    [string[]]$WorkspacePaths = @("C:\my\dev\neatsprint-platform", "C:\agent\neatsprint-platform"),
-    [string]$PersistentDir = "C:\my\dev\ns",
-    [string]$BackupDir = "C:\my\dev\ns\backups",
+    [string[]]$WorkspacePaths = @("D:\my\dev\neatsprint-platform", "C:\agent\neatsprint-platform"),
+    [string]$PersistentDir = "D:\my\dev\ns",
+    [string]$BackupDir = "D:\my\dev\ns\backups",
     [string]$ComposeProject = "neatsprint",
     [switch]$SkipDocker,
     [switch]$SkipBackup,
