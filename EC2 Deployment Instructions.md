@@ -52,7 +52,7 @@ Common options (PowerShell `-Profile`, `-InstanceType`, `-Ref`, `-SkipSetup`; ba
 
 - **Stop vs terminate:** stopping keeps the disk, data and Docker cache (cheapest quick pause). `down` terminates the instance; its attached EBS volume is deleted, so the next `up` starts from a fresh seed. The key pair and security group are kept (free) for reuse. The local `.pem` is never deleted; if the AWS key pair is deleted, `up` re-imports the local public key automatically.
 - **Data you want to keep across a termination:** dump Postgres/MinIO to S3 before running `down`; everything else is reproducible from the repo.
-- **Key pair:** `neatsprint-test` is reused. If the AWS key pair exists but the local `~/.ssh/neatsprint-test.pem` is missing or corrupt, `up` stops with an error; restore the key or pass a new `--key-name` / `-KeyName`.
+- **Key pair:** `neatsprint-test` is reused. If the AWS key pair exists but the local `D:\my\dev\keys\neatsprint-test.pem` is missing or corrupt, `up` stops with an error; restore the key or pass a new `--key-name` / `-KeyName`.
 - The scripts require `aws` CLI, `ssh`, `ssh-keygen`, `base64`; `up.sh` also needs `curl`. The `up` scripts need the corresponding local private key only for the SSH setup phase.
 
 ---
@@ -114,7 +114,7 @@ Write-Host "VPC=$VpcId Subnet=$SubnetId AMI=$AmiId"
 
 # SSH key pair
 $KeyName = "neatsprint-test"
-$KeyPath = Join-Path $env:USERPROFILE ".ssh\neatsprint-test.pem"
+$KeyPath = "D:\my\dev\keys\neatsprint-test.pem"
 New-Item -ItemType Directory -Force (Split-Path $KeyPath) | Out-Null
 # Request JSON so the PEM is decoded as a single string with its real newlines intact.
 # Do not pipe KeyMaterial through Set-Content -NoNewline: that joins every line onto one
@@ -146,7 +146,7 @@ Write-Host "SG=$SgId AllowedIP=$MyIp"
 If `create-key-pair` or `create-security-group` says the name already exists, choose a different name or reuse the existing one. AWS only returns the private key once, at creation time; if the local `.pem` is missing or corrupted, create a new key pair with a new name (e.g. `neatsprint-test-2`) and re-run the key block with that name. If the `.pem` is just missing line breaks from the earlier `Set-Content -NoNewline` version of this guide, you can repair the existing file in place instead of creating a new key pair:
 
 ```powershell
-$KeyPath = Join-Path $env:USERPROFILE ".ssh\neatsprint-test.pem"
+$KeyPath = "D:\my\dev\keys\neatsprint-test.pem"
 $t = [System.IO.File]::ReadAllText($KeyPath)
 if ($t -notmatch '(?s)-----BEGIN (RSA )?PRIVATE KEY-----\s*(.+?)\s*-----END (RSA )?PRIVATE KEY-----') { throw "Not a PEM private key" }
 $header = if ($Matches[1]) { "RSA PRIVATE KEY" } else { "PRIVATE KEY" }
@@ -303,7 +303,7 @@ Expect `pong` and `200`.
 Run this in a **new PowerShell window on your PC** (keep it open while testing). A fresh window does not have the earlier `$KeyPath`/`$PublicIp` variables, so set them first (`$PublicIp` is the value printed by `describe-instances` above, or re-fetch it with `aws ec2 describe-instances --profile personal --region ap-south-1 --instance-ids $InstanceId --query "Reservations[0].Instances[0].PublicIpAddress" --output text`):
 
 ```powershell
-$KeyPath  = Join-Path $env:USERPROFILE ".ssh\neatsprint-test.pem"
+$KeyPath  = "D:\my\dev\keys\neatsprint-test.pem"
 $PublicIp = "<your-instance-public-ip>"   # from the launch step above
 
 ssh -i $KeyPath -N `

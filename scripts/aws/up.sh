@@ -88,13 +88,25 @@ key_path_for() {
     printf '%s' "$NEATSPRINT_KEY_PATH"
     return 0
   fi
+  if [ -n "${NEATSPRINT_KEY_DIR:-}" ]; then
+    printf '%s/%s.pem' "$NEATSPRINT_KEY_DIR" "$1"
+    return 0
+  fi
   local base="$HOME"
   case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*)
-      # In Git Bash on Windows use the Windows user profile so the same .pem is
-      # shared with up.ps1/down.ps1 and Windows OpenSSH.
-      if [ -n "${USERPROFILE:-}" ] && command -v cygpath >/dev/null 2>&1; then
-        base="$(cygpath -u "$USERPROFILE")"
+      # In Git Bash on Windows prefer the shared key directory, then fall back to the
+      # Windows user profile so the same .pem is shared with up.ps1/down.ps1 and OpenSSH.
+      if command -v cygpath >/dev/null 2>&1; then
+        local win_keys
+        win_keys="$(cygpath -u 'D:\my\dev\keys' 2>/dev/null || true)"
+        if [ -n "$win_keys" ] && [ -d "$win_keys" ]; then
+          printf '%s/%s.pem' "$win_keys" "$1"
+          return 0
+        fi
+        if [ -n "${USERPROFILE:-}" ]; then
+          base="$(cygpath -u "$USERPROFILE")"
+        fi
       fi
       ;;
   esac

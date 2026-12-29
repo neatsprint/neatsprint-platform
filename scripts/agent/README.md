@@ -22,7 +22,7 @@ encrypted env/key backup, Docker cleanup and restore), see
 | :--- | :--- |
 | `New-AgentAccount.ps1` | Elevated setup: creates `aiagent`, tools, workspace and ACLs; denies the agent access to owner paths and backs up those ACLs. |
 | `Start-AgentSession.ps1` | Owner launcher: prompts for the agent password via `runas` and opens the isolated PowerShell/agent shell. |
-| `agent-shell.ps1` | Copied to `C:\agent\tools\agent-shell.ps1`; sets PATH/profile/workspace for the agent shell. |
+| `agent-shell.ps1` | Copied to `D:\agent\tools\agent-shell.ps1`; sets PATH/profile/workspace for the agent shell. |
 | `New-AgentAwsDeployIdentity.ps1` | Elevated: uses your admin AWS profile to create/update `neatsprint-deploy` IAM user/policy and write its scoped credentials into the agent profile (secret never printed). |
 | `aws-deploy-policy.json` | Least-privilege policy: only the two site buckets and two CloudFront distributions. |
 | `Undo-AgentIsolation.ps1` | Elevated: restores the ACL backup made by `New-AgentAccount.ps1`. |
@@ -41,7 +41,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\agent\New-Agen
 - Default deny paths: `D:\my\dev`, legacy `C:\my\dev`, and your user profile `C:\Users\<you>`.
   Pass `-DenyPaths` to add other owner locations that hold secrets.
 - It copies `OpenCode Desktop`, `AWS CLI v2`, `uv.exe` and `agent-shell.ps1` into
-  `C:\agent\tools`, creates `C:\agent\neatsprint-platform` (initially empty), and sets explicit
+  `D:\agent\tools`, creates `D:\agent\neatsprint-platform` (initially empty), and sets explicit
   ACLs. It does **not** copy your `.env`, browser data, GitHub login, OpenCode auth or `.aws`.
 
 ## 2. Open the agent shell
@@ -53,7 +53,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\agent\Start-Ag
 ```
 
 Enter the `aiagent` password at the `runas` prompt. A new PowerShell window opens in
-`C:\agent\neatsprint-platform` as `aiagent`. Add `-OpenCode` to that command
+`D:\agent\neatsprint-platform` as `aiagent`. Add `-OpenCode` to that command
 (`.\scripts\agent\Start-AgentSession.ps1 -OpenCode`) to also launch the OpenCode desktop app
 copied for the agent account once the first-time setup below is done.
 
@@ -71,7 +71,7 @@ git clone https://github.com/neatsprint/neatsprint-platform.git .
 Copy-Item .env.example .env          # dev-only values; never put admin/prod secrets here
 git config user.name  "AI Agent"
 git config user.email "<agent identity email>"
-& 'C:\agent\tools\ai.opencode.desktop\OpenCode.exe'
+& 'D:\agent\tools\ai.opencode.desktop\OpenCode.exe'
 ```
 
 - **OpenCode** starts in the agent profile with its own settings and login. Sign in to the
@@ -94,16 +94,16 @@ Verify isolation before configuring AWS:
 ```powershell
 Test-Path D:\my\dev\neatsprint-platform\.env      # expected False (access denied)
 Test-Path C:\Users\admin\.aws\credentials         # expected False (access denied; use your owner profile path)
-Test-Path C:\agent\neatsprint-platform           # expected True
+Test-Path D:\agent\neatsprint-platform           # expected True
 ```
 
 ### Troubleshooting git ownership
 
-If git in the agent shell reports `detected dubious ownership in repository at 'C:/agent/neatsprint-platform'`
+If git in the agent shell reports `detected dubious ownership in repository at 'D:/agent/neatsprint-platform'`
 (setups run before the ownership handover fix), either run this inside the agent shell:
 
 ```powershell
-git config --global --add safe.directory C:/agent/neatsprint-platform
+git config --global --add safe.directory D:/agent/neatsprint-platform
 git config user.name  "AI Agent"
 git config user.email "<agent identity email>"
 ```
@@ -111,7 +111,7 @@ git config user.email "<agent identity email>"
 or from an elevated owner PowerShell set the workspace owner and reopen the agent shell:
 
 ```powershell
-icacls "C:\agent\neatsprint-platform" /setowner "$env:COMPUTERNAME\aiagent"
+icacls "D:\agent\neatsprint-platform" /setowner "$env:COMPUTERNAME\aiagent"
 ```
 
 `New-AgentAccount.ps1` now sets the workspace owner to `aiagent` on new setups, and
@@ -126,7 +126,7 @@ If you launched OpenCode outside the agent shell or still see the error, run thi
 shell, then close and reopen OpenCode:
 
 ```powershell
-& 'C:\agent\tools\ai.opencode.desktop\resources\opencode-cli.exe' service set port 28895
+& 'D:\agent\tools\ai.opencode.desktop\resources\opencode-cli.exe' service set port 28895
 ```
 
 If `28895` is also taken, choose another free port (for example `28896`) and use it in the same
@@ -186,6 +186,6 @@ commands use `--profile neatsprint-deploy` (or `aws configure` profile resolutio
   other production/admin secret that may have been readable by the previous session. Never paste
   secrets into chat or commit them.
 - To undo the ACL restrictions: run `Undo-AgentIsolation.ps1` from an elevated owner PowerShell.
-  Remove the `aiagent` local user and `C:\agent` manually if you want a full rollback.
+  Remove the `aiagent` local user and `D:\agent` manually if you want a full rollback.
 - `IMP-AIO-03` is complete only after the checks in step 3 and step 4 pass and the owner's admin
   profile is confirmed unreadable from the agent account.

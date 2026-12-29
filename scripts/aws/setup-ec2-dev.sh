@@ -201,5 +201,5 @@ curl -fsS http://localhost:8000/ping >/dev/null
 printf 'Gateway ping OK on %s\n' "$(hostname)"
 printf 'OpenCode: cd %s && opencode\n' "$REPO_DIR"
 printf 'SSH tunnel from your laptop:\n'
-echo '  ssh -i "$HOME/.ssh/neatsprint-test.pem" -N -L 3000:127.0.0.1:3000 -L 8000:127.0.0.1:8000 -L 8025:127.0.0.1:8025 -L 8089:127.0.0.1:8089 -L 9001:127.0.0.1:9001 ubuntu@<EC2_PUBLIC_IP>'
+echo '  ssh -i "D:/my/dev/keys/neatsprint-test.pem" -N -L 3000:127.0.0.1:3000 -L 8000:127.0.0.1:8000 -L 8025:127.0.0.1:8025 -L 8089:127.0.0.1:8089 -L 9001:127.0.0.1:9001 ubuntu@<EC2_PUBLIC_IP>'
 echo 'Then open http://localhost:3000 and API http://localhost:8000/api/v1'

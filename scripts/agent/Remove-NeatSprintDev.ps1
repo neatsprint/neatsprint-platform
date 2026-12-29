@@ -8,7 +8,7 @@ local env/key files.
 Removes the local NeatSprint workspaces, Docker containers/networks/volumes/images belonging to
 the `neatsprint` compose project and images named `neatsprint-*`/`ghcr.io/neatsprint/*`.
 
-Keeps: the `aiagent` Windows account/profile, C:\agent\tools, C:\agent\acl-backups, installed
+Keeps: the `aiagent` Windows account/profile, D:\agent\tools, D:\agent\acl-backups, installed
 tools, owner/agent GitHub/OpenCode/AWS profiles, the scripts and encrypted backups in
 D:\my\dev\ns, and all GitHub/AWS cloud resources.
 
@@ -17,7 +17,7 @@ workspaces first. Use -DryRun to preview.
 #>
 [CmdletBinding()]
 param(
-    [string[]]$WorkspacePaths = @("D:\my\dev\neatsprint-platform", "C:\agent\neatsprint-platform"),
+    [string[]]$WorkspacePaths = @("D:\my\dev\neatsprint-platform", "D:\agent\neatsprint-platform"),
     [string]$PersistentDir = "D:\my\dev\ns",
     [string]$BackupDir = "D:\my\dev\ns\backups",
     [string]$ComposeProject = "neatsprint",
@@ -65,7 +65,7 @@ if (-not (Test-Path -LiteralPath $persistentFull)) {
 $secretEntries = @()
 foreach ($ws in $validatedWorkspaces) {
     if (Test-Path -LiteralPath $ws) {
-        $tag = if ($ws -ieq "C:\agent\neatsprint-platform") { "agent" } else { "owner" }
+        $tag = if ($ws -ieq "D:\agent\neatsprint-platform") { "agent" } else { "owner" }
         $secretEntries += @(Get-WorkspaceSecretEntries -Workspace $ws -Tag $tag)
     }
 }
@@ -89,7 +89,7 @@ if ($DryRun) {
     if (-not $SkipDocker) {
         Write-Step ("[dry-run] Would remove Docker containers, networks, volumes labelled com.docker.compose.project={0} and images named neatsprint*/ghcr.io/neatsprint/*" -f $ComposeProject)
     }
-    Write-Step "[dry-run] Would keep: aiagent account/profile, C:\agent\tools, C:\agent\acl-backups, installed tools, owner/agent GitHub/OpenCode/AWS profiles, $persistentFull and all GitHub/AWS cloud resources."
+    Write-Step "[dry-run] Would keep: aiagent account/profile, D:\agent\tools, D:\agent\acl-backups, installed tools, owner/agent GitHub/OpenCode/AWS profiles, $persistentFull and all GitHub/AWS cloud resources."
     return
 }
 
@@ -100,7 +100,7 @@ if (-not $Force) {
     if (-not $SkipDocker) {
         Write-Host "  - Docker project '$ComposeProject' containers/networks/volumes and neatsprint* images"
     }
-    Write-Host "It will keep aiagent, C:\agent\tools, C:\agent\acl-backups, installed tools, GitHub/OpenCode/AWS profiles, $persistentFull and all cloud resources."
+    Write-Host "It will keep aiagent, D:\agent\tools, D:\agent\acl-backups, installed tools, GitHub/OpenCode/AWS profiles, $persistentFull and all cloud resources."
     Write-Host ""
     $answer = Read-Host "Type REMOVE to continue"
     if ($answer -cne "REMOVE") {
@@ -219,5 +219,5 @@ foreach ($ws in $validatedWorkspaces) {
 
 Write-Host ""
 Write-Step "NeatSprint local development cleanup complete."
-Write-Host "Kept: aiagent account/profile, C:\agent\tools, C:\agent\acl-backups, installed tools, owner/agent GitHub/OpenCode/AWS profiles, $persistentFull, and all GitHub/AWS cloud resources."
+Write-Host "Kept: aiagent account/profile, D:\agent\tools, D:\agent\acl-backups, installed tools, owner/agent GitHub/OpenCode/AWS profiles, $persistentFull, and all GitHub/AWS cloud resources."
 Write-Host "Restore later from ${persistentFull}: Restore-NeatSprintDev.ps1 (elevated PowerShell)."

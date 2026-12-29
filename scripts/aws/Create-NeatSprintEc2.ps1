@@ -26,6 +26,7 @@ param(
     [string]$Region = "ap-south-1",
     [string]$Name = "neatsprint-test",
     [string]$KeyName = "neatsprint-test",
+    [string]$KeyPath = "",
     [string]$InstanceType = "t4g.small",
     [int]$VolumeSize = 30,
     [int]$SpotWaitSeconds = 60,
@@ -74,7 +75,12 @@ function Invoke-Aws {
 }
 
 function Get-KeyPath([string]$KeyNameValue) {
-    return (Join-Path (Join-Path $HOME ".ssh") "$KeyNameValue.pem")
+    if (-not [string]::IsNullOrWhiteSpace($KeyPath)) { return $KeyPath }
+    if (-not [string]::IsNullOrWhiteSpace($env:NEATSPRINT_KEY_DIR)) {
+        return (Join-Path $env:NEATSPRINT_KEY_DIR "$KeyNameValue.pem")
+    }
+    $keyDir = if (Test-Path -LiteralPath "D:\my\dev\keys") { "D:\my\dev\keys" } else { Join-Path $HOME ".ssh" }
+    return (Join-Path $keyDir "$KeyNameValue.pem")
 }
 
 function Test-LocalKey([string]$Path) {

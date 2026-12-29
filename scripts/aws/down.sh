@@ -183,7 +183,7 @@ if [ "$DELETE_KEY" = "1" ]; then
   step "Deleting AWS key pair '$KEY_NAME'"
   if aws_has_key "$KEY_NAME"; then
     awsr ec2 delete-key-pair --key-name "$KEY_NAME" >/dev/null
-    printf "  deleted AWS key pair '%s' (local private key kept at %s/.ssh/%s.pem)\n" "$KEY_NAME" "$HOME" "$KEY_NAME"
+    printf "  deleted AWS key pair '%s' (local private key kept at %s/%s.pem)\n" "$KEY_NAME" "${NEATSPRINT_KEY_DIR:-$HOME/.ssh}" "$KEY_NAME"
   else
     printf "  No AWS key pair named '%s' found.\n" "$KEY_NAME"
   fi

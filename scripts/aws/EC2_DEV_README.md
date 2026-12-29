@@ -22,8 +22,11 @@ Copies live in `D:\my\dev\ns`:
 - OpenCode CLI/Desktop signed in on the laptop (the configure script copies `auth.json`/
   `opencode.jsonc` by default so OpenCode works on EC2 without re-login).
 - Existing `neatsprint-test` key pair and local private key
-  `%USERPROFILE%\.ssh\neatsprint-test.pem` (the create script reuses or re-imports it; if the AWS
-  key pair is missing it recreates the pair and saves the local key).
+  `D:\my\dev\keys\neatsprint-test.pem` (the create script reuses or re-imports it; if the AWS
+  key pair is missing it recreates the pair and saves the local key). Override the location with
+  `-KeyPath` on `Create-NeatSprintEc2.ps1` / `Configure-NeatSprintEc2.ps1`, the
+  `NEATSPRINT_KEY_DIR` environment variable, or `$HOME\.ssh` as fallback when
+  `D:\my\dev\keys` does not exist.
 - For the optional `down.ps1`: PowerShell 7 (`pwsh`), since it is the existing repo script.
 
 ## 1. Create the EC2 host (laptop, `personal` profile)
@@ -37,7 +40,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Create-NeatSprintEc2.p
 
 Defaults:
 - Name tag `neatsprint-test` (also used for the security group)
-- Key pair `neatsprint-test` (`%USERPROFILE%\.ssh\neatsprint-test.pem`)
+- Key pair `neatsprint-test` (`D:\my\dev\keys\neatsprint-test.pem`)
 - **Spot first**: requests a one-time Spot instance (`SpotInstanceType=one-time`,
   `InstanceInterruptionBehavior=terminate`) with the same `t4g.small`, Ubuntu 24.04 LTS ARM64,
   30 GB gp3, IMDSv2 settings; if Spot capacity is unavailable or the instance does not reach
@@ -53,6 +56,7 @@ Options:
 .\Create-NeatSprintEc2.ps1 -Profile personal -Region ap-south-1
 .\Create-NeatSprintEc2.ps1 -SpotWaitSeconds 90
 .\Create-NeatSprintEc2.ps1 -OnDemand        # skip Spot and launch On-Demand directly
+.\Create-NeatSprintEc2.ps1 -KeyPath D:\my\dev\keys\custom.pem
 ```
 
 Spot instances can be reclaimed by AWS at any time (one-time request, interruption terminates
@@ -90,7 +94,7 @@ Options:
 ```powershell
 .\Configure-NeatSprintEc2.ps1 -InstanceId i-0123456789abcdef0
 .\Configure-NeatSprintEc2.ps1 -Ref main -NoStack     # install tools + clone repo/env, skip stack start
-.\Configure-NeatSprintEc2.ps1 -KeyPath C:\Users\me\.ssh\neatsprint-test.pem
+.\Configure-NeatSprintEc2.ps1 -KeyPath D:\my\dev\keys\neatsprint-test.pem
 .\Configure-NeatSprintEc2.ps1 -SkipGitHubAuth        # do not send GitHub token; private docs skipped
 .\Configure-NeatSprintEc2.ps1 -SkipOpenCodeAuth      # do not copy OpenCode auth; sign in on EC2 with /connect
 ```
@@ -110,8 +114,8 @@ group; the instance work itself runs over SSH with the key pair.
 copy at `/tmp/neatsprint-ec2-dev-setup.sh` (or copy it yourself):
 
 ```powershell
-scp -i "$HOME\.ssh\neatsprint-test.pem" .\setup-ec2-dev.sh ubuntu@<EC2_PUBLIC_IP>:/tmp/setup-ec2-dev.sh
-ssh -i "$HOME\.ssh\neatsprint-test.pem" ubuntu@<EC2_PUBLIC_IP> "bash /tmp/setup-ec2-dev.sh --ref main"
+scp -i "D:\my\dev\keys\neatsprint-test.pem" .\setup-ec2-dev.sh ubuntu@<EC2_PUBLIC_IP>:/tmp/setup-ec2-dev.sh
+ssh -i "D:\my\dev\keys\neatsprint-test.pem" ubuntu@<EC2_PUBLIC_IP> "bash /tmp/setup-ec2-dev.sh --ref main"
 ```
 
 Options inside EC2:
@@ -141,7 +145,7 @@ After `Configure-NeatSprintEc2.ps1` completes (default options sync GitHub/OpenC
 private docs):
 
 ```powershell
-ssh -t -i "$HOME\.ssh\neatsprint-test.pem" ubuntu@<EC2_PUBLIC_IP>
+ssh -t -i "D:\my\dev\keys\neatsprint-test.pem" ubuntu@<EC2_PUBLIC_IP>
 cd ~/neatsprint-platform
 opencode
 ```
@@ -170,7 +174,7 @@ current default permissions until that is added.
 Create SSH tunnels to the instance (no inbound ports other than 22 are opened):
 
 ```powershell
-ssh -i "$HOME\.ssh\neatsprint-test.pem" -N `
+ssh -i "D:\my\dev\keys\neatsprint-test.pem" -N `
   -L 3000:127.0.0.1:3000 -L 8000:127.0.0.1:8000 -L 8025:127.0.0.1:8025 `
   -L 8089:127.0.0.1:8089 -L 9001:127.0.0.1:9001 ubuntu@<EC2_PUBLIC_IP>
 ```
