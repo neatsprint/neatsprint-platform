@@ -48,6 +48,13 @@ function Write-Step([string]$Message) {
     Write-Host "==> $Message" -ForegroundColor Cyan
 }
 
+function ConvertTo-NativeJsonArgument([string]$Json) {
+    # Windows PowerShell 5.1 strips embedded double quotes from native command arguments unless
+    # they are backslash-escaped; PowerShell 7 passes raw JSON correctly.
+    if ($PSVersionTable.PSEdition -eq "Core") { return $Json }
+    return $Json.Replace('"', '\"')
+}
+
 if ($Help) {
     Get-Help $PSCommandPath -Full
     exit 0
@@ -139,9 +146,10 @@ function Update-SshRule([string]$SgId, [string]$MyIp) {
             $permJson = ConvertTo-Json -InputObject @(
                 @{ IpProtocol = "tcp"; FromPort = 22; ToPort = 22; Ipv6Ranges = @(@{ CidrIpv6 = $range.CidrIpv6 }) }
             ) -Compress -Depth 6
+            $permArg = ConvertTo-NativeJsonArgument $permJson
             Invoke-Aws -AwsArgs @(
                 "ec2", "revoke-security-group-ingress", "--group-id", $SgId,
-                "--ip-permissions", $permJson
+                "--ip-permissions", $permArg
             ) | Out-Null
         }
     }
