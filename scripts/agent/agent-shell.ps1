@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Shell starting point copied to C:\agent\tools\agent-shell.ps1 for the isolated agent account.
+Shell starting point copied to D:\agent\tools\agent-shell.ps1 for the isolated agent account.
 #>
 [CmdletBinding()]
 param(
@@ -10,8 +10,8 @@ param(
 
 $ErrorActionPreference = "Continue"
 $agentAccount = "aiagent"
-$toolsDir = "C:\agent\tools"
-$workspace = "C:\agent\neatsprint-platform"
+$toolsDir = "D:\agent\tools"
+$workspace = "D:\agent\neatsprint-platform"
 $openCodePort = 28895
 
 if ($env:USERNAME -ne $agentAccount) {

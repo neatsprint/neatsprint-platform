@@ -16,7 +16,7 @@ untouched.
 ## What is removed vs kept
 
 **Removed**
-- `D:\my\dev\neatsprint-platform` and `C:\agent\neatsprint-platform` (all local files, private
+- `D:\my\dev\neatsprint-platform` and `D:\agent\neatsprint-platform` (all local files, private
   submodule checkouts, `.env`/keys after backup, build caches inside the workspaces).
 - NeatSprint Docker resources: containers, networks and volumes labelled
   `com.docker.compose.project=neatsprint` and images named `neatsprint*` / `ghcr.io/neatsprint/*`.
@@ -25,7 +25,7 @@ untouched.
 **Kept**
 - `aiagent` Windows account and profile (including its OpenCode auth/config and
   `C:\Users\aiagent\.aws` scoped deploy profile).
-- `C:\agent\tools` and `C:\agent\acl-backups`.
+- `D:\agent\tools` and `D:\agent\acl-backups`.
 - Installed tools (Git, GitHub CLI, Node/nvm, Python/uv, Rust, Docker, AWS CLI, OpenCode).
 - Owner GitHub, OpenCode and AWS admin (`personal`) profiles — no re-login needed.
 - `D:\my\dev\ns` scripts and `D:\my\dev\ns\backups` encrypted backup.
@@ -51,7 +51,7 @@ password is not stored. **Remember the password** — without it the backup cann
 ## Remove today
 
 1. Close OpenCode and any terminal whose current directory is inside `D:\my\dev\neatsprint-platform`
-   or `C:\agent\neatsprint-platform` (locked files can prevent deletion).
+   or `D:\agent\neatsprint-platform` (locked files can prevent deletion).
 2. Preview:
 
    ```powershell
@@ -81,9 +81,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Restore-NeatSprintDev.
 
 It prompts for the backup encryption password, clones
 `https://github.com/neatsprint/neatsprint-platform.git` into both `D:\my\dev\neatsprint-platform`
-and `C:\agent\neatsprint-platform`, initializes public/private submodules using the preserved
+and `D:\agent\neatsprint-platform`, initializes public/private submodules using the preserved
 GitHub credentials, restores the env/key files, refreshes
-`C:\agent\tools\agent-shell.ps1`, and sets `aiagent` ownership/ACLs on the agent workspace.
+`D:\agent\tools\agent-shell.ps1`, and sets `aiagent` ownership/ACLs on the agent workspace.
 
 Options:
 - `-Bootstrap` — also run `scripts\bootstrap.ps1` with `pwsh` (starts/builds the Docker stack;

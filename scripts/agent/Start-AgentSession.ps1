@@ -5,10 +5,10 @@ Starts a PowerShell session as the isolated agent account.
 
 .DESCRIPTION
 Prompts for the agent account password via Windows runas, then opens PowerShell in
-C:\agent\neatsprint-platform using the environment prepared by New-AgentAccount.ps1.
+D:\agent\neatsprint-platform using the environment prepared by New-AgentAccount.ps1.
 
 .PARAMETER OpenCode
-Also start the OpenCode Desktop app copied under C:\agent\tools after the shell opens.
+Also start the OpenCode Desktop app copied under D:\agent\tools after the shell opens.
 #>
 [CmdletBinding()]
 param(
@@ -17,7 +17,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$agentShell = "C:\agent\tools\agent-shell.ps1"
+$agentShell = "D:\agent\tools\agent-shell.ps1"
 if (-not (Test-Path -LiteralPath $agentShell)) {
     throw "Agent shell helper not found at $agentShell. Run .\scripts\agent\New-AgentAccount.ps1 first."
 }

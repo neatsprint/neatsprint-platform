@@ -68,7 +68,11 @@ function Invoke-Aws {
 }
 
 function Get-KeyPath([string]$Name) {
-    return (Join-Path (Join-Path $HOME ".ssh") "$Name.pem")
+    if (-not [string]::IsNullOrWhiteSpace($env:NEATSPRINT_KEY_DIR)) {
+        return (Join-Path $env:NEATSPRINT_KEY_DIR "$Name.pem")
+    }
+    $keyDir = if (Test-Path -LiteralPath "D:\my\dev\keys") { "D:\my\dev\keys" } else { Join-Path $HOME ".ssh" }
+    return (Join-Path $keyDir "$Name.pem")
 }
 
 function Test-LocalKey([string]$Path) {

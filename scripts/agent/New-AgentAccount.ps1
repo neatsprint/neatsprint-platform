@@ -6,9 +6,9 @@ Creates the isolated local standard account and workspace for the AI agent.
 .DESCRIPTION
 Run from an elevated PowerShell window in the owner's Windows account. Creates the
 `aiagent` standard user (prompting for a password), copies the needed local tools
-(OpenCode Desktop, AWS CLI, uv) to C:\agent\tools, prepares an isolated workspace at
-C:\agent\neatsprint-platform and denies the agent account access to the owner's workspace and
-profile. Existing ACLs on denied paths are backed up under C:\agent\acl-backups.
+(OpenCode Desktop, AWS CLI, uv) to D:\agent\tools, prepares an isolated workspace at
+D:\agent\neatsprint-platform and denies the agent account access to the owner's workspace and
+profile. Existing ACLs on denied paths are backed up under D:\agent\acl-backups.
 
 This script does not store passwords, AWS keys or other secrets.
 
@@ -18,8 +18,8 @@ Print the planned actions without making changes.
 [CmdletBinding()]
 param(
     [string]$AgentAccount = "aiagent",
-    [string]$AgentRoot = "C:\agent",
-    [string]$Workspace = "C:\agent\neatsprint-platform",
+    [string]$AgentRoot = "D:\agent",
+    [string]$Workspace = "D:\agent\neatsprint-platform",
     [string[]]$DenyPaths = @("D:\my\dev", "C:\my\dev", "$env:USERPROFILE"),
     [switch]$SkipToolCopy,
     [switch]$DryRun

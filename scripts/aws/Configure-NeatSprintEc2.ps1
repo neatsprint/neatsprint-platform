@@ -275,7 +275,11 @@ $instance = Get-Instance -InstanceIdValue $instance.InstanceId
 $PublicIp = Get-PublicIp -InstanceIdValue $instance.InstanceId
 
 if (-not $KeyPath) {
-    $KeyPath = Join-Path (Join-Path $HOME ".ssh") "$($instance.KeyName).pem"
+    $keyDir = $env:NEATSPRINT_KEY_DIR
+    if ([string]::IsNullOrWhiteSpace($keyDir)) {
+        $keyDir = if (Test-Path -LiteralPath "D:\my\dev\keys") { "D:\my\dev\keys" } else { Join-Path $HOME ".ssh" }
+    }
+    $KeyPath = Join-Path $keyDir "$($instance.KeyName).pem"
 }
 if (-not (Test-LocalKey $KeyPath)) {
     throw "Private key '$KeyPath' is missing or invalid for key pair '$($instance.KeyName)'."

@@ -177,7 +177,11 @@ if ($DeleteKeyPair) {
     }
     else {
         Invoke-Aws -AwsArgs @("ec2", "delete-key-pair", "--key-name", $KeyName) | Out-Null
-        Write-Host "  deleted AWS key pair '$KeyName' (local private key kept at $(Join-Path (Join-Path $HOME '.ssh') "$KeyName.pem"))"
+        $keyDir = $env:NEATSPRINT_KEY_DIR
+        if ([string]::IsNullOrWhiteSpace($keyDir)) {
+            $keyDir = if (Test-Path -LiteralPath "D:\my\dev\keys") { "D:\my\dev\keys" } else { Join-Path $HOME ".ssh" }
+        }
+        Write-Host "  deleted AWS key pair '$KeyName' (local private key kept at $(Join-Path $keyDir "$KeyName.pem"))"
     }
 }
 

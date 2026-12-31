@@ -21,7 +21,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 if (-not $BackupFile) {
-    $backupDir = "C:\agent\acl-backups"
+    $backupDir = "D:\agent\acl-backups"
     if (-not (Test-Path -LiteralPath $backupDir)) {
         throw "No ACL backup directory found at $backupDir."
     }
@@ -49,4 +49,4 @@ foreach ($entry in $entries) {
     Write-Host "Restored ACL on $($entry.Path)."
 }
 
-Write-Host "Restored from $BackupFile. The agent account, C:\agent and the workspace were not removed."
+Write-Host "Restored from $BackupFile. The agent account, D:\agent and the workspace were not removed."

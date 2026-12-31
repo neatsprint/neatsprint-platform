@@ -8,12 +8,12 @@ Run from an elevated PowerShell in D:\my\dev\ns (Run as administrator). It:
   1. reads the newest encrypted local env/key backup (prompts for its password);
   2. clones https://github.com/neatsprint/neatsprint-platform.git into the owner workspace
      D:\my\dev\neatsprint-platform and (unless -SkipAgentWorkspace) the agent workspace
-     C:\agent\neatsprint-platform, initializes public and private submodules where credentials allow;
+     D:\agent\neatsprint-platform, initializes public and private submodules where credentials allow;
   3. restores the backed-up .env/key files into the workspaces;
-  4. sets C:\agent\neatsprint-platform ACL/owner for aiagent and refreshes C:\agent\tools\agent-shell.ps1;
+  4. sets D:\agent\neatsprint-platform ACL/owner for aiagent and refreshes D:\agent\tools\agent-shell.ps1;
   5. optionally runs scripts\bootstrap.ps1 when -Bootstrap is passed.
 
-Keeps and relies on the existing aiagent account, C:\agent\tools, C:\agent\acl-backups,
+Keeps and relies on the existing aiagent account, D:\agent\tools, D:\agent\acl-backups,
 owner/agent GitHub, OpenCode and AWS profiles. No cloud resources are modified.
 #>
 [CmdletBinding()]
@@ -22,7 +22,7 @@ param(
     [string]$BackupDir = "D:\my\dev\ns\backups",
     [string]$BackupFile = "",
     [string]$OwnerWorkspace = "D:\my\dev\neatsprint-platform",
-    [string]$AgentWorkspace = "C:\agent\neatsprint-platform",
+    [string]$AgentWorkspace = "D:\agent\neatsprint-platform",
     [string]$AgentAccount = "aiagent",
     [string]$RepoUrl = "https://github.com/neatsprint/neatsprint-platform.git",
     [switch]$SkipPrivateSubmodules,
@@ -58,7 +58,7 @@ if (-not $BackupFile) {
 }
 
 $agentUser = Get-LocalUser -Name $AgentAccount -ErrorAction SilentlyContinue
-$toolsDir = "C:\agent\tools"
+$toolsDir = "D:\agent\tools"
 $backupExists = ($BackupFile -and (Test-Path -LiteralPath $BackupFile))
 
 if ($DryRun) {
@@ -286,5 +286,5 @@ Write-Step "NeatSprint local development environment restored."
 Write-Host "  Owner workspace: $OwnerWorkspace"
 if (-not $SkipAgentWorkspace) { Write-Host "  Agent workspace: $AgentWorkspace (aiagent)" }
 if ($backupExists) { Write-Host "  Env/keys backup: $BackupFile ($restoredCount file(s) restored)" } else { Write-Host "  Env/keys backup: none found (copy .env.example to .env if needed)" }
-Write-Host "  Preserved: aiagent account, C:\agent\tools, C:\agent\acl-backups, installed tools, GitHub/OpenCode/AWS profiles."
+Write-Host "  Preserved: aiagent account, D:\agent\tools, D:\agent\acl-backups, installed tools, GitHub/OpenCode/AWS profiles."
 Write-Host "Next: open the repo in the owner or agent shell; optional stack start: .\scripts\bootstrap.ps1 (from the repo root, with Docker running)."
