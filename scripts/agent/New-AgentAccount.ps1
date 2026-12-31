@@ -102,7 +102,7 @@ if ($DryRun) {
     Write-Host "[dry-run] Would create local standard user '$AgentAccount' (if missing) with a password prompt."
     Write-Host "[dry-run] Would create directories: $AgentRoot, $toolsDir, $Workspace, $backupDir"
     if (-not $SkipToolCopy) {
-        Write-Host "[dry-run] Would copy OpenCode Desktop, AWS CLI v2, uv.exe and agent-shell.ps1 into $toolsDir."
+        Write-Host "[dry-run] Would copy OpenCode Desktop, AWS CLI v2, uv.exe, portable PowerShell 7 (when found) and agent-shell.ps1 into $toolsDir."
     }
     Write-Host "[dry-run] Would apply explicit ACLs: owner/Administrators/SYSTEM FullControl; $AgentAccount read-only on $toolsDir and modify on $Workspace."
     $existing = @($DenyPaths | Where-Object { Test-Path -LiteralPath $_ })
@@ -185,6 +185,28 @@ if (-not $SkipToolCopy) {
         Write-Host "Copied uv.exe into the agent tools directory."
     } else {
         Write-Warning "uv.exe not found at $uvSource; install or copy it under $binDir later."
+    }
+
+    # Portable PowerShell 7 for the agent shell (falls back to Windows PowerShell 5.1 when absent).
+    $pwshTarget = Join-Path $toolsDir "pwsh"
+    $pwshSource = $null
+    if (Test-Path -LiteralPath "C:\Program Files\PowerShell\7\pwsh.exe") {
+        $pwshSource = "C:\Program Files\PowerShell\7"
+    } else {
+        $pwshPackage = Get-AppxPackage -Name "Microsoft.PowerShell" -ErrorAction SilentlyContinue |
+            Sort-Object Version -Descending | Select-Object -First 1
+        if ($pwshPackage -and (Test-Path -LiteralPath (Join-Path $pwshPackage.InstallLocation "pwsh.exe"))) {
+            $pwshSource = $pwshPackage.InstallLocation
+        }
+    }
+    if ($pwshSource) {
+        if (Test-Path -LiteralPath $pwshTarget) {
+            Remove-Item -LiteralPath $pwshTarget -Recurse -Force
+        }
+        Copy-Item -LiteralPath $pwshSource -Destination $pwshTarget -Recurse -Force
+        Write-Host "Copied portable PowerShell 7 into the agent tools directory."
+    } else {
+        Write-Warning "PowerShell 7 not found; the agent shell will use Windows PowerShell 5.1 unless -ShellExe is passed."
     }
 }
 
