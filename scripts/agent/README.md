@@ -40,9 +40,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\agent\New-Agen
 - Preview only: add `-DryRun` to print the planned actions without changes.
 - Default deny paths: `D:\my\dev`, legacy `C:\my\dev`, and your user profile `C:\Users\<you>`.
   Pass `-DenyPaths` to add other owner locations that hold secrets.
-- It copies `OpenCode Desktop`, `AWS CLI v2`, `uv.exe` and `agent-shell.ps1` into
-  `D:\agent\tools`, creates `D:\agent\neatsprint-platform` (initially empty), and sets explicit
-  ACLs. It does **not** copy your `.env`, browser data, GitHub login, OpenCode auth or `.aws`.
+- It copies `OpenCode Desktop`, `AWS CLI v2`, `uv.exe`, portable PowerShell 7 (when found on the
+  machine) and `agent-shell.ps1` into `D:\agent\tools`, creates `D:\agent\neatsprint-platform`
+  (initially empty), and sets explicit ACLs. It does **not** copy your `.env`, browser data,
+  GitHub login, OpenCode auth or `.aws`.
 
 ## 2. Open the agent shell
 
@@ -53,9 +54,21 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\agent\Start-Ag
 ```
 
 Enter the `aiagent` password at the `runas` prompt. A new PowerShell window opens in
-`D:\agent\neatsprint-platform` as `aiagent`. Add `-OpenCode` to that command
-(`.\scripts\agent\Start-AgentSession.ps1 -OpenCode`) to also launch the OpenCode desktop app
-copied for the agent account once the first-time setup below is done.
+`D:\agent\neatsprint-platform` as `aiagent`. The launcher uses portable PowerShell 7 at
+`D:\agent\tools\pwsh\pwsh.exe` when it exists, and falls back to Windows PowerShell 5.1
+(`powershell.exe`) otherwise. Override the shell with `-ShellExe` if needed (keep the path free of
+spaces so `runas` parses it), for example:
+
+```powershell
+.\scripts\agent\Start-AgentSession.ps1 -ShellExe D:\agent\tools\pwsh\pwsh.exe
+```
+
+Changing PowerShell 7 to be your default terminal/profile for the owner account does **not** change
+the agent shell: `runas` starts the executable named by the launcher inside the agent account, and a
+Store-installed PowerShell 7 alias usually only exists in your own profile.
+
+Add `-OpenCode` to that command (`.\scripts\agent\Start-AgentSession.ps1 -OpenCode`) to also launch
+the OpenCode desktop app copied for the agent account once the first-time setup below is done.
 
 If a window does not open or shows the wrong profile, sign out and sign in once as
 `aiagent` (this creates its profile and confirms everything), then use the account

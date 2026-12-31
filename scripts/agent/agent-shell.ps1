@@ -28,7 +28,7 @@ if ($env:USERPROFILE -ine $expectedProfile) {
     $env:APPDATA = Join-Path $expectedProfile "AppData\Roaming"
 }
 
-$env:Path = "$toolsDir\bin;$toolsDir\AWSCLIV2;$toolsDir\ai.opencode.desktop;" + $env:Path
+$env:Path = "$toolsDir\bin;$toolsDir\pwsh;$toolsDir\AWSCLIV2;$toolsDir\ai.opencode.desktop;" + $env:Path
 if ((Test-Path -LiteralPath (Join-Path $env:USERPROFILE ".aws\credentials")) -and -not $env:AWS_PROFILE) {
     $env:AWS_PROFILE = "neatsprint-deploy"
 }
