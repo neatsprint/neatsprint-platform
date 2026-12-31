@@ -146,8 +146,10 @@ Configuration:
 - `src-tauri/tauri.conf.json`: `productName` "NeatSprint Agent", identifier
   `com.neatsprint.agent`, `build.devUrl` `http://localhost:1420`,
   `frontendDist` `../dist`.
-- API base: dev `http://localhost:8000/api/v1` (gateway), staging `http://localhost:8100/api/v1`.
-  Keep it in a runtime settings store, not baked into the binary.
+- API base: debug/test builds default to `http://localhost:8000/api/v1` (gateway) and honor the
+  environment overrides below; release builds default to `https://tasksapp.neatsprint.com/api/v1`
+  (web `https://tasksapp.neatsprint.com`) and ignore environment overrides. Optional machine-level
+  admin/installer `agent.json` can override both with HTTPS URLs only.
 - Secrets never go in files: device private key and tokens in the OS keychain, SQLCipher
   key wrapped by it.
 
@@ -181,8 +183,28 @@ npx tauri build          # MSI + NSIS + updater .sig files
 
 | Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `NEATSPRINT_API_BASE` | `http://localhost:8000/api/v1` | Gateway base the agent talks to (offline tests point it at a blackhole). |
-| `NEATSPRINT_WEB_BASE` | unset | When set, the browser sign-in link returned by IAM must match this origin (for example `https://app.neatsprint.com`). Without it the agent accepts `https` links, or plain `http` on loopback only. |
+| `NEATSPRINT_API_BASE` | debug: `http://localhost:8000/api/v1`; release: `https://tasksapp.neatsprint.com/api/v1` | Gateway base the agent talks to. Honored only by debug/test builds (offline tests point it at a blackhole); release builds ignore it. |
+| `NEATSPRINT_WEB_BASE` | debug: unset; release: `https://tasksapp.neatsprint.com` | Browser sign-in link origin the agent must match. In debug builds it can be set to an origin; without it the agent accepts `https` links, or plain `http` on loopback only. Release builds ignore the environment variable. |
+
+**Production configuration:** release builds work with no environment variables and ignore user
+environment overrides, so a local process cannot redirect the agent. An elevated installer or IT
+tool can optionally write a machine-level `agent.json`:
+
+- Windows: `%ProgramData%\NeatSprint\agent.json`
+- macOS: `/Library/Application Support/NeatSprint/agent.json`
+- Linux: `/etc/neatsprint/agent.json`
+
+```json
+{
+  "api_base": "https://tasksapp.neatsprint.com/api/v1",
+  "web_base": "https://tasksapp.neatsprint.com"
+}
+```
+
+`api_base` and `web_base` must be plain HTTPS URLs (no credentials/query/fragment); invalid or
+non-HTTPS values are ignored and the compiled default is used. If `web_base` is omitted it is
+derived from the `api_base` origin. Restart the app after changing the file. Debug builds prefer
+environment variables, then the admin file, then localhost.
 
 Browser sign-in (ADR-021) keeps the PKCE verifier in memory and never passes tokens to the
 webview: the Rust side polls IAM, registers the device and stores the bound tokens.
