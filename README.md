@@ -152,6 +152,11 @@ Private submodule repositories (contributors only, skipped by default for public
 `neatsprint-docs` (design documents and conversation log), `neatsprint-website` (website source
 and roadmap) and `neatsprint-blogs` (blog source).
 
+Owner-only operational utilities (isolated AI agent account and shell, cleanup/restore helpers,
+scoped AWS deploy identity, EC2 dev-host scripts and runbooks) live in the separate private
+`neatsprint/neatsprint-utilities` repository and are not part of this public repository or its
+submodules.
+
 ---
 
 ## Getting Started
