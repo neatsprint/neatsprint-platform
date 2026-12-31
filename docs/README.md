@@ -12,7 +12,9 @@ The original input architecture set lives in [`../documents/`](../documents) and
 read-only reference. The public product roadmap and website source are maintained in the private
 `neatsprint-website` repository and published at [neatsprint.com](https://neatsprint.com). The
 blog source is maintained in the private `neatsprint-blogs` repository and published at
-[blog.neatsprint.com](https://blog.neatsprint.com).
+[blog.neatsprint.com](https://blog.neatsprint.com). Owner-only operational utilities (agent
+isolation, cleanup/restore, scoped AWS deploy and EC2 dev-host scripts) live in the separate
+private `neatsprint-utilities` repository and are not needed for public use or contribution.
 
 ---
 
