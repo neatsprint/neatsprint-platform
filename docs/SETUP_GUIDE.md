@@ -170,16 +170,38 @@ Without a valid `captcha_token`, auth endpoints return `422 captcha_required`.
 
 - **Local**: Mailpit captures everything at <http://localhost:8025>. Invitation and password-reset
   links are visible there.
-- **Production**: set on IAM:
+- **Production**: set on IAM (or in the deployment `.env` used by Compose):
 
 ```dotenv
 SMTP_HOST=smtp.your-provider.com
 SMTP_PORT=587
 SMTP_FROM="NeatSprint <no-reply@your-domain.com>"
+SMTP_USERNAME=no-reply@your-domain.com
+SMTP_PASSWORD=<provider-password-or-app-password>
+SMTP_START_TLS=true
+SMTP_USE_TLS=false
 EMAIL_ENABLED=true
 ```
 
-The sender domain must have SPF/DKIM configured by the provider.
+`SMTP_START_TLS=true` uses STARTTLS (typically port 587); `SMTP_USE_TLS=true` uses implicit TLS
+(typically port 465). They are mutually exclusive. `SMTP_USERNAME` and `SMTP_PASSWORD` must be set
+together or both omitted (Mailpit needs neither).
+
+For a **Zoho Mail free organization** with `admin@neatsprint.com` on the custom domain:
+
+```dotenv
+SMTP_HOST=smtp.zoho.com
+SMTP_PORT=587
+SMTP_FROM="NeatSprint <admin@neatsprint.com>"
+SMTP_USERNAME=admin@neatsprint.com
+SMTP_PASSWORD=<zoho-app-password>
+SMTP_START_TLS=true
+SMTP_USE_TLS=false
+```
+
+Generate a Zoho app password under Zoho Accounts → Security → App Passwords when two-factor
+authentication is enabled. The From address must be the authenticated mailbox or a verified alias,
+and the sender domain must have SPF/DKIM configured by the provider.
 
 ---
 
